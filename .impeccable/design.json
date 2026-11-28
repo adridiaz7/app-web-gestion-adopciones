@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T12:00:00+01:00",
+  "title": "Design System: Lagun",
+  "extensions": {
+    "colorMeta": {
+      "primary-apricot": {
+        "role": "primary",
+        "displayName": "Albaricoque",
+        "canonical": "#F1B873",
+        "tonalRamp": [
+          "#372210",
+          "#563315",
+          "#79481B",
+          "#9B5E22",
+          "#C07A30",
+          "#D8964B",
+          "#F1B873",
+          "#F8DAB5"
+        ]
+      },
+      "accent-sky": {
+        "role": "secondary",
+        "displayName": "Cielo",
+        "canonical": "#73ACF1",
+        "tonalRamp": [
+          "#10243C",
+          "#15355B",
+          "#1C487D",
+          "#255B9D",
+          "#3271BD",
+          "#4D8BD5",
+          "#73ACF1",
+          "#BFD8F8"
+        ]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Papel cálido",
+        "canonical": "#FEFAF6",
+        "tonalRamp": [
+          "#1D1A16",
+          "#312C26",
+          "#4C463E",
+          "#675F56",
+          "#81766A",
+          "#AC9F91",
+          "#D7CDC1",
+          "#F9F3EB"
+        ]
+      },
+      "text-ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#1D1A16"
+      },
+      "text-bark": {
+        "role": "neutral",
+        "displayName": "Corteza",
+        "canonical": "#675F56"
+      },
+      "border-clay": {
+        "role": "neutral",
+        "displayName": "Arcilla",
+        "canonical": "#81766A"
+      },
+      "border-linen": {
+        "role": "neutral",
+        "displayName": "Lino",
+        "canonical": "#EDE4D9"
+      },
+      "surface-oat": {
+        "role": "neutral",
+        "displayName": "Avena",
+        "canonical": "#F9F3EB"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título principal de una vista."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Nombre de la mascota o protectora."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de sección."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto por defecto de la interfaz."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "Etiquetas en mayúsculas sobre secciones."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgba(80,50,10,.08)",
+        "purpose": "Reposo: elementos que necesitan separarse un poco."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 10px 24px rgba(80,50,10,.10)",
+        "purpose": "Elevada: hover de tarjetas, selector flotante."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 20px 44px rgba(80,50,10,.18)",
+        "purpose": "Flotante: menús, modales, tarjeta de descubrir."
+      }
+    ],
+    "motion": [
+      {
+        "name": "swipe",
+        "value": "transform 0.15s ease-out",
+        "purpose": "Arrastre de la tarjeta del modo descubrir."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "single-column",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La acción más importante de la pantalla; una sola.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Solicitar visita</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; min-height:42px; padding:0 24px; border:1px solid var(--color-border-strong,#81766A); border-radius:999px; background:var(--color-surface,#fff); color:var(--color-text,#1D1A16); font:600 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; cursor:pointer; } .ds-btn-primary { border-color:var(--color-primary-border,#D8964B); background:var(--color-primary,#F1B873); } .ds-btn-primary:hover { background:var(--color-primary-hover,#F8DAB5); } .ds-btn:focus-visible { outline:3px solid var(--color-focus,#4D8BD5); outline-offset:2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acciones alternativas.",
+      "html": "<button class=\"ds-btn2\">Cancelar</button>",
+      "css": ".ds-btn2 { min-height:42px; padding:0 24px; border:1px solid #81766A; border-radius:999px; background:#fff; color:#1D1A16; font:600 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; cursor:pointer; } .ds-btn2:hover { background:#F9F3EB; } .ds-btn2:focus-visible { outline:3px solid #4D8BD5; outline-offset:2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Campo con etiqueta encima en Corteza.",
+      "html": "<label class=\"ds-field\"><span>Nombre</span><input value=\"Ane\"></label>",
+      "css": ".ds-field { display:flex; flex-direction:column; gap:4px; font:500 12px 'Atkinson Hyperlegible Next',system-ui,sans-serif; color:#675F56; } .ds-field input { min-height:44px; padding:0 16px; border:1px solid #81766A; border-radius:12px; background:#fff; color:#1D1A16; font:400 15px 'Atkinson Hyperlegible Next',system-ui,sans-serif; } .ds-field input:focus-visible { outline:3px solid #4D8BD5; outline-offset:2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Chip de filtro o preferencia; seleccionado con ✓.",
+      "html": "<span class=\"ds-chip\">Perro</span><span class=\"ds-chip ds-chip-on\">Gato</span>",
+      "css": ".ds-chip { display:inline-flex; gap:4px; margin-right:8px; padding:8px 16px; border:1px solid #81766A; border-radius:999px; background:#fff; font:400 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; cursor:pointer; } .ds-chip-on { border-color:#4D8BD5; background:#E3EEFC; font-weight:600; } .ds-chip-on::before { content:\"✓\"; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "custom",
+      "refersTo": "badge",
+      "description": "Insignia de estado de visita o adopción; siempre con texto.",
+      "html": "<span class=\"ds-badge ds-badge-ok\">Confirmada</span> <span class=\"ds-badge\">Pendiente</span> <span class=\"ds-badge ds-badge-err\">Rechazada</span>",
+      "css": ".ds-badge { padding:4px 12px; border:1px solid #81766A; border-radius:999px; background:#fff; font:500 12px 'Atkinson Hyperlegible Next',system-ui,sans-serif; } .ds-badge-ok { border-color:#4D8BD5; background:#73ACF1; } .ds-badge-err { border-color:#BE2C27; background:#FDEDEC; color:#7E1A16; }"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Aviso con icono, título y franja izquierda.",
+      "html": "<div class=\"ds-notice\"><span class=\"ds-notice-i\">i</span><div><strong>Visita solicitada</strong><p>Te avisamos cuando la protectora responda.</p></div></div>",
+      "css": ".ds-notice { display:flex; gap:12px; padding:12px 16px; border:1px solid #C0D5F2; border-left:4px solid #1F5CB2; border-radius:12px; background:#EDF3FD; font:400 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; color:#1D1A16; } .ds-notice strong { color:#133D76; } .ds-notice p { margin:0; } .ds-notice-i { display:grid; place-items:center; flex:none; width:20px; height:20px; border:1.5px solid #1F5CB2; border-radius:999px; color:#1F5CB2; font-size:11px; font-weight:600; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Barra lateral sobre Avena con enlaces en píldora.",
+      "html": "<nav class=\"ds-side\"><a href=\"#\" aria-current=\"page\">Explorar</a><a href=\"#\">Favoritos</a><a href=\"#\">Visitas</a></nav>",
+      "css": ".ds-side { display:flex; flex-direction:column; gap:4px; width:260px; padding:24px 16px; background:#F9F3EB; border-right:1px solid #EDE4D9; font:500 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; } .ds-side a { padding:8px 16px; border:1px solid transparent; border-radius:999px; color:#1D1A16; text-decoration:none; } .ds-side a:hover { background:#FBECDA; } .ds-side a[aria-current=page] { border-color:#D8964B; background:#F1B873; }"
+    },
+    {
+      "name": "Pet Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tarjeta de mascota de la galería (según el sistema: radio 14 px, sombra de reposo).",
+      "html": "<article class=\"ds-pet\"><div class=\"ds-pet-photo\"></div><div class=\"ds-pet-body\"><h3>Luna</h3><p>Gata · 2 años</p><p class=\"ds-pet-place\">Protectora Txiki · Bizkaia</p></div></article>",
+      "css": ".ds-pet { width:240px; overflow:hidden; border:1px solid #EDE4D9; border-radius:14px; background:#fff; box-shadow:0 1px 2px rgba(80,50,10,.08); font:400 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; color:#1D1A16; transition:box-shadow .15s; } .ds-pet:hover { box-shadow:0 10px 24px rgba(80,50,10,.10); } .ds-pet-photo { aspect-ratio:4/3; background:#F9F3EB; } .ds-pet-body { display:flex; flex-direction:column; gap:4px; padding:16px; } .ds-pet-body h3 { margin:0; font-family:Fraunces,Georgia,serif; font-size:18px; font-weight:600; } .ds-pet-body p { margin:0; } .ds-pet-place { margin-top:8px; font-size:13px; color:#675F56; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La mesa de entrevistas",
+    "overview": "Lagun es el sitio donde una protectora y un adoptante se sientan a conocerse antes de que una mascota cambie de casa. Esa entrevista no ocurre en un despacho, sino en la mesa de una cocina: hay orden y cada paso está claro, pero también luz cálida y alguien que te hace sentir bienvenido. Las dos partes tienen que confiar en lo que ven: cada paso del proceso (visita, solicitud, entrega) se muestra con claridad, y el estado de cada cosa se lee de un vistazo. La calidez no está solo en los detalles (neutros tintados de naranja, sombras marrones, esquinas suaves): las fotos de las mascotas son protagonistas, los textos acompañan en tuteo y los momentos sin contenido (estados vacíos, esperas, confirmaciones) se tratan con cariño, sin caer en lo infantil.\n\nLa densidad es de aplicación de escritorio: barra lateral fija, contenido amplio y tipografía Inter a 14 px. El color de marca se usa con contención: un solo botón naranja por pantalla, el azul para lo seleccionado o disponible, y los colores semánticos solo para mensajes y estados. El tacto es amable: botones en píldora, tarjetas redondeadas y campos con bordes claros.",
+    "keyCharacteristics": [
+      "Fondo de papel cálido (`warm-paper`), nunca blanco frío ni gris neutro.",
+      "Texto siempre negro sobre naranja o azul.",
+      "El color nunca va solo: cada estado lleva texto y cada mensaje, icono.",
+      "Formas suaves: píldoras para acciones, 12–24 px para superficies.",
+      "Sombras tintadas de marrón, escasas y funcionales.",
+      "Las fotos de las mascotas, protagonistas, y textos que acompañan en tuteo.",
+      "Estados vacíos, esperas y confirmaciones con un gesto amable, nunca un hueco en blanco."
+    ],
+    "rules": [
+      {
+        "name": "The One Apricot Rule",
+        "body": "Un solo botón principal naranja por pantalla. Si todo es naranja, nada destaca.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black Ink Rule",
+        "body": "El texto sobre naranja o azul siempre es Tinta (`text-ink`). El blanco no llega a 2,5:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Edge Rule",
+        "body": "Todo elemento naranja o azul lleva su borde `-edge`. Sin él, se pierde contra el papel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Roles Not Primitives Rule",
+        "body": "El código usa los roles (`var(--color-primary)`), nunca los primitivos (`var(--primary-300)`). La excepción son los colores semánticos, que no tienen rol.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legibility Wins Rule",
+        "body": "Si la calidez compite con la legibilidad, gana la legibilidad. Fraunces nunca baja de 20 px ni se usa en botones, campos, insignias o tablas.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bark Floor Rule",
+        "body": "Ningún texto más claro que Corteza (`text-bark`). Los neutros 400 y 500 no sirven para texto.",
+        "section": "typography"
+      },
+      {
+        "name": "The Multiple of Four Rule",
+        "body": "Ningún margen ni separación fuera de la escala de 4 px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Warm Shadow Rule",
+        "body": "Nunca sombras negras ni grises: siempre el marrón tintado de la escala.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar el papel cálido (`warm-paper`) como fondo y el blanco solo para superficies encima.",
+      "Do acompañar cada estado de texto y cada aviso de icono (`✕`, `✓`, `!`, `i`).",
+      "Do poner el borde `-edge` a todo elemento Albaricoque o Cielo.",
+      "Do usar iconos SVG propios, en los colores del sistema, para la navegación y las acciones.",
+      "Do mantener todo el espaciado en la escala de 4 px y los radios en la escala definida."
+    ],
+    "donts": [
+      "Don't usar texto blanco sobre Albaricoque o Cielo.",
+      "Don't poner más de un botón principal naranja en la misma pantalla.",
+      "Don't usar el Cielo de marca para avisos del sistema; para eso está Información.",
+      "Don't usar emojis como iconos.",
+      "Don't caer en el look genérico de SaaS: degradados morados, rejillas de tarjetas idénticas sin jerarquía y frases de marketing vacías.",
+      "Don't usar sombras negras o grises, ni texto más claro que Corteza."
+    ]
+  }
+}

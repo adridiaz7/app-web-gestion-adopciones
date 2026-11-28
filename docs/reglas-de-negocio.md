@@ -4,7 +4,7 @@
 > Cada regla tiene un identificador (`RN-XX`) para poder referenciarla desde el código, las pruebas y el resto de la documentación.
 > La numeración es secuencial. **A partir del inicio del desarrollo, los identificadores se congelan**: una regla nueva recibirá el siguiente número libre aunque se coloque dentro de su sección, y una regla eliminada no libera su número. Así nunca cambia el número de una regla ya citada en el código o en las pruebas.
 >
-> **Última actualización:** 24/11/2026
+> **Última actualización:** 27/11/2026
 
 ---
 
@@ -39,6 +39,7 @@
 | RN-03 | El MVP **no incluye** donativos, apadrinamiento ni voluntariado. Se añadirán más adelante mediante migraciones si hay tiempo. La base de datos solo modela lo que entra en el MVP. |
 | RN-184 | La plataforma funciona **solo en España** y **solo en castellano**. |
 | RN-185 | Es una **aplicación web pensada para escritorio**. No hay app móvil ni se prioriza el diseño para móvil. |
+| RN-213 | La interfaz es **adaptable (responsive)**: se puede usar en tablet y móvil (desde 375 px de ancho) con **las mismas funciones** que en escritorio, sin desplazamiento horizontal de la página. El escritorio sigue siendo el diseño principal (RN-185). |
 
 ---
 

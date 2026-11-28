@@ -215,19 +215,25 @@ Requisitos de las WCAG 2.2, nivel AA:
 
 ## 6. Tipografía
 
-Fuente: **Inter** (Google Fonts), con `system-ui` como alternativa. Pesos: 400 (normal), 500 (medio) y 600 (seminegrita).
+> **Decidido el 27/11/2026:** se sustituye Inter por dos familias de Google Fonts. Se aplicará en el pulido visual (T-47); hasta entonces el código sigue con Inter. Si no convence al verla, se vuelve a Inter.
 
-| Estilo | Tamaño | Peso | Interlineado | Espaciado | Uso |
-|---|---|---|---|---|---|
-| display | 40 px | 600 | 1,1 | -0,03 em | Título principal de una vista |
-| h1 | 32 px | 600 | 1,15 | -0,02 em | Nombre de la mascota o protectora |
-| h2 | 24 px | 600 | 1,2 | -0,01 em | Títulos de sección |
-| h3 | 20 px | 600 | 1,3 | 0 | Títulos de tarjeta o modal |
-| body-lg | 16 px | 400 | 1,5 | 0 | Texto destacado, descripciones largas |
-| body | 14 px | 400 | 1,45 | 0 | Texto por defecto de la interfaz |
-| small | 13 px | 400 | 1,4 | 0 | Metadatos, ayudas |
-| caption | 12 px | 500 | 1,4 | 0 | Fechas, contadores, notas |
-| overline | 11 px | 600 | 1,3 | 0,16 em | Etiquetas en MAYÚSCULAS sobre secciones |
+Dos familias, cada una con su papel:
+- **Interfaz: Atkinson Hyperlegible Next**, con `system-ui` como alternativa. Pesos: 400 (normal), 500 (medio) y 600 (seminegrita). Se elige por legibilidad: está diseñada para que cada letra se distinga (I, l y 1; rn y m; 0 y O) y tiene formas abiertas que se leen bien a 12–14 px.
+- **Títulos: Fraunces**, con `Georgia, serif` como alternativa. Peso 600 y eje `SOFT` alto (terminaciones redondeadas). Aporta la calidez del hogar. Solo se usa del estilo h3 hacia arriba (20 px o más), nunca en texto de interfaz.
+
+Los tamaños, pesos e interlineados se mantienen. El espaciado entre letras de los títulos se ajustó para Inter y hay que revisarlo con Fraunces al aplicarla.
+
+| Estilo | Fuente | Tamaño | Peso | Interlineado | Espaciado | Uso |
+|---|---|---|---|---|---|---|
+| display | Fraunces | 40 px | 600 | 1,1 | -0,03 em | Título principal de una vista |
+| h1 | Fraunces | 32 px | 600 | 1,15 | -0,02 em | Nombre de la mascota o protectora |
+| h2 | Fraunces | 24 px | 600 | 1,2 | -0,01 em | Títulos de sección |
+| h3 | Fraunces | 20 px | 600 | 1,3 | 0 | Títulos de tarjeta o modal |
+| body-lg | Atkinson | 16 px | 400 | 1,5 | 0 | Texto destacado, descripciones largas |
+| body | Atkinson | 14 px | 400 | 1,45 | 0 | Texto por defecto de la interfaz |
+| small | Atkinson | 13 px | 400 | 1,4 | 0 | Metadatos, ayudas |
+| caption | Atkinson | 12 px | 500 | 1,4 | 0 | Fechas, contadores, notas |
+| overline | Atkinson | 11 px | 600 | 1,3 | 0,16 em | Etiquetas en MAYÚSCULAS sobre secciones |
 
 ## 7. Espaciado, radios y sombras
 
@@ -383,7 +389,8 @@ Fondo `neutral-0`, borde `neutral-500` (≥ 3:1), radio `radius-md`, etiqueta en
   --color-focus: var(--accent-400);
 
   /* Tipografía, espaciado, radios y sombras */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, serif; /* solo títulos (h3 en adelante) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

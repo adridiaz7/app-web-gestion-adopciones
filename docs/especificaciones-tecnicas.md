@@ -23,7 +23,7 @@
 
 ## 1. Visión general
 
-- Aplicación **web para escritorio**, solo en castellano y para España (RN-184, RN-185).
+- Aplicación **web para escritorio**, adaptable a tablet y móvil, solo en castellano y para España (RN-184, RN-185, RN-213).
 - Un **frontend** en TypeScript sin framework, que se ejecuta en el navegador.
 - Un **backend** en Node.js + Express que expone una **API REST** en JSON.
 - Una base de datos **PostgreSQL**.
