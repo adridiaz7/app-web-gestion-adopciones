@@ -230,6 +230,11 @@
       "sha256": "5a961a07028992cc809d8ec35a77e489e48e3d9d4b7e6b07282ddd6320d46f6d",
       "lockedAt": "2026-11-26T08:56:23.600Z"
     },
+    "tests/integration/seed-demo-data.test.ts": {
+      "feature": "T-57 Datos de la demo coherentes",
+      "sha256": "3b088c4d004c7469d15450bc3e3a20186053a568fbee544246a0407424e7074e",
+      "lockedAt": "2026-11-28T23:48:25.037Z"
+    },
     "tests/integration/shelter-adopter-profile.test.ts": {
       "feature": "T-50 Perfil del adoptante en la bandeja",
       "sha256": "419a26f43f997e7d5fc112e8eb4661083dc16b83828f0abfdd3615afa88e063f",

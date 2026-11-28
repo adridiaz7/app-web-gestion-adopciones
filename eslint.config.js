@@ -11,6 +11,8 @@ export default tseslint.config(
       "coverage/",
       "uploads/",
       "logs/",
+      // Claude Code tooling (third-party skill scripts), not part of the app.
+      ".claude/",
       // The test lock guards the locked tests; it is maintained by the owner, not by the app tasks.
       "scripts/test-lock.ts",
     ],
