@@ -1,12 +1,15 @@
 import { currentUser } from "../api/auth.js";
-import { listMyAdoptions } from "../api/adoptions.js";
+import { getAdoptionEligibility, listMyAdoptions } from "../api/adoptions.js";
 import { getPreferences } from "../api/preferences.js";
 import { listMyVisits } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
 import { emptyState } from "../components/empty-state.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { petThumb } from "../components/pet-thumb.js";
+import { myVisitsLink, processBlock } from "../components/process-status.js";
 import { h, mount } from "../dom.js";
+import { processByPet, type PetProcess, type ProcessStep } from "../process-status.js";
 import { navigate } from "../router.js";
 
 /** /inicio: start page of the logged-in area. The sections of each role arrive with their tasks. */
@@ -22,26 +25,91 @@ export async function renderHome(root: HTMLElement): Promise<void> {
     return;
   }
 
+  if (user.role !== "ADOPTER") {
+    mount(root, appLayout(user, navFor(user.role), [h("h1", { class: "display" }, "Hola de nuevo"), notice("info", "Has iniciado sesión", `Estás dentro con ${user.email}.`)]));
+    return;
+  }
+
+  const summary = await adopterSummary();
   mount(
     root,
     appLayout(user, navFor(user.role), [
-      h("p", { class: "overline" }, "Inicio"),
       h("h1", { class: "display" }, "Hola de nuevo"),
-      // G4: an adopter with nothing under way gets a warm start instead of the session notice.
-      user.role === "ADOPTER" && (await hasNothingUnderWay()) ? adopterEmptyStart() : notice("info", "Has iniciado sesión", `Estás dentro con ${user.email}.`),
-      ...(user.role === "ADOPTER" ? await questionnaireOffer() : []),
+      ...summary.nodes,
+      // One orange per screen: with an adoption to request, the questionnaire offer steps back.
+      ...(await questionnaireOffer(summary.hasPrimary)),
     ]),
   );
 }
 
-/** True if the adopter has no visit and no adoption request yet (on error, assume there is something). */
-async function hasNothingUnderWay(): Promise<boolean> {
+/** T-47 (pulido-t47.md, flow 4 · Inicio): what is under way, grouped by who has to move next. */
+const GROUPS: { title: string; steps: ProcessStep[] }[] = [
+  { title: "Te toca a ti", steps: ["CAN_ADOPT", "APPROVED"] },
+  { title: "Próximas visitas", steps: ["VISIT_CONFIRMED"] },
+  { title: "Esperando a la protectora", steps: ["VISIT_PENDING", "REQUESTED"] },
+];
+
+/** RN-113, RN-124: the lists do not say whether the pet is still available, so the server confirms it. */
+async function stillAdoptable(item: PetProcess): Promise<boolean> {
+  if (item.status.step !== "CAN_ADOPT") return true;
+  try {
+    return (await getAdoptionEligibility(item.petId)).eligibility.canRequest;
+  } catch {
+    return true;
+  }
+}
+
+function summaryItem(item: PetProcess, primary: boolean): HTMLElement {
+  const { status } = item;
+  const action =
+    status.action === "REQUEST_ADOPTION"
+      ? h("a", { class: `button ${primary ? "button--primary" : "button--secondary"}`, href: `/mascotas/${String(item.petId)}/adoptar` }, "Solicitar adopción")
+      : status.action === "CHAT"
+        ? h("a", { class: "button button--secondary", href: "/mensajes" }, "Ir al chat")
+        : status.action === "MY_VISITS"
+          ? myVisitsLink()
+          : null;
+  return h(
+    "article",
+    { class: "card process-item" },
+    petThumb(item.photoUrl),
+    processBlock(status, action, h("h3", { class: "process-item__name" }, h("a", { href: `/mascotas/${String(item.petId)}` }, item.petName))),
+  );
+}
+
+async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean }> {
+  let items: PetProcess[];
   try {
     const [{ visits }, { adoptions }] = await Promise.all([listMyVisits(), listMyAdoptions()]);
-    return visits.length === 0 && adoptions.length === 0;
+    const all = processByPet(visits, adoptions);
+    const keep = await Promise.all(all.map(stillAdoptable));
+    items = all.filter((_, index) => keep[index]);
   } catch {
-    return false;
+    return { nodes: [notice("error", "No hemos podido cargar tus visitas y solicitudes", "Vuelve a intentarlo en un momento o míralas en Mis visitas.")], hasPrimary: false };
   }
+
+  let primaryUsed = false;
+  const sections = GROUPS.map(({ title, steps }) => {
+    const group = items.filter((item) => steps.includes(item.status.step));
+    if (group.length === 0) return null;
+    return h(
+      "section",
+      { class: "home-group" },
+      h("h2", { class: "home-group__title" }, title),
+      h(
+        "div",
+        { class: "home-group__list" },
+        ...group.map((item) => {
+          const primary = !primaryUsed && item.status.action === "REQUEST_ADOPTION";
+          if (primary) primaryUsed = true;
+          return summaryItem(item, primary);
+        }),
+      ),
+    );
+  }).filter((node): node is HTMLElement => node !== null);
+
+  // G4: nothing under way → a warm start.
+  return { nodes: sections.length > 0 ? sections : [adopterEmptyStart()], hasPrimary: primaryUsed };
 }
 
 function adopterEmptyStart(): HTMLElement {
@@ -55,7 +123,7 @@ function adopterEmptyStart(): HTMLElement {
 }
 
 /** RN-30: while the adopter has not filled in the questionnaire, it is offered (it is optional). */
-async function questionnaireOffer(): Promise<Node[]> {
+async function questionnaireOffer(secondary = false): Promise<Node[]> {
   try {
     if ((await getPreferences()).preferences) return [];
   } catch {
@@ -67,7 +135,7 @@ async function questionnaireOffer(): Promise<Node[]> {
       { class: "card offer" },
       h("h2", {}, "¿Qué mascota buscas?"),
       h("p", { class: "muted" }, "Responde un cuestionario breve y opcional para que te recomendemos mascotas compatibles."),
-      h("a", { class: "button button--primary", href: "/perfil/preferencias" }, "Rellenar el cuestionario"),
+      h("a", { class: `button ${secondary ? "button--secondary" : "button--primary"}`, href: "/perfil/preferencias" }, "Rellenar el cuestionario"),
     ),
   ];
 }

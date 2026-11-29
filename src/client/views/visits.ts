@@ -1,5 +1,5 @@
 import type { AdopterAdoptionsResponse, AdopterVisit, ShelterQuota, VisitStatus } from "../../shared/api.js";
-import { cancelMyAdoption, listMyAdoptions } from "../api/adoptions.js";
+import { cancelMyAdoption, getAdoptionEligibility, listMyAdoptions } from "../api/adoptions.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { cancelVisit, listMyVisits } from "../api/visits.js";
@@ -13,6 +13,8 @@ import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 import { statusBadge } from "../components/status-badge.js";
+import { processMini } from "../components/process-status.js";
+import { formatDayMonth, formatDeadline, processByPet, type ProcessStatus } from "../process-status.js";
 
 /** T-47: ready-made reasons for the adopter to cancel an approved adoption (the shelter reads them). */
 const ADOPTER_CANCEL_REASONS = [
@@ -133,9 +135,31 @@ interface RowActions {
   onReplace: (visit: AdopterVisit) => void;
 }
 
-function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace }: RowActions): HTMLElement {
+/**
+ * T-47: the mini process on the visit that decides the next step with that pet (RN-116): request the
+ * adoption until its deadline, or ask for another visit. `primary`: the screen's one orange button.
+ */
+function processSide(visit: AdopterVisit, status: ProcessStatus, primary: boolean): Node[] {
+  if (status.visit?.id !== visit.id || !visit.adoptionDeadline) return [];
+  if (status.step === "CAN_ADOPT") {
+    return [
+      h("span", { class: "visit-row__note" }, `Puedes pedir su adopción hasta el ${formatDayMonth(visit.adoptionDeadline)}`),
+      h("a", { class: `button button--small ${primary ? "button--primary" : "button--secondary"}`, href: `/mascotas/${String(visit.petId)}/adoptar` }, "Solicitar adopción"),
+    ];
+  }
+  if (status.step === "VISIT_EXPIRED") {
+    const mini = processMini(status);
+    return [mini ?? h("span", {}), h("a", { class: "button button--secondary button--small", href: `/mascotas/${String(visit.petId)}` }, "Pedir otra visita")];
+  }
+  return [];
+}
+
+function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace }: RowActions, process: Node[] = []): HTMLElement {
   const side = h("div", { class: "visit-row__side" });
-  if (visit.status === "PENDING") side.append(h("span", { class: "muted" }, "Pendiente de respuesta de la protectora"));
+  if (visit.status === "PENDING") {
+    // RN-94: until when the shelter has to answer.
+    side.append(h("span", { class: "muted" }, visit.respondBy ? `La protectora responde antes del ${formatDeadline(visit.respondBy)}` : "Pendiente de respuesta de la protectora"));
+  }
   if (isUpcoming(visit)) {
     // RN-97, RN-98, RN-195: the server says whether there is still enough notice to cancel or reschedule.
     if (visit.canCancel) {
@@ -151,6 +175,8 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace }: Ro
     } else {
       side.append(h("span", { class: "muted" }, "Ya no se puede cancelar ni reprogramar"));
     }
+  } else if (process.length > 0) {
+    side.append(...process);
   } else {
     side.append(h("span", { class: "muted" }, closedText(visit)));
     // RN-111: the server checks that it was confirmed and has not been replaced yet.
@@ -218,6 +244,23 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
         );
       });
     };
+    // T-47: each pet's process, to tell on its decisive visit whether the adoption can be requested.
+    const processes = processByPet(visits, adoptions);
+    // RN-113, RN-124: the lists do not say whether the pet is still available, so the server confirms it.
+    const adoptable = await Promise.all(
+      processes.map((p) =>
+        p.status.step === "CAN_ADOPT" ? getAdoptionEligibility(p.petId).then((r) => r.eligibility.canRequest, () => true) : Promise.resolve(true),
+      ),
+    );
+    const processOf = new Map(processes.filter((_, index) => adoptable[index]).map((p) => [p.petId, p.status]));
+    let primaryUsed = false;
+    const sideFor = (visit: AdopterVisit): Node[] => {
+      const status = processOf.get(visit.petId);
+      if (!status) return [];
+      const primary = !primaryUsed && status.step === "CAN_ADOPT" && status.visit?.id === visit.id;
+      if (primary) primaryUsed = true;
+      return processSide(visit, status, primary);
+    };
     const upcoming = visits.filter(isUpcoming);
     const past = visits.filter((visit) => !isUpcoming(visit)).reverse();
     const shown = history ? past : upcoming;
@@ -262,7 +305,7 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
               text: "Conocer a una mascota en persona es el primer paso para adoptarla. Pide una visita desde su ficha.",
               action: { label: "Explorar mascotas", href: "/mascotas" },
             })
-        : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace }))),
+        : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace }, sideFor(visit)))),
       adoptions.length > 0 ? h("h2", { class: "overline" }, "Mis adopciones") : null,
       adoptions.length > 0 ? adoptionList(adoptions, onCancelAdoption) : null,
     ].filter((node): node is HTMLElement => node !== null);

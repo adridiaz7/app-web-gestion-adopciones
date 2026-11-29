@@ -11,20 +11,27 @@ import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 import { statusBadge } from "../components/status-badge.js";
+import { processMini } from "../components/process-status.js";
+import { listMyAdoptions } from "../api/adoptions.js";
+import { listMyVisits } from "../api/visits.js";
+import { processStatus, type ProcessInput } from "../process-status.js";
+
+type ProcessLists = Pick<ProcessInput, "visits" | "adoptions">;
 
 const STATUS_LABELS: Record<Exclude<PetStatus, "AVAILABLE">, string> = { RESERVED: "Reservada", ADOPTED: "Adoptada", UNLISTED: "De baja" };
 const SIZE_LABELS: Record<GalleryPet["size"], string> = { SMALL: "Pequeño", MEDIUM: "Mediano", LARGE: "Grande" };
 const SEX_LABELS: Record<GalleryPet["sex"], string> = { MALE: "Macho", FEMALE: "Hembra" };
 
 /** A card with an action button below; only available pets link to their profile (RN-188, CU-11). */
-function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement): HTMLElement {
+function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement, process: HTMLElement | null = null): HTMLElement {
   const photo = pet.photoUrl
     ? h("img", { class: "pet-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, loading: "lazy" })
     : petPlaceholder("pet-card__photo pet-card__photo--empty");
   const body = h(
     "div",
     { class: "pet-card__body" },
-    status === "AVAILABLE" ? null : statusBadge("pet", status, STATUS_LABELS[status]),
+    // T-47: the adopter's own process with the pet, if any, says more than the pet's status.
+    process ?? (status === "AVAILABLE" ? null : statusBadge("pet", status, STATUS_LABELS[status])),
     h("h2", { class: "pet-card__name" }, pet.name),
     h("p", { class: "muted" }, pet.breedName),
     h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
@@ -34,7 +41,15 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement)
   return h("article", { class: "card pet-card" }, top, h("div", { class: "pet-card__actions" }, action));
 }
 
-function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: GalleryPet[]): Node[] {
+/** T-47: the mini process of a favourite; null when the pet's own status badge already says it all. */
+function favoriteProcess(pet: FavoritePet, lists: ProcessLists | null): HTMLElement | null {
+  if (!lists) return null;
+  const status = processStatus({ pet: { id: pet.id, name: pet.name, sex: pet.sex, status: pet.status }, ...lists });
+  if (!status || ["NOT_STARTED", "RESERVED_OTHER", "ADOPTED_OTHER"].includes(status.step)) return null;
+  return processMini(status);
+}
+
+function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: GalleryPet[], lists: ProcessLists | null): Node[] {
   let favorites = initialFavorites;
   let discards = initialDiscards;
   const message = h("div", {});
@@ -65,7 +80,7 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
                 drawFavorites();
               }, fail);
             });
-            return listCard(pet, pet.status, remove);
+            return listCard(pet, pet.status, remove, favoriteProcess(pet, lists));
           })),
     );
   };
@@ -113,8 +128,16 @@ export async function renderFavorites(root: HTMLElement): Promise<void> {
 
   let content: Node[];
   try {
-    const [{ favorites }, { discards }] = await Promise.all([listFavorites(), listDiscards()]);
-    content = favoritesContent(favorites, discards);
+    const [{ favorites }, { discards }, lists] = await Promise.all([
+      listFavorites(),
+      listDiscards(),
+      // T-47: without the lists, the cards just show the pet's status.
+      Promise.all([listMyVisits(), listMyAdoptions()]).then(
+        ([v, a]): ProcessLists => ({ visits: v.visits, adoptions: a.adoptions }),
+        () => null,
+      ),
+    ]);
+    content = favoritesContent(favorites, discards, lists);
   } catch (error) {
     content = [notice("error", error instanceof ApiError ? error.message : "No se han podido cargar tus favoritos.")];
   }

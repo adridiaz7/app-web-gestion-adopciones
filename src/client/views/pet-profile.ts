@@ -1,11 +1,12 @@
 import type { AdoptionEligibilityResponse, PetProfile } from "../../shared/api.js";
 import { adoptionNoticeLink } from "../adoption-eligibility.js";
 import { removePet } from "../api/admin.js";
-import { getAdoptionEligibility } from "../api/adoptions.js";
+import { getAdoptionEligibility, listMyAdoptions } from "../api/adoptions.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { listFavorites } from "../api/favorites.js";
 import { getPetProfile } from "../api/pets.js";
+import { listMyVisits } from "../api/visits.js";
 import { ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
 import { authPage } from "../components/auth-layout.js";
@@ -14,8 +15,10 @@ import { favoriteButton } from "../components/favorite-button.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
+import { myVisitsLink, processBlock } from "../components/process-status.js";
 import { visitRequestButton } from "../components/visit-request.js";
 import { h, mount } from "../dom.js";
+import { processStatus, type ProcessStatus } from "../process-status.js";
 import type { RouteParams } from "../router.js";
 
 const SIZE_LABELS: Record<PetProfile["size"], string> = { SMALL: "Pequeño", MEDIUM: "Mediano", LARGE: "Grande" };
@@ -80,6 +83,22 @@ function adoptionAction(pet: PetProfile, eligibility: Eligibility | null): HTMLE
   );
 }
 
+/** T-47: the element for the block's action; "Solicitar adopción" is the screen's one primary button (RN-116). */
+function processAction(pet: PetProfile, status: ProcessStatus): HTMLElement | null {
+  switch (status.action) {
+    case "REQUEST_VISIT":
+      return visitRequestButton(pet);
+    case "REQUEST_ADOPTION":
+      return h("a", { class: "button button--primary", href: `/mascotas/${String(pet.id)}/adoptar` }, "Solicitar adopción");
+    case "CHAT":
+      return h("a", { class: "button button--secondary", href: "/mensajes" }, "Ir al chat");
+    case "MY_VISITS":
+      return myVisitsLink();
+    default:
+      return null;
+  }
+}
+
 /** CU-41, RN-163: "Retirar ficha", after a confirmation; the shelter cannot reactivate it (RN-64). */
 function removeButton(pet: PetProfile, message: HTMLElement): HTMLElement {
   const button = h("button", { type: "button", class: "button button--danger" }, "Retirar ficha");
@@ -108,7 +127,8 @@ function removeButton(pet: PetProfile, message: HTMLElement): HTMLElement {
 }
 
 /** `favorite`: null when the user is not an adopter (only adopters keep favourites, CU-12). */
-function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: Eligibility | null, isAdmin = false): Node[] {
+/** `process`: null when it could not be worked out; the profile then falls back to the plain buttons. */
+function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: Eligibility | null, process: ProcessStatus | null, isAdmin = false): Node[] {
   const message = h("div", {});
   // RN-46: species without a record are unknown, so they are not listed.
   const livesWith: [string, string][] = pet.getsAlongWith.map((g) => [`Con ${g.speciesName.toLowerCase()}s`, g.getsAlong ? "Se lleva bien" : "No se lleva bien"]);
@@ -152,10 +172,11 @@ function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: 
         h("h1", { class: "display" }, pet.name),
         h("p", { class: "muted" }, `${pet.breedName} · ${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
         h("p", {}, h("span", { class: "badge badge--sky" }, "Disponible"), ` ${pet.shelter.locality} (${pet.shelter.provinceName})`),
-        // CU-23: only adopters request visits.
-        favorite === null ? null : visitRequestButton(pet),
-        // CU-27, T-52: enabled only when RN-113, 116, 118 and 119 are met.
-        favorite === null ? null : adoptionAction(pet, eligibility),
+        // T-47: where the adopter is with this pet, and the one next step (only adopters, CU-23).
+        favorite !== null && process ? processBlock(process, processAction(pet, process)) : null,
+        // Without the process (the lists failed): CU-23 and CU-27, T-52 as before; the server checks on submit.
+        favorite !== null && !process ? visitRequestButton(pet) : null,
+        favorite !== null && !process ? adoptionAction(pet, eligibility) : null,
         // RN-73: the same favourite as in the gallery and discover mode.
         favorite === null ? null : favoriteButton(pet.id, favorite, (text) => message.replaceChildren(notice("error", text)), true),
         // CU-41: the administrator removes a pet with inappropriate content.
@@ -195,13 +216,24 @@ export async function renderPetProfile(root: HTMLElement, params: RouteParams): 
   try {
     const id = Number(params["id"]);
     const adopter = user.role === "ADOPTER";
-    const [{ pet }, favorites, eligibility] = await Promise.all([
+    const [{ pet }, favorites, eligibility, lists] = await Promise.all([
       getPetProfile(id),
       adopter ? listFavorites().then((r) => r.favorites.some((f) => f.id === id)) : Promise.resolve(null),
       // T-52: if the check fails, the button stays enabled and the server answers on submit.
       adopter ? getAdoptionEligibility(id).then((r) => r.eligibility, () => null) : Promise.resolve(null),
+      // T-47: the adopter's visits and adoptions, for the process block (null if they fail).
+      adopter
+        ? Promise.all([listMyVisits(), listMyAdoptions()]).then(
+            ([v, a]) => ({ visits: v.visits, adoptions: a.adoptions }),
+            () => null,
+          )
+        : Promise.resolve(null),
     ]);
-    content = profileContent(pet, favorites, eligibility, user.role === "ADMIN");
+    // RN-118: with a no-show at this shelter (or blocked), the server's reason replaces the next step.
+    const restriction = eligibility?.reason === "BLOCKED" || eligibility?.reason === "NO_SHOW" ? eligibility.message : null;
+    // CU-11: only available pets have a visible profile.
+    const process = lists ? processStatus({ pet: { id: pet.id, name: pet.name, sex: pet.sex, status: "AVAILABLE" }, ...lists, restriction }) : null;
+    content = profileContent(pet, favorites, eligibility, process, user.role === "ADMIN");
   } catch (error) {
     content = [
       h("a", { class: "back-link", href: "/mascotas" }, "← Volver a explorar"),

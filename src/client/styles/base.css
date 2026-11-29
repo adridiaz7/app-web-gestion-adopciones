@@ -2253,3 +2253,81 @@ strong {
 .chat-list__empty {
   padding: var(--space-4);
 }
+
+/* T-47 · Process status (pulido-t47.md, flows 3 and 4): where the adopter is with a pet.
+   In the profile it sits between the pet's details and the favourite, set off by two hairlines
+   (the aside is already a card, so no box inside a box). */
+.process {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
+}
+
+.process__text {
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.process__action {
+  margin-top: var(--space-2);
+}
+
+.process__link {
+  font-weight: 600;
+}
+
+/* Home: one row per pet, the photo beside the same block (no hairlines inside the card). */
+.home-group {
+  margin-top: var(--space-8);
+}
+
+.home-group__title {
+  margin-bottom: var(--space-3);
+}
+
+.home-group__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.process-item {
+  padding: var(--space-4) var(--space-5);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.process-item .process {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.process-item__name {
+  font-size: 20px;
+}
+
+.process-item__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.process-item__name a:hover {
+  text-decoration: underline;
+}
+
+/* Visit rows: the deadline to request the adoption, next to its button (RN-116). */
+.visit-row__note {
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.process-mini {
+  justify-self: start;
+}
