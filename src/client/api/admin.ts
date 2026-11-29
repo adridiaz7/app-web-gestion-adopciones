@@ -5,6 +5,7 @@ import type {
   AuditLogResponse,
   StatsResponse,
   BreedResponse,
+  CatalogueUsageResponse,
   SpeciesResponse,
   SuspendUserRequest,
   SuspensionResponse,
@@ -41,6 +42,8 @@ export const createSpecies = (name: string) => apiRequest<SpeciesResponse>("POST
 export const renameSpecies = (id: number, name: string) => apiRequest<SpeciesResponse>("PUT", `/admin/species/${String(id)}`, { name });
 export const createBreed = (speciesId: number, name: string) => apiRequest<BreedResponse>("POST", "/admin/breeds", { speciesId, name });
 export const renameBreed = (id: number, name: string) => apiRequest<BreedResponse>("PUT", `/admin/breeds/${String(id)}`, { name });
+/** T-59: pet records that use each species and breed, for the rename confirmation. */
+export const getCatalogueUsage = () => apiRequest<CatalogueUsageResponse>("GET", "/admin/catalogue-usage");
 
 /** CU-43, RN-161: `query` holds entityType, entityId and actorId, all optional. */
 export const listAuditLog = (query: URLSearchParams) => apiRequest<AuditLogResponse>("GET", `/admin/audit-log?${query.toString()}`);

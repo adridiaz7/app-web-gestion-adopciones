@@ -22,11 +22,45 @@ const REASONS: Record<SuspensionReason, string> = {
 const ROLES: Record<AdminUser["role"], string> = { ADOPTER: "Adoptante", SHELTER: "Protectora" };
 const dateFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeZone: "Europe/Madrid" });
 
+const plural = (n: number, one: string, many: string): string => `${String(n)} ${n === 1 ? one : many}`;
+
+/** RN-157, RN-158: what the suspension does, with the counts of what it voids (T-59). */
+function suspensionConsequence(user: AdminUser): string {
+  const blocked = `${user.name} no podrá iniciar sesión.`;
+  if (!user.voidedOnSuspension) return `${blocked} Sus visitas y solicitudes en curso se mantienen.`;
+  const { visits, adoptions } = user.voidedOnSuspension;
+  if (visits === 0 && adoptions === 0) return `${blocked} No tiene visitas ni solicitudes de adopción abiertas.`;
+  // RN-158: visits and pending adoptions are voided, an approved one is cancelled; only the adopter is told
+  return `${blocked} Se anularán ${plural(visits, "visita", "visitas")} y se anularán o cancelarán ${plural(adoptions, "solicitud de adopción", "solicitudes de adopción")}. Se avisará al adoptante.`;
+}
+
+/** RN-156: every suspension of the account, newest first. */
+function suspensionHistory(user: AdminUser): HTMLElement | null {
+  if (user.suspensionHistory.length === 0) return null;
+  return h(
+    "details",
+    {},
+    h("summary", {}, `Historial de suspensiones (${String(user.suspensionHistory.length)})`),
+    h(
+      "ul",
+      {},
+      ...user.suspensionHistory.map((item) =>
+        h(
+          "li",
+          {},
+          `${dateFormat.format(new Date(item.startedAt))} – ${item.endedAt ? dateFormat.format(new Date(item.endedAt)) : "activa"} · ${[REASONS[item.reason], item.detail].filter(Boolean).join(" · ")}`,
+        ),
+      ),
+    ),
+  );
+}
+
 /** CU-40: reason (required) and detail (optional) of the suspension. */
 function suspendForm(user: AdminUser, done: () => void): HTMLFormElement {
   const form = h(
     "form",
     { class: "form reason-form" },
+    h("p", {}, suspensionConsequence(user)),
     selectField("reason", "Motivo de la suspensión", [{ value: "", label: "Elige un motivo" }, ...Object.entries(REASONS).map(([value, label]) => ({ value, label }))]),
     h("div", { class: "field", "data-field": "detail" }, h("label", {}, "Detalle (opcional)", h("textarea", { name: "detail", rows: "2", maxlength: "1000" })), h("p", { class: "field__error" })),
     h("button", { type: "submit", class: "button button--secondary button--small" }, "Suspender cuenta"),
@@ -77,6 +111,7 @@ function userCard(user: AdminUser, reload: () => void): HTMLElement {
       user.suspension ? h("dt", {}, "Motivo") : null,
       user.suspension ? h("dd", {}, [REASONS[user.suspension.reason], user.suspension.detail].filter(Boolean).join(" · ")) : null,
     ),
+    suspensionHistory(user),
     actions,
   );
 }

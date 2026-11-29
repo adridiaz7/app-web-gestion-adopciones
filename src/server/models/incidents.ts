@@ -1,4 +1,5 @@
 import type { Db } from "../db/transaction.js";
+import { userNameSql } from "./user-names.js";
 
 export type IncidentReason = "WRONG_ATTENDANCE" | "INAPPROPRIATE_BEHAVIOUR" | "FALSE_INFORMATION" | "INAPPROPRIATE_CONTENT" | "UNFAIR_BLOCK" | "OTHER";
 
@@ -53,20 +54,45 @@ export interface IncidentForAdmin {
   reporterEmail: string;
   reportedId: number;
   reportedEmail: string;
+  /** T-59, RN-165: who each party is. */
+  reporterName: string;
+  reporterRole: "ADOPTER" | "SHELTER" | "ADMIN";
+  reportedName: string;
+  reportedRole: "ADOPTER" | "SHELTER" | "ADMIN";
   reason: IncidentReason;
   description: string;
   visitId: number | null;
   adoptionId: number | null;
+  /** T-59, RN-166: the linked visit (slot start) or adoption (request date), or null. */
+  context: IncidentContext | null;
   status: IncidentStatus;
   resolution: string | null;
   resolvedAt: Date | null;
   createdAt: Date;
 }
 
+export interface IncidentContext {
+  kind: "VISIT" | "ADOPTION";
+  petName: string;
+  date: Date;
+  status: string;
+}
+
+type IncidentRow = Omit<IncidentForAdmin, "context"> & { context: (Omit<IncidentContext, "date"> & { date: string }) | null };
+
 /** CU-37: the incidents with that status, oldest first (or all, newest first). */
 export async function selectIncidents(db: Db, status: IncidentStatus | null): Promise<IncidentForAdmin[]> {
-  const { rows } = await db.query<IncidentForAdmin>(
+  const { rows } = await db.query<IncidentRow>(
     `SELECT i.id, i.reporter_id AS "reporterId", ru.email AS "reporterEmail", i.reported_id AS "reportedId", du.email AS "reportedEmail",
+            ${userNameSql("i.reporter_id")} AS "reporterName", ru.role AS "reporterRole",
+            ${userNameSql("i.reported_id")} AS "reportedName", du.role AS "reportedRole",
+            CASE WHEN i.visit_id IS NOT NULL THEN
+                   (SELECT json_build_object('kind', 'VISIT', 'petName', p.name, 'date', sl.starts_at, 'status', v.status)
+                      FROM "Visit" v JOIN "Pet" p ON p.id = v.pet_id JOIN "Visit_slot" sl ON sl.id = v.slot_id WHERE v.id = i.visit_id)
+                 WHEN i.adoption_id IS NOT NULL THEN
+                   (SELECT json_build_object('kind', 'ADOPTION', 'petName', p.name, 'date', a.created_at, 'status', a.status)
+                      FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.id = i.adoption_id)
+            END AS context,
             i.reason, i.description, i.visit_id AS "visitId", i.adoption_id AS "adoptionId", i.status, i.resolution,
             i.resolved_at AS "resolvedAt", i.created_at AS "createdAt"
        FROM "Incident" i
@@ -76,7 +102,7 @@ export async function selectIncidents(db: Db, status: IncidentStatus | null): Pr
       ORDER BY i.created_at, i.id`,
     [status],
   );
-  return rows;
+  return rows.map((row) => ({ ...row, context: row.context ? { ...row.context, date: new Date(row.context.date) } : null }));
 }
 
 /** Locks the incident; returns its status and reporter, or null. */

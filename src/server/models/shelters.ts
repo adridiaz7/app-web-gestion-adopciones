@@ -55,12 +55,18 @@ export interface ShelterForAdmin {
   validationReason: string | null;
   registeredAt: Date;
   validatedAt: Date | null;
+  /** T-59, RN-23: its AVAILABLE pets, the ones that are visible while it is validated. */
+  availablePets: number;
+  /** T-59, RN-23: whether it has an active suspension, which keeps its pets hidden even if validated. */
+  suspended: boolean;
 }
 
 const SHELTER_FOR_ADMIN = `
   SELECT s.user_id AS id, s.name, s.cif, u.email, s.phone, s.address, s.locality, p.name AS "provinceName",
          s.validation_status AS "validationStatus", s.validation_reason AS "validationReason",
-         u.created_at AS "registeredAt", s.validated_at AS "validatedAt"
+         u.created_at AS "registeredAt", s.validated_at AS "validatedAt",
+         (SELECT count(*)::int FROM "Pet" pt WHERE pt.shelter_id = s.user_id AND pt.status = 'AVAILABLE') AS "availablePets",
+         EXISTS (SELECT 1 FROM "Suspension" sp WHERE sp.user_id = s.user_id AND sp.ended_at IS NULL) AS suspended
     FROM "Shelter" s
     JOIN "App_user" u ON u.id = s.user_id
     JOIN "Province" p ON p.id = s.province_id

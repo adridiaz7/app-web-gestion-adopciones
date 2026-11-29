@@ -8,6 +8,7 @@ import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { h, mount, queryParam } from "../dom.js";
 import { navigate } from "../router.js";
+import { ADOPTION_STATUS_LABELS, VISIT_STATUS_LABELS } from "./visits.js";
 
 /** RN-167 */
 const REASONS: Record<IncidentReason, string> = {
@@ -18,6 +19,8 @@ const REASONS: Record<IncidentReason, string> = {
   UNFAIR_BLOCK: "Bloqueo injusto",
   OTHER: "Otro",
 };
+
+const ROLES: Record<AdminIncident["reporterRole"], string> = { ADOPTER: "adoptante", SHELTER: "protectora", ADMIN: "administración" };
 
 const isReason = (value: string): value is IncidentReason => value in REASONS;
 const positive = (value: string | null): number | null => (value && Number(value) > 0 ? Number(value) : null);
@@ -130,12 +133,21 @@ function incidentCard(incident: AdminIncident, reload: (message: HTMLElement) =>
     actions.push(close);
   }
 
-  const link = incident.visitId !== null ? ` · visita n.º ${String(incident.visitId)}` : incident.adoptionId !== null ? ` · adopción n.º ${String(incident.adoptionId)}` : "";
+  const party = (name: string, role: AdminIncident["reporterRole"]) => `${name} (${ROLES[role]})`;
+  const context = incident.context;
+  const statusLabels: Record<string, string> = context?.kind === "VISIT" ? VISIT_STATUS_LABELS : ADOPTION_STATUS_LABELS;
+  const link = context
+    ? `${context.kind === "VISIT" ? "Visita" : "Solicitud de adopción"} de ${context.petName}, ${dateFormat.format(new Date(context.date))} · ${
+        statusLabels[context.status] ?? context.status
+      }`
+    : "";
   return h(
     "article",
     { class: "card form" },
     h("h2", {}, REASONS[incident.reason]),
-    h("p", { class: "muted" }, `${dateFormat.format(new Date(incident.createdAt))} · de ${incident.reporterEmail} sobre ${incident.reportedEmail}${link}`),
+    h("p", {}, `${party(incident.reporterName, incident.reporterRole)} → ${party(incident.reportedName, incident.reportedRole)}`),
+    link ? h("p", {}, link) : "",
+    h("p", { class: "muted" }, `Abierta el ${dateFormat.format(new Date(incident.createdAt))} · ${incident.reporterEmail} → ${incident.reportedEmail}`),
     h("p", { class: "note__body" }, incident.description),
     incident.resolution ? h("p", {}, `Resolución: ${incident.resolution}`) : "",
     ...actions,

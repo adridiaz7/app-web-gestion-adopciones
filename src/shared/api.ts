@@ -104,6 +104,10 @@ export interface AdminShelter {
   /** ISO dates. */
   registeredAt: string;
   validatedAt: string | null;
+  /** T-59, RN-23: its available pets, which validating it makes visible to adopters. */
+  availablePets: number;
+  /** T-59, RN-23: it has an active suspension, so its pets stay hidden even once validated. */
+  suspended: boolean;
 }
 
 /** CU-39 · GET /api/admin/shelters */
@@ -835,10 +839,17 @@ export interface AdminIncident {
   reporterEmail: string;
   reportedId: number;
   reportedEmail: string;
+  /** T-59, RN-165: who each party is. */
+  reporterName: string;
+  reporterRole: "ADOPTER" | "SHELTER" | "ADMIN";
+  reportedName: string;
+  reportedRole: "ADOPTER" | "SHELTER" | "ADMIN";
   reason: IncidentReason;
   description: string;
   visitId: number | null;
   adoptionId: number | null;
+  /** T-59, RN-166: the linked visit (date of the slot) or adoption (date of the request), or null. */
+  context: { kind: "VISIT" | "ADOPTION"; petName: string; date: string; status: string } | null;
   status: "OPEN" | "IN_REVIEW" | "RESOLVED" | "DISMISSED";
   resolution: string | null;
   resolvedAt: string | null;
@@ -881,6 +892,10 @@ export interface AdminUser {
   email: string;
   name: string;
   suspension: { reason: SuspensionReason; detail: string | null; startedAt: string } | null;
+  /** T-59: what suspending the account would void (RN-158); null for a shelter, which keeps it (RN-157). */
+  voidedOnSuspension: { visits: number; adoptions: number } | null;
+  /** T-59, RN-156: every suspension of the account, newest first (ISO instants; endedAt null while active). */
+  suspensionHistory: { reason: SuspensionReason; detail: string | null; startedAt: string; endedAt: string | null }[];
 }
 
 export interface AdminUsersResponse {
@@ -906,6 +921,12 @@ export interface BreedResponse {
   breed: { id: number; speciesId: number; name: string };
 }
 
+/** T-59, RN-159 · GET /api/admin/catalogue-usage: pet records that use each species and breed. */
+export interface CatalogueUsageResponse {
+  species: { id: number; pets: number }[];
+  breeds: { id: number; pets: number }[];
+}
+
 /** CU-43 · an entry of the audit log (RN-208), with its actor (null: the system). */
 export interface AuditLogEntry {
   id: number;
@@ -915,6 +936,10 @@ export interface AuditLogEntry {
   details: unknown;
   createdAt: string;
   actor: { id: number; email: string; role: string } | null;
+  /** T-59: the actor's name (shelter, adopter, "Administración"), or "Sistema" for automatic actions. */
+  actorName: string;
+  /** T-59: a readable name of the element (the pet of a visit or adoption…); null if unknown. */
+  entityLabel: string | null;
 }
 
 export interface AuditLogResponse {

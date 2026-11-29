@@ -70,3 +70,28 @@ export async function updateBreedName(db: Db, id: number, name: string): Promise
   if (!row) throw new Error("updateBreedName: no row returned");
   return row;
 }
+
+export interface CatalogueUsage {
+  species: { id: number; pets: number }[];
+  breeds: { id: number; pets: number }[];
+}
+
+/** T-59, RN-159: how many pet records, in any status, use each species and breed (also 0). */
+export async function selectCatalogueUsage(db: Db): Promise<CatalogueUsage> {
+  const { rows: breeds } = await db.query<{ id: number; pets: number }>(
+    `SELECT b.id, count(p.id)::int AS pets
+       FROM "Breed" b
+       LEFT JOIN "Pet" p ON p.breed_id = b.id
+      GROUP BY b.id
+      ORDER BY b.id`,
+  );
+  const { rows: species } = await db.query<{ id: number; pets: number }>(
+    `SELECT s.id, count(p.id)::int AS pets
+       FROM "Species" s
+       LEFT JOIN "Breed" b ON b.species_id = s.id
+       LEFT JOIN "Pet" p ON p.breed_id = b.id
+      GROUP BY s.id
+      ORDER BY s.id`,
+  );
+  return { species, breeds };
+}

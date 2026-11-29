@@ -18,13 +18,21 @@ import { audit } from "./audit.js";
 import { createNotification } from "./notifications.js";
 import { alertPetAvailable, alertShelterPets } from "./pet-alerts.js";
 
-export type { AdminUserRow, Suspension, SuspensionReason };
+export type { Suspension, SuspensionReason };
+
+/** CU-40: an account with what suspending it would void (T-59). */
+export type AdminUser = Omit<AdminUserRow, "openRequests"> & { voidedOnSuspension: { visits: number; adoptions: number } | null };
 
 const NOT_FOUND = "La cuenta no existe.";
 
-/** CU-40: the accounts the administrator can suspend or reactivate. */
-export async function listAdminUsers(query: string): Promise<AdminUserRow[]> {
-  return selectAdminUsers(getPool(), query);
+/**
+ * CU-40: the accounts the administrator can suspend or reactivate. For the confirmation, what a
+ * suspension would void: an adopter's open visits and adoptions (RN-158); a shelter keeps
+ * everything in progress (RN-157), so nothing.
+ */
+export async function listAdminUsers(query: string): Promise<AdminUser[]> {
+  const users = await selectAdminUsers(getPool(), query);
+  return users.map(({ openRequests, ...user }) => ({ ...user, voidedOnSuspension: user.role === "ADOPTER" ? openRequests : null }));
 }
 
 /**

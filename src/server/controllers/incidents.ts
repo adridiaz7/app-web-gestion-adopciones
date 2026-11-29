@@ -62,7 +62,12 @@ export const getIncidents: RequestHandler = async (req, res) => {
   const { status } = listQuerySchema.parse(req.query);
   const incidents = await listIncidents(status ?? null);
   const body: AdminIncidentsResponse = {
-    incidents: incidents.map((i) => ({ ...i, createdAt: i.createdAt.toISOString(), resolvedAt: i.resolvedAt ? i.resolvedAt.toISOString() : null })),
+    incidents: incidents.map((i) => ({
+      ...i,
+      context: i.context ? { ...i.context, date: i.context.date.toISOString() } : null,
+      createdAt: i.createdAt.toISOString(),
+      resolvedAt: i.resolvedAt ? i.resolvedAt.toISOString() : null,
+    })),
   };
   res.json(body);
 };

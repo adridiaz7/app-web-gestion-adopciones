@@ -10,7 +10,9 @@ import {
   speciesNameTaken,
   updateBreedName,
   updateSpeciesName,
+  selectCatalogueUsage,
   type BreedRow,
+  type CatalogueUsage,
   type SpeciesRow,
 } from "../models/catalogues.js";
 import { audit } from "./audit.js";
@@ -37,6 +39,11 @@ export async function listSpeciesWithBreeds(): Promise<{ id: number; name: strin
         a.name === MIXED ? -1 : b.name === MIXED ? 1 : spanishOrder.compare(a.name, b.name),
       ),
     }));
+}
+
+/** T-59, RN-159: how many pet records use each species and breed, for the rename confirmation. */
+export async function getCatalogueUsage(): Promise<CatalogueUsage> {
+  return selectCatalogueUsage(getPool());
 }
 
 const SPECIES_TAKEN = "Ya existe una especie con ese nombre.";

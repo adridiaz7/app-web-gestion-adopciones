@@ -35,7 +35,7 @@ const VOID_REASONS: Record<string, string> = {
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short" });
 const DATE = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
 
-const ADOPTION_STATUS_LABELS: Record<string, string> = {
+export const ADOPTION_STATUS_LABELS: Record<string, string> = {
   PENDING: "Solicitud pendiente",
   APPROVED: "Aprobada",
   REJECTED: "Rechazada",

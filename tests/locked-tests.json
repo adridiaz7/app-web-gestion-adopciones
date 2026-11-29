@@ -30,10 +30,25 @@
       "sha256": "9de5e9cde5d6b7db2faf53fba6c3d38a5e81327653c62b59c9bda2f9ce74f36b",
       "lockedAt": "2026-11-26T23:22:15.945Z"
     },
+    "tests/integration/admin-dialog-counts.test.ts": {
+      "feature": "T-59 Datos del admin legibles",
+      "sha256": "9985043025cd4303d89368962c00c2c6392ecf7365452c8a25283f65a45849f9",
+      "lockedAt": "2026-11-29T01:17:20.557Z"
+    },
     "tests/integration/admin-pet-removal.test.ts": {
       "feature": "T-40 Suspender y reactivar cuentas, retirar mascotas y gestionar catalogos",
       "sha256": "1082d444776e2d497af43eb440d0eb5db50b9e83b4752e8edd9cded325795f0a",
       "lockedAt": "2026-11-26T23:22:15.945Z"
+    },
+    "tests/integration/admin-readable-audit.test.ts": {
+      "feature": "T-59 Datos del admin legibles",
+      "sha256": "b4f6bea5716461be3753888e836c5ff2b20d62c662db064694264827ab9428fc",
+      "lockedAt": "2026-11-29T01:17:20.557Z"
+    },
+    "tests/integration/admin-readable-incidents.test.ts": {
+      "feature": "T-59 Datos del admin legibles",
+      "sha256": "ef46519905c1490046488895c69ace0e2423f13c8ff2ee3c70e2ab7acc081542",
+      "lockedAt": "2026-11-29T01:17:20.557Z"
     },
     "tests/integration/admin-shelters-revalidate.test.ts": {
       "feature": "T-45 Volver a validar una protectora rechazada",
@@ -44,6 +59,11 @@
       "feature": "T-11 Validar, rechazar y revocar protectoras",
       "sha256": "c1af05f4484701c4c941d01b277efa207679ab9075860097301bd600a3ddf410",
       "lockedAt": "2026-11-26T08:56:24.505Z"
+    },
+    "tests/integration/admin-suspension-history.test.ts": {
+      "feature": "T-59 Datos del admin legibles",
+      "sha256": "9d2d8c6ab8fc870e35d12bf67f56b06fd22eae56809c77169eacdd631fd0fb3e",
+      "lockedAt": "2026-11-29T01:17:20.557Z"
     },
     "tests/integration/admin-suspensions.test.ts": {
       "feature": "T-40 Suspender y reactivar cuentas, retirar mascotas y gestionar catalogos",

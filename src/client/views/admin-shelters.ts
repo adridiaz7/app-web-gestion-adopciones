@@ -42,10 +42,20 @@ function reasonForm(label: string, buttonLabel: string, send: (reason: string) =
   return form;
 }
 
+/** RN-23: what validating does to its pets; only a validated and active shelter shows them. */
+function visibilityNote(shelter: AdminShelter): string {
+  if (shelter.suspended) return "Está suspendida: sus mascotas seguirán ocultas hasta que reactives la cuenta.";
+  if (shelter.availablePets === 0) return "Todavía no tiene mascotas disponibles que mostrar.";
+  if (shelter.availablePets === 1) return "Su mascota disponible será visible para los adoptantes.";
+  return `Sus ${String(shelter.availablePets)} mascotas disponibles serán visibles para los adoptantes.`;
+}
+
 /** Button that validates the shelter (CU-39; T-45: also a rejected or revoked one). */
 function validateButton(shelter: AdminShelter, label: string, actions: HTMLElement, reload: () => void): HTMLButtonElement {
   const validate = h("button", { type: "button", class: "button button--primary button--small" }, label);
   validate.addEventListener("click", () => {
+    // T-59, RN-23: the confirmation says how many pets become visible (T-47 gives it its final look)
+    if (!window.confirm(`Vas a validar a ${shelter.name} (CIF ${shelter.cif}). ${visibilityNote(shelter)} Puedes revocarlo después.`)) return;
     validate.disabled = true;
     validateShelter(shelter.id)
       .then(reload)

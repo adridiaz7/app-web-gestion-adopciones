@@ -33,7 +33,11 @@ export const getAdminUsers: RequestHandler = async (req, res) => {
   const { q } = listSchema.parse(req.query);
   const users = await listAdminUsers(q);
   const body: AdminUsersResponse = {
-    users: users.map((u) => ({ ...u, suspension: u.suspension ? { ...u.suspension, startedAt: u.suspension.startedAt.toISOString() } : null })),
+    users: users.map((u) => ({
+      ...u,
+      suspension: u.suspension ? { ...u.suspension, startedAt: u.suspension.startedAt.toISOString() } : null,
+      suspensionHistory: u.suspensionHistory.map((item) => ({ ...item, startedAt: item.startedAt.toISOString(), endedAt: item.endedAt?.toISOString() ?? null })),
+    })),
   };
   res.json(body);
 };

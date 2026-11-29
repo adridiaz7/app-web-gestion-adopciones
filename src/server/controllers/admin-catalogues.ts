@@ -1,8 +1,8 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-import type { BreedResponse, SpeciesResponse } from "../../shared/api.js";
+import type { BreedResponse, CatalogueUsageResponse, SpeciesResponse } from "../../shared/api.js";
 import { UnauthorizedError } from "../errors.js";
-import { createBreed, createSpecies, renameBreed, renameSpecies } from "../services/catalogues.js";
+import { createBreed, createSpecies, getCatalogueUsage, renameBreed, renameSpecies } from "../services/catalogues.js";
 
 const NAME = "Escribe el nombre.";
 const nameSchema = z.string({ error: NAME }).trim().min(1, { error: NAME }).max(100, { error: "No puede tener más de 100 caracteres." });
@@ -50,5 +50,11 @@ export const putBreed: RequestHandler = async (req, res) => {
   const { id } = idSchema.parse(req.params);
   const { name } = breedBody.parse(req.body ?? {});
   const body: BreedResponse = { breed: await renameBreed(adminId(req.user), id, name) };
+  res.json(body);
+};
+
+/** T-59, RN-159 · GET /api/admin/catalogue-usage */
+export const getCatalogueUsageHandler: RequestHandler = async (_req, res) => {
+  const body: CatalogueUsageResponse = await getCatalogueUsage();
   res.json(body);
 };

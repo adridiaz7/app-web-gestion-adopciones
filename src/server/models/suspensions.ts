@@ -58,15 +58,36 @@ export interface AdminUserRow {
   email: string;
   name: string;
   suspension: { reason: SuspensionReason; detail: string | null; startedAt: Date } | null;
+  /** T-59, RN-158: the open visits (PENDING, CONFIRMED) and adoptions (PENDING, APPROVED) of the account. */
+  openRequests: { visits: number; adoptions: number };
+  /** T-59, RN-156: every suspension of the account, newest first. */
+  suspensionHistory: SuspensionHistoryItem[];
 }
+
+export interface SuspensionHistoryItem {
+  reason: SuspensionReason;
+  detail: string | null;
+  startedAt: Date;
+  endedAt: Date | null;
+}
+
+/** As JSON brings it: instants as text. */
+type SuspensionHistoryJson = Omit<SuspensionHistoryItem, "startedAt" | "endedAt"> & { startedAt: string; endedAt: string | null };
 
 /** CU-40: adopters and shelters that are not deleted, filtered by name or email, at most 100. */
 export async function selectAdminUsers(db: Db, query: string): Promise<AdminUserRow[]> {
-  const { rows } = await db.query<AdminUserRow>(
+  const { rows } = await db.query<Omit<AdminUserRow, "suspensionHistory"> & { suspensionHistory: SuspensionHistoryJson[] }>(
     `SELECT u.id, u.role, u.email,
             COALESCE(s.name, a.first_name || ' ' || a.last_name) AS name,
             CASE WHEN sp.id IS NULL THEN NULL
-                 ELSE json_build_object('reason', sp.reason, 'detail', sp.detail, 'startedAt', sp.started_at) END AS suspension
+                 ELSE json_build_object('reason', sp.reason, 'detail', sp.detail, 'startedAt', sp.started_at) END AS suspension,
+            json_build_object(
+              'visits',    (SELECT count(*)::int FROM "Visit" v WHERE v.adopter_id = u.id AND v.status IN ('PENDING', 'CONFIRMED')),
+              'adoptions', (SELECT count(*)::int FROM "Adoption" ad WHERE ad.adopter_id = u.id AND ad.status IN ('PENDING', 'APPROVED'))
+            ) AS "openRequests",
+            (SELECT COALESCE(json_agg(json_build_object('reason', h.reason, 'detail', h.detail, 'startedAt', h.started_at, 'endedAt', h.ended_at)
+                                      ORDER BY h.started_at DESC, h.id DESC), '[]'::json)
+               FROM "Suspension" h WHERE h.user_id = u.id) AS "suspensionHistory"
        FROM "App_user" u
        LEFT JOIN "Adopter" a ON a.user_id = u.id
        LEFT JOIN "Shelter" s ON s.user_id = u.id
@@ -77,5 +98,13 @@ export async function selectAdminUsers(db: Db, query: string): Promise<AdminUser
       LIMIT 100`,
     [query],
   );
-  return rows.map((row) => ({ ...row, suspension: row.suspension ? { ...row.suspension, startedAt: new Date(row.suspension.startedAt) } : null }));
+  return rows.map((row) => ({
+    ...row,
+    suspension: row.suspension ? { ...row.suspension, startedAt: new Date(row.suspension.startedAt) } : null,
+    suspensionHistory: row.suspensionHistory.map((item) => ({
+      ...item,
+      startedAt: new Date(item.startedAt),
+      endedAt: item.endedAt === null ? null : new Date(item.endedAt),
+    })),
+  }));
 }

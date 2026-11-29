@@ -19,6 +19,9 @@ const ENTITIES: [string, string][] = [
   ["Suspension", "Suspensión"],
   ["Incident", "Incidencia"],
 ];
+/** Element kinds of the log that are not in the filter. */
+const OTHER_ENTITIES: Record<string, string> = { App_user: "Cuenta", Adopter_preferences: "Preferencias", Species: "Especie", Breed: "Raza" };
+const ROLES: Record<string, string> = { ADOPTER: "adoptante", SHELTER: "protectora", ADMIN: "administración" };
 const dateTime = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" });
 const days = (value: number | null): string => (value === null ? "—" : `${value.toLocaleString("es-ES")} días`);
 
@@ -44,13 +47,16 @@ function statsGrid(stats: StatsResponse["stats"]): HTMLElement {
 
 /** CU-43, RN-208: who did each action, when, and what changed. */
 function entryRow(entry: AuditLogEntry): HTMLElement {
-  const who = entry.actor ? `${entry.actor.email} (${entry.actor.role})` : "Sistema";
-  const what = entry.entityType ? `${entry.entityType} #${String(entry.entityId ?? "")}` : "";
+  const role = entry.actor ? ROLES[entry.actor.role] : undefined;
+  const who = role ? `${entry.actorName} (${role})` : entry.actorName;
+  const kind = (entry.entityType && OTHER_ENTITIES[entry.entityType]) ?? ENTITIES.find(([value]) => value === entry.entityType)?.[1] ?? entry.entityType ?? "";
+  const label = entry.entityLabel ? ` · ${entry.entityLabel}` : "";
+  const what = entry.entityType ? `${kind}${label} (n.º ${String(entry.entityId ?? "")})` : "";
   return h(
     "tr",
     {},
     h("td", {}, dateTime.format(new Date(entry.createdAt))),
-    h("td", {}, who),
+    h("td", {}, who, entry.actor ? h("span", { class: "muted" }, ` ${entry.actor.email}`) : ""),
     h("td", {}, entry.action),
     h("td", {}, what),
     h("td", {}, h("code", {}, JSON.stringify(entry.details))),
