@@ -199,6 +199,16 @@ export async function markVisitCancelled(db: Db, visitId: number, cancelledBy: "
   await db.query(`UPDATE "Visit" SET status = 'CANCELLED', cancelled_by = $2, cancelled_at = now() WHERE id = $1`, [visitId, cancelledBy]);
 }
 
+/**
+ * RN-116: until when a completed visit allows requesting the adoption, "1 month" as Postgres counts
+ * it (the last day of a shorter month). `slot` is the alias of "Visit_slot" and `months` the
+ * placeholder of the validity. Shared by the adopter's list and the adoption eligibility (T-52).
+ */
+export const adoptionDeadlineSql = (slot: string, months: string): string => `${slot}.starts_at + make_interval(months => ${months})`;
+
+/** RN-94: until when the shelter can answer a pending request. `visit` is the alias of "Visit". */
+export const respondBySql = (visit: string, hours: string): string => `${visit}.created_at + make_interval(hours => ${hours})`;
+
 /** CU-21: a visit as the adopter sees it in their list. */
 export interface AdopterVisit {
   id: number;
@@ -213,22 +223,28 @@ export interface AdopterVisit {
   rejectionReason: string | null;
   cancelledBy: "ADOPTER" | "SHELTER" | null;
   voidReason: string | null;
+  /** RN-116: only for completed visits; it may already be past. */
+  adoptionDeadline: Date | null;
+  /** RN-94: only for pending requests; it may already be past. */
+  respondBy: Date | null;
 }
 
-/** CU-21: all the adopter's visits, by slot time. */
-export async function selectAdopterVisits(db: Db, adopterId: number): Promise<AdopterVisit[]> {
+/** CU-21: all the adopter's visits, by slot time, with their deadlines (RN-94, RN-116). */
+export async function selectAdopterVisits(db: Db, adopterId: number, validityMonths: number, responseDeadlineHours: number): Promise<AdopterVisit[]> {
   const { rows } = await db.query<AdopterVisit>(
     `SELECT v.id, v.status, v.pet_id AS "petId", p.name AS "petName",
             (SELECT ph.path FROM "Pet_photo" ph WHERE ph.pet_id = p.id ORDER BY ph.position LIMIT 1) AS "photoUrl",
             v.shelter_id AS "shelterId", s.name AS "shelterName", vs.starts_at AS "startsAt", vs.ends_at AS "endsAt",
-            v.rejection_reason AS "rejectionReason", v.cancelled_by AS "cancelledBy", v.void_reason AS "voidReason"
+            v.rejection_reason AS "rejectionReason", v.cancelled_by AS "cancelledBy", v.void_reason AS "voidReason",
+            CASE WHEN v.status = 'COMPLETED' THEN ${adoptionDeadlineSql("vs", "$2")} END AS "adoptionDeadline",
+            CASE WHEN v.status = 'PENDING' THEN ${respondBySql("v", "$3")} END AS "respondBy"
        FROM "Visit" v
        JOIN "Pet"        p  ON p.id = v.pet_id
        JOIN "Visit_slot" vs ON vs.id = v.slot_id
        JOIN "Shelter"    s  ON s.user_id = v.shelter_id
       WHERE v.adopter_id = $1
       ORDER BY vs.starts_at, v.id`,
-    [adopterId],
+    [adopterId, validityMonths, responseDeadlineHours],
   );
   return rows;
 }
@@ -286,9 +302,9 @@ const INBOX_FROM = `
 /** CU-22, RN-94: pending requests that can still be answered, the oldest request first. */
 export async function selectPendingRequests(db: Db, shelterId: number, deadlineHours: number): Promise<InboxVisit[]> {
   const { rows } = await db.query<InboxVisit>(
-    `SELECT ${INBOX_COLUMNS}, v.created_at + make_interval(hours => $2) AS "respondBy"
+    `SELECT ${INBOX_COLUMNS}, ${respondBySql("v", "$2")} AS "respondBy"
        ${INBOX_FROM}
-      WHERE v.shelter_id = $1 AND v.status = 'PENDING' AND v.created_at + make_interval(hours => $2) > now()
+      WHERE v.shelter_id = $1 AND v.status = 'PENDING' AND ${respondBySql("v", "$2")} > now()
       ORDER BY v.created_at, v.id`,
     [shelterId, deadlineHours],
   );

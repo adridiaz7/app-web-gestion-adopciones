@@ -134,7 +134,13 @@ export const postReplaceVisit: RequestHandler = async (req, res) => {
 export const getAdopterVisits: RequestHandler = async (req, res) => {
   const { visits, quotas } = await listAdopterVisits(userId(req.user));
   const body: AdopterVisitsResponse = {
-    visits: visits.map((visit) => ({ ...visit, startsAt: visit.startsAt.toISOString(), endsAt: visit.endsAt.toISOString() })),
+    visits: visits.map((visit) => ({
+      ...visit,
+      startsAt: visit.startsAt.toISOString(),
+      endsAt: visit.endsAt.toISOString(),
+      adoptionDeadline: visit.adoptionDeadline?.toISOString() ?? null,
+      respondBy: visit.respondBy?.toISOString() ?? null,
+    })),
     quotas: quotas.map((quota) => ({ ...quota, nextPlaceAt: quota.nextPlaceAt?.toISOString() ?? null })),
   };
   res.json(body);

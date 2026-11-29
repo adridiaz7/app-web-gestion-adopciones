@@ -488,6 +488,10 @@ export interface AdopterVisit {
   voidReason: string | null;
   /** RN-97, RN-98: pending or confirmed, with enough notice left to cancel. */
   canCancel: boolean;
+  /** RN-116: until when a completed visit allows requesting the adoption (may be past); null otherwise. */
+  adoptionDeadline: string | null;
+  /** RN-94: deadline for the shelter to answer a pending request (may be past); null otherwise. */
+  respondBy: string | null;
 }
 
 /** CU-21, RN-89 to RN-93 · the adopter's quota at a shelter. */

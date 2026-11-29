@@ -1,5 +1,6 @@
 import type { Db } from "../db/transaction.js";
 import type { Household } from "./adopters.js";
+import { adoptionDeadlineSql } from "./visits.js";
 
 /** An adoption whose status a cascade has just changed. */
 export interface ChangedAdoption {
@@ -107,7 +108,7 @@ export async function selectLatestCompletedVisit(
 ): Promise<{ id: number; stillValid: boolean } | null> {
   // RN-116: "1 month" as Postgres counts it (the last day of a shorter month), like the quota of RN-91.
   const { rows } = await db.query<{ id: number; stillValid: boolean }>(
-    `SELECT v.id, vs.starts_at + make_interval(months => $3) >= now() AS "stillValid"
+    `SELECT v.id, ${adoptionDeadlineSql("vs", "$3")} >= now() AS "stillValid"
        FROM "Visit" v JOIN "Visit_slot" vs ON vs.id = v.slot_id
       WHERE v.adopter_id = $1 AND v.pet_id = $2 AND v.status = 'COMPLETED'
       ORDER BY vs.starts_at DESC, v.id DESC

@@ -85,6 +85,11 @@
       "sha256": "3f452e516204aeceab90326e98e43abf197f33ace21fa9518be2c3a004103d93",
       "lockedAt": "2026-11-26T15:00:23.469Z"
     },
+    "tests/integration/adopter-visit-deadlines.test.ts": {
+      "feature": "T-47 fase 2: plazos RN-94/RN-116 en Mis visitas",
+      "sha256": "79c0961b4296e6166499164383574a12f536f8b3d8ec13e36b626c868c98b775",
+      "lockedAt": "2026-11-29T23:36:08.482Z"
+    },
     "tests/integration/adoption-closing.test.ts": {
       "feature": "T-32 Cancelar una adopcion, registrar la entrega y una devolucion",
       "sha256": "0ec60f6fdde5fb1a68625ea83651130cc1a93b4922fb9cf267e8cda572e05f9c",
@@ -307,8 +312,8 @@
     },
     "tests/integration/visit-lists.test.ts": {
       "feature": "T-24 Mis visitas y bandeja de solicitudes",
-      "sha256": "4572822e97e65bb431c431c64fca13ded6f2c8194a6c417686f8efd8647a989f",
-      "lockedAt": "2026-11-26T15:00:21.879Z"
+      "sha256": "67cf8bf4a91e7ad1fb0edb0de0539bf89c6598a53554e5fe91bb7be1dcf5f336",
+      "lockedAt": "2026-11-29T23:25:51.609Z"
     },
     "tests/integration/visit-reminders.test.ts": {
       "feature": "T-26 Reprogramar una visita y recordatorio",
@@ -442,6 +447,12 @@
       "action": "unlock",
       "file": "tests/integration/chat.test.ts",
       "reason": "T-51: el adoptante ve el texto neutro de RN-149 en el chat; se modifican solo los dos tests de RN-198 que comprueban 'bloquead' con la sesión del adoptante. Aprobado por el responsable (owner) el 26/11/2026."
+    },
+    {
+      "date": "2026-11-29T23:25:51.609Z",
+      "action": "relock",
+      "file": "tests/integration/visit-lists.test.ts",
+      "reason": "T-47 fase 2: AdopterVisit gana respondBy (RN-94) y adoptionDeadline (RN-116); solo se amplía el objeto esperado. Aprobado por el responsable el 30/11/2026"
     }
   ]
 }

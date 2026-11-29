@@ -62,6 +62,8 @@ describe("T-24 CU-21 GET /api/adopter/visits", () => {
         cancelledBy: null,
         voidReason: null,
         canCancel: true,
+        adoptionDeadline: null,
+        respondBy: expect.any(String),
       },
       expect.objectContaining({ id: laterId, status: "CONFIRMED", petName: "Kira", startsAt: later.toISOString() }),
     ]);

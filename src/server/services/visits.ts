@@ -352,7 +352,7 @@ export async function listAdopterVisits(adopterId: number): Promise<{ visits: Ad
   const pool = getPool();
   const rules = getConfig().rules;
   const [visits, quotaRows] = await Promise.all([
-    selectAdopterVisits(pool, adopterId),
+    selectAdopterVisits(pool, adopterId, rules.visitValidityForAdoptionMonths, rules.visitResponseDeadlineHours),
     selectAdopterQuotas(pool, adopterId, rules.visitQuotaWindowMonths),
   ]);
   const quotas = quotaRows.map((row) => ({
