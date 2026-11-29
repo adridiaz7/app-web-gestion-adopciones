@@ -653,6 +653,16 @@ textarea {
   font-weight: 600;
 }
 
+/* T-58: the list row with the main photo and the link to compare candidates. */
+.pet-row--thumb {
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 2fr) auto auto;
+}
+
+/* Not a link as a whole: only its name and "Comparar" are. */
+.pet-row--thumb:hover {
+  box-shadow: var(--shadow-sm);
+}
+
 .pet-form {
   max-width: 760px;
   margin-top: 0;
@@ -898,6 +908,11 @@ textarea {
 
 .visit-row--inbox {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+/* T-58: a pet with adoption requests to decide, in the shelter's inbox. */
+.inbox-decide {
+  grid-template-columns: 64px minmax(0, 2fr) minmax(0, 2fr) auto;
 }
 
 .visit-row__photo {

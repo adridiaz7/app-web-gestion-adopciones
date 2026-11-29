@@ -8,10 +8,14 @@ export async function insertSession(db: Db, tokenHash: string, userId: number, d
   );
 }
 
+export type ShelterValidationStatus = "PENDING" | "VALIDATED" | "REJECTED";
+
 export interface SessionUser {
   id: number;
   email: string;
   role: Role;
+  /** RN-22: only for a shelter, given by GET /api/auth/me. */
+  shelterValidationStatus?: ShelterValidationStatus;
 }
 
 /**
@@ -25,24 +29,28 @@ export async function useSession(
   durationDays: number,
   renewalMarginDays: number,
 ): Promise<{ user: SessionUser; renewed: boolean } | null> {
-  const { rows } = await db.query<SessionUser & { renewed: boolean }>(
+  const { rows } = await db.query<{ id: number; email: string; role: Role; validationStatus: ShelterValidationStatus | null; renewed: boolean }>(
     `WITH found AS (
-       SELECT s.token_hash, u.id, u.email, u.role,
+       SELECT s.token_hash, u.id, u.email, u.role, sh.validation_status,
               s.expires_at < now() + make_interval(days => $3) AS renew
          FROM "Session" s
          JOIN "App_user" u ON u.id = s.user_id
+         LEFT JOIN "Shelter" sh ON sh.user_id = u.id
         WHERE s.token_hash = $1 AND s.expires_at > now() AND u.deleted_at IS NULL
      ), renewed AS (
        UPDATE "Session" s SET expires_at = now() + make_interval(days => $2)
          FROM found f
         WHERE s.token_hash = f.token_hash AND f.renew
      )
-     SELECT id, email, role, renew AS renewed FROM found`,
+     SELECT id, email, role, validation_status AS "validationStatus", renew AS renewed FROM found`,
     [tokenHash, durationDays, renewalMarginDays],
   );
   const row = rows[0];
   if (!row) return null;
-  return { user: { id: row.id, email: row.email, role: row.role }, renewed: row.renewed };
+  const user: SessionUser = { id: row.id, email: row.email, role: row.role };
+  // RN-22: a shelter's session tells whether it is validated yet.
+  if (row.validationStatus) user.shelterValidationStatus = row.validationStatus;
+  return { user, renewed: row.renewed };
 }
 
 export async function deleteSession(db: Db, tokenHash: string): Promise<void> {

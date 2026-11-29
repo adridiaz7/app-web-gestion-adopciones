@@ -1,11 +1,12 @@
-import type { InboxVisit } from "../../shared/api.js";
+import type { AttendanceVisit, InboxVisit, PendingAdoptionsOfPet } from "../../shared/api.js";
 import { cancelShelterAdoption, deliverAdoption, listShelterAdoptions, returnAdoption } from "../api/adoptions.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
-import { cancelVisitAsShelter, confirmVisit, getInbox, rejectVisit } from "../api/visits.js";
+import { cancelVisitAsShelter, confirmVisit, getAttendanceToMark, getInbox, registerNoShow, rejectVisit } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { petThumb } from "../components/pet-thumb.js";
 import { h, mount } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
@@ -51,7 +52,35 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
 
   let content: Node[];
   try {
-    const [{ pending, upcoming }, { adoptions }] = await Promise.all([getInbox(), listShelterAdoptions()]);
+    const [{ pending, upcoming }, { adoptions, pendingByPet }, { visits: attendance }] = await Promise.all([
+      getInbox(),
+      listShelterAdoptions(),
+      getAttendanceToMark(),
+    ]);
+    // CU-22, CU-28: the pets with adoption requests to decide, compared on their candidates page.
+    const decideRow = (pet: PendingAdoptionsOfPet): HTMLElement =>
+      h(
+        "article",
+        { class: "card visit-row inbox-decide" },
+        petThumb(pet.photoUrl),
+        h("div", {}, h("strong", {}, pet.petName), h("p", { class: "muted" }, `${String(pet.candidates)} ${pet.candidates === 1 ? "candidato" : "candidatos"}`)),
+        h("span", { class: "muted" }, `Solicitud más antigua: ${DATE_TIME.format(new Date(pet.oldestRequestAt))}`),
+        h("a", { class: "button button--small button--secondary", href: `/protectora/mascotas/${String(pet.petId)}/candidatos` }, "Comparar candidatos"),
+      );
+    // CU-26, RN-105: a visit already over can be marked as a no-show until its deadline.
+    const attendanceRow = (visit: AttendanceVisit): HTMLElement =>
+      inboxRow(
+        { ...visit, respondBy: null },
+        h(
+          "span",
+          { class: "slot-card__actions" },
+          button("Marcar ausencia", false, () => {
+            if (!window.confirm(`¿Registrar que ${visit.adopterName} no acudió? No podrá volver a solicitar visitas ni adopciones en tu protectora, y sus visitas y adopciones abiertas en ella se anularán.`)) return;
+            registerNoShow(visit.id).then(reload, fail);
+          }),
+        ),
+        `Puedes marcarla hasta el ${DATE_TIME.format(new Date(visit.markBy))}`,
+      );
     // CU-30, CU-31, CU-32: an approved adoption is delivered or cancelled; a completed one can be returned.
     const adoptionRow = (adoption: (typeof adoptions)[number]): HTMLElement => {
       const actions =
@@ -120,6 +149,14 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
       pending.length === 0
         ? notice("info", "No hay solicitudes pendientes.")
         : h("div", { class: "visit-list" }, ...pending.map(pendingRow)),
+      h("h2", { class: "overline" }, "Adopciones por decidir"),
+      pendingByPet.length === 0
+        ? notice("info", "No hay solicitudes de adopción por decidir.")
+        : h("div", { class: "visit-list" }, ...pendingByPet.map(decideRow)),
+      h("h2", { class: "overline" }, "Ausencias por marcar"),
+      attendance.length === 0
+        ? notice("info", "No hay visitas terminadas pendientes de marcar.")
+        : h("div", { class: "visit-list" }, ...attendance.map(attendanceRow)),
       h("h2", { class: "overline" }, "Próximas visitas confirmadas"),
       upcoming.length === 0
         ? notice("info", "No hay visitas confirmadas próximas.")

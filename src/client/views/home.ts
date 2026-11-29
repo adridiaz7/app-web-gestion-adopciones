@@ -13,6 +13,11 @@ export async function renderHome(root: HTMLElement): Promise<void> {
     navigate("/iniciar-sesion", { replace: true });
     return;
   }
+  // T-58: the shelter's start page is its inbox.
+  if (user.role === "SHELTER") {
+    navigate("/protectora/solicitudes", { replace: true });
+    return;
+  }
 
   mount(
     root,

@@ -1,8 +1,18 @@
 import { getConfig } from "../config.js";
+import { getPool } from "../db/pool.js";
 import { withTransaction, type Db } from "../db/transaction.js";
 import { ConflictError, NotFoundError } from "../errors.js";
 import { cancelApprovedAdoptionsBySystem, releaseReservedPet, selectNotSelectedAdopters, voidPendingAdoptions } from "../models/adoptions.js";
-import { completeConfirmedVisits, expirePendingVisits, lockVisit, markVisitNoShow, voidOpenVisits, type ChangedVisit } from "../models/visits.js";
+import {
+  completeConfirmedVisits,
+  expirePendingVisits,
+  lockVisit,
+  markVisitNoShow,
+  selectAttendanceToMark,
+  voidOpenVisits,
+  type AttendanceVisit,
+  type ChangedVisit,
+} from "../models/visits.js";
 import { audit } from "./audit.js";
 import { alertPetAvailable } from "./pet-alerts.js";
 import { createNotification } from "./notifications.js";
@@ -134,4 +144,14 @@ export async function registerNoShow(shelterId: number, visitId: number): Promis
     await applyNoShowConsequences(client, visit.adopterId, shelterId);
     return { id: visitId, status: "NO_SHOW" };
   });
+}
+
+export type { AttendanceVisit };
+
+/**
+ * CU-22, RN-105: the shelter's confirmed visits that have already ended and whose no-show
+ * can still be marked, before the configured hours pass (RN-106).
+ */
+export async function listAttendanceToMark(shelterId: number): Promise<AttendanceVisit[]> {
+  return selectAttendanceToMark(getPool(), shelterId, getConfig().rules.visitAutoCompleteHours);
 }

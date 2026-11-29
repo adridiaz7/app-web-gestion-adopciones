@@ -9,7 +9,10 @@ import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
 import { petPhotosSection } from "../components/pet-photos.js";
+import { petThumb } from "../components/pet-thumb.js";
+import { validationNotice } from "../components/validation-notice.js";
 import { navigate, type RouteParams } from "../router.js";
+import { pendingRequestsLabel } from "../shelter-status.js";
 
 const STATUS_LABELS: Record<PetStatus, string> = {
   AVAILABLE: "Disponible",
@@ -113,15 +116,19 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
         : h(
             "div",
             { class: "pet-list" },
-            ...pets.map((pet) =>
-              h(
-                "a",
-                { class: "card pet-row", href: `/protectora/mascotas/${String(pet.id)}` },
-                h("span", { class: "pet-row__name" }, pet.name),
+            ...pets.map((pet) => {
+              // CU-28: a pet with pending adoption requests links to the comparison of its candidates.
+              const requests = pendingRequestsLabel(pet.pendingAdoptions);
+              return h(
+                "article",
+                { class: "card pet-row pet-row--thumb" },
+                petThumb(pet.photoUrl),
+                h("a", { class: "pet-row__name", href: `/protectora/mascotas/${String(pet.id)}` }, pet.name),
                 h("span", { class: "muted" }, `${pet.speciesName} · ${pet.breedName} · ${ageLabel(pet.birthDate)}`),
+                requests ? h("a", { href: `/protectora/mascotas/${String(pet.id)}/candidatos` }, requests) : h("span", {}),
                 h("span", { class: `badge badge--${pet.status.toLowerCase()}` }, statusText(pet)),
-              ),
-            ),
+              );
+            }),
           );
   } catch (error) {
     content = notice("error", error instanceof ApiError ? error.message : "No se han podido cargar tus mascotas.");
@@ -137,6 +144,8 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
         h("h1", { class: "display" }, "Mis mascotas"),
         h("a", { class: "button button--primary", href: "/protectora/mascotas/nueva" }, "Dar de alta una mascota"),
       ),
+      // RN-22
+      ...validationNotice(user),
       content,
     ]),
   );

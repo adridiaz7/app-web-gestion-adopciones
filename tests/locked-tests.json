@@ -240,6 +240,11 @@
       "sha256": "419a26f43f997e7d5fc112e8eb4661083dc16b83828f0abfdd3615afa88e063f",
       "lockedAt": "2026-11-26T15:00:24.603Z"
     },
+    "tests/integration/shelter-inbox-complete.test.ts": {
+      "feature": "T-58 Bandeja de la protectora completa",
+      "sha256": "90a5721990dd2f0c27554d96fdbba099ba4b0e4bdcd0f4f765814e28ebb1e714",
+      "lockedAt": "2026-11-29T00:21:48.103Z"
+    },
     "tests/integration/shelter-pets.test.ts": {
       "feature": "T-12 Alta, edición y listado de mascotas",
       "sha256": "8aee9b43b4a58b28cd6140b8b3273b8dc040b68a4673f6e94196bb09c070457f",
@@ -369,6 +374,11 @@
       "feature": "T-09 Frontend base y pantallas de acceso",
       "sha256": "08a57cc5daef3db474bb987ecede6e75b88a3400685f297c2ba34f4f91dc12d1",
       "lockedAt": "2026-11-26T08:56:24.191Z"
+    },
+    "tests/unit/client-shelter-inbox.test.ts": {
+      "feature": "T-58 Bandeja de la protectora completa",
+      "sha256": "093f1e2833c3707384e5bd6151b6421fb70ad816404b5eb64762a569a637decc",
+      "lockedAt": "2026-11-29T00:21:48.103Z"
     },
     "tests/unit/config-app-url.test.ts": {
       "feature": "T-04 Registro de adoptante",

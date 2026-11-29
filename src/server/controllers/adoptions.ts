@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AdopterAdoptionsResponse, AdoptionEligibilityResponse, AdoptionRequestResponse, ShelterAdoptionsResponse, AdoptionStatusResponse, CandidatesResponse, HouseholdResponse } from "../../shared/api.js";
 import { UnauthorizedError } from "../errors.js";
 import { getAdoptionEligibility, getHousehold, requestAdoption, type AdoptionAnswers } from "../services/adoption-requests.js";
-import { cancelAdoption, deliverAdoption, listAdopterAdoptions, listShelterAdoptions, returnAdoption } from "../services/adoption-closing.js";
+import { cancelAdoption, deliverAdoption, listAdopterAdoptions, listPendingAdoptionsByPet, listShelterAdoptions, returnAdoption } from "../services/adoption-closing.js";
 import { approveAdoption, listCandidates, rejectAdoption } from "../services/adoption-decisions.js";
 
 const CHOOSE = "Elige una opción.";
@@ -165,7 +165,11 @@ export const getAdopterAdoptions: RequestHandler = async (req, res) => {
 
 /** CU-22 · GET /api/shelter/adoptions */
 export const getShelterAdoptions: RequestHandler = async (req, res) => {
-  const adoptions = await listShelterAdoptions(userId(req.user));
-  const body: ShelterAdoptionsResponse = { adoptions: adoptions.map((a) => ({ ...a, deliveredAt: a.deliveredAt?.toISOString() ?? null })) };
+  const shelterId = userId(req.user);
+  const [adoptions, pendingByPet] = await Promise.all([listShelterAdoptions(shelterId), listPendingAdoptionsByPet(shelterId)]);
+  const body: ShelterAdoptionsResponse = {
+    adoptions: adoptions.map((a) => ({ ...a, deliveredAt: a.deliveredAt?.toISOString() ?? null })),
+    pendingByPet: pendingByPet.map((p) => ({ ...p, oldestRequestAt: p.oldestRequestAt.toISOString() })),
+  };
   res.json(body);
 };

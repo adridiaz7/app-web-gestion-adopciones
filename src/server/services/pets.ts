@@ -11,11 +11,12 @@ import {
   updatePet,
   type PetData,
   type ShelterPet,
+  type ShelterPetListItem,
 } from "../models/pets.js";
 import { audit } from "./audit.js";
 import { alertCompatibleAdopters } from "./pet-alerts.js";
 
-export type { PetData, ShelterPet };
+export type { PetData, ShelterPet, ShelterPetListItem };
 
 const NOT_FOUND = "La mascota no existe.";
 const madridDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" });
@@ -38,8 +39,8 @@ async function checkPetData(db: Db, pet: PetData): Promise<void> {
   }
 }
 
-/** CU-14: the shelter's pets. */
-export async function listShelterPets(shelterId: number): Promise<ShelterPet[]> {
+/** CU-14, CU-28: the shelter's pets, with their main photo and PENDING adoptions. */
+export async function listShelterPets(shelterId: number): Promise<ShelterPetListItem[]> {
   return selectShelterPets(getPool(), shelterId);
 }
 

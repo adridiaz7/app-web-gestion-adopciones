@@ -59,7 +59,8 @@ function toResponse(pet: ShelterPet): ShelterPetResponse["pet"] {
 
 /** CU-14 · GET /api/shelter/pets */
 export const getPets: RequestHandler = async (req, res) => {
-  const body: ShelterPetsResponse = { pets: (await listShelterPets(shelterId(req.user))).map(toResponse) };
+  const pets = await listShelterPets(shelterId(req.user));
+  const body: ShelterPetsResponse = { pets: pets.map((pet) => ({ ...toResponse(pet), photoUrl: pet.photoUrl, pendingAdoptions: pet.pendingAdoptions })) };
   res.json(body);
 };
 

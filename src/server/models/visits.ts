@@ -307,6 +307,25 @@ export async function selectUpcomingVisits(db: Db, shelterId: number): Promise<I
   return rows;
 }
 
+/** CU-22, RN-105: a confirmed visit already over whose no-show can still be marked. */
+export interface AttendanceVisit extends Omit<InboxVisit, "respondBy"> {
+  /** RN-105: after this instant the visit counts as completed. */
+  markBy: Date;
+}
+
+/** CU-22, RN-105: confirmed visits that ended less than `hours` ago, the closest deadline first. */
+export async function selectAttendanceToMark(db: Db, shelterId: number, hours: number): Promise<AttendanceVisit[]> {
+  const { rows } = await db.query<AttendanceVisit>(
+    `SELECT ${INBOX_COLUMNS}, vs.ends_at + make_interval(hours => $2) AS "markBy"
+       ${INBOX_FROM}
+      WHERE v.shelter_id = $1 AND v.status = 'CONFIRMED'
+        AND vs.ends_at <= now() AND vs.ends_at + make_interval(hours => $2) > now()
+      ORDER BY vs.ends_at, v.id`,
+    [shelterId, hours],
+  );
+  return rows;
+}
+
 /** A visit whose status the system or a cascade has just changed. */
 export interface ChangedVisit {
   id: number;

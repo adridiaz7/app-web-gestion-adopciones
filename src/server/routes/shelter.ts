@@ -14,7 +14,7 @@ import { deleteNoteHandler, getNotes, postNote, putNote } from "../controllers/a
 import { getShelterAdopter } from "../controllers/shelter-adopters.js";
 import { deleteLogo, getMyShelterProfile, postLogo, putMyShelterProfile, receiveLogo } from "../controllers/shelter-profile.js";
 import { getPet, getPets, postPet, postReactivatePet, postUnlistPet, putPet } from "../controllers/shelter-pets.js";
-import { getInbox, postConfirmVisit, postNoShow, postRejectVisit, postShelterCancelVisit } from "../controllers/visits.js";
+import { getAttendanceToMark, getInbox, postConfirmVisit, postNoShow, postRejectVisit, postShelterCancelVisit } from "../controllers/visits.js";
 import { deleteSlotHandler, getSlots, postRecurringSlots, postSlot, putSlot } from "../controllers/visit-slots.js";
 import { requireRole } from "../middlewares/session.js";
 
@@ -54,6 +54,7 @@ export function createShelterRouter(): Router {
   router.delete("/slots/:id", deleteSlotHandler);
 
   router.get("/inbox", getInbox);
+  router.get("/visits/attendance", getAttendanceToMark);
   router.get("/adopters/:id", getShelterAdopter);
   router.get("/adopters/:id/block", getAdopterBlock);
   router.post("/adopters/:id/block", postAdopterBlock);

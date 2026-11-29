@@ -2,6 +2,7 @@ import type { Request, RequestHandler } from "express";
 import { z } from "zod";
 import type {
   AdopterVisitsResponse,
+  AttendanceToMarkResponse,
   AvailableSlotsResponse,
   ShelterInboxResponse,
   VisitRequestResponse,
@@ -23,7 +24,7 @@ import {
   type InboxVisit,
   type VisitStatusResult,
 } from "../services/visits.js";
-import { registerNoShow } from "../services/visit-attendance.js";
+import { listAttendanceToMark, registerNoShow } from "../services/visit-attendance.js";
 
 const id = (message: string) =>
   z.coerce.number({ error: message }).int({ error: message }).positive({ error: message }).max(Number.MAX_SAFE_INTEGER, { error: message });
@@ -150,6 +151,20 @@ const inboxVisit = (visit: InboxVisit): ShelterInboxResponse["pending"][number] 
 export const getInbox: RequestHandler = async (req, res) => {
   const { pending, upcoming } = await getShelterInbox(userId(req.user));
   const body: ShelterInboxResponse = { pending: pending.map(inboxVisit), upcoming: upcoming.map(inboxVisit) };
+  res.json(body);
+};
+
+/** CU-22, RN-105 · GET /api/shelter/visits/attendance */
+export const getAttendanceToMark: RequestHandler = async (req, res) => {
+  const visits = await listAttendanceToMark(userId(req.user));
+  const body: AttendanceToMarkResponse = {
+    visits: visits.map((visit) => ({
+      ...visit,
+      startsAt: visit.startsAt.toISOString(),
+      endsAt: visit.endsAt.toISOString(),
+      markBy: visit.markBy.toISOString(),
+    })),
+  };
   res.json(body);
 };
 

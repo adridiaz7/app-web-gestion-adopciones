@@ -61,7 +61,13 @@ export type Role = "ADOPTER" | "SHELTER" | "ADMIN";
 
 /** The logged-in user: answer of POST /api/auth/login and GET /api/auth/me. */
 export interface SessionResponse {
-  user: { id: number; email: string; role: Role };
+  user: {
+    id: number;
+    email: string;
+    role: Role;
+    /** RN-22: only for a shelter, and only in GET /api/auth/me. */
+    shelterValidationStatus?: "PENDING" | "VALIDATED" | "REJECTED";
+  };
 }
 
 /** CU-05 · POST /api/auth/forgot-password */
@@ -165,9 +171,17 @@ export interface UnlistPetRequest {
   reason: Exclude<UnlistReason, "REMOVED_BY_ADMIN">;
 }
 
+/** CU-14, CU-28 · a pet in the shelter's list. */
+export interface ShelterPetListItem extends ShelterPet {
+  /** Main photo, if any. */
+  photoUrl: string | null;
+  /** How many PENDING adoption requests the pet has. */
+  pendingAdoptions: number;
+}
+
 /** CU-14 · GET /api/shelter/pets */
 export interface ShelterPetsResponse {
-  pets: ShelterPet[];
+  pets: ShelterPetListItem[];
 }
 
 /** CU-15, CU-16 · POST /api/shelter/pets, GET and PUT /api/shelter/pets/:id */
@@ -512,6 +526,17 @@ export interface ShelterInboxResponse {
   upcoming: InboxVisit[];
 }
 
+/** CU-22, RN-105 · a confirmed visit already over whose no-show can still be marked. */
+export interface AttendanceVisit extends Omit<InboxVisit, "respondBy"> {
+  /** ISO instant after which the visit counts as completed (RN-106). */
+  markBy: string;
+}
+
+/** CU-22, RN-105 · GET /api/shelter/visits/attendance */
+export interface AttendanceToMarkResponse {
+  visits: AttendanceVisit[];
+}
+
 export interface ErrorResponse {
   /** Message for the user, in Spanish. */
   error: string;
@@ -683,9 +708,22 @@ export interface AdopterAdoptionsResponse {
   adoptions: { id: number; status: string; petId: number; petName: string; shelterName: string; requestedAt: string }[];
 }
 
-/** CU-22 · GET /api/shelter/adoptions: approved pending delivery, and completed. */
+/** CU-22, CU-28 · a pet with PENDING adoptions waiting for the shelter's decision. */
+export interface PendingAdoptionsOfPet {
+  petId: number;
+  petName: string;
+  /** Main photo, if any. */
+  photoUrl: string | null;
+  /** How many PENDING adoptions the pet has. */
+  candidates: number;
+  /** ISO instant of the oldest PENDING request. */
+  oldestRequestAt: string;
+}
+
+/** CU-22 · GET /api/shelter/adoptions: approved pending delivery and completed; and the PENDING ones grouped by pet. */
 export interface ShelterAdoptionsResponse {
   adoptions: { id: number; status: string; petId: number; petName: string; adopterId: number; adopterName: string; deliveredAt: string | null }[];
+  pendingByPet: PendingAdoptionsOfPet[];
 }
 
 /** CU-06 · the adopter's own profile (birthDate as YYYY-MM-DD). The email changes only through CU-49. */

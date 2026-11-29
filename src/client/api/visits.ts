@@ -1,5 +1,6 @@
 import type {
   AdopterVisitsResponse,
+  AttendanceToMarkResponse,
   AvailableSlotsResponse,
   RejectVisitRequest,
   RescheduleVisitRequest,
@@ -51,3 +52,6 @@ export const replaceVisit = (id: number, body: RescheduleVisitRequest) =>
 
 /** CU-22, RN-29: the profile of an adopter who has sent the shelter some request. */
 export const getShelterAdopter = (id: number) => apiRequest<ShelterAdopterResponse>("GET", `/shelter/adopters/${String(id)}`);
+
+/** CU-22, RN-105: confirmed visits already over whose no-show can still be marked. */
+export const getAttendanceToMark = () => apiRequest<AttendanceToMarkResponse>("GET", "/shelter/visits/attendance");

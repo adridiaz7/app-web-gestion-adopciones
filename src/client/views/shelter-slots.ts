@@ -6,6 +6,7 @@ import { cancelVisitAsShelter, confirmVisit, registerNoShow, rejectVisit } from 
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { validationNotice } from "../components/validation-notice.js";
 import { h, mount } from "../dom.js";
 import { madridDate, madridTime, madridToIso } from "../madrid-time.js";
 import { navigate } from "../router.js";
@@ -293,6 +294,8 @@ export async function renderShelterSlots(root: HTMLElement): Promise<void> {
       h("p", { class: "overline" }, "Protectora"),
       h("h1", { class: "display" }, "Turnos de visita"),
       h("p", { class: "muted" }, "Publica los turnos en los que los adoptantes pueden visitar a tus mascotas. Las horas son de Madrid."),
+      // RN-22
+      ...validationNotice(user),
       content,
     ]),
   );

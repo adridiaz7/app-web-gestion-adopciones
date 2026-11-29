@@ -313,6 +313,32 @@ export async function selectShelterAdoptions(db: Db, shelterId: number): Promise
   return rows;
 }
 
+/** CU-22, CU-28: a pet of the shelter with adoption requests waiting for a decision. */
+export interface PendingAdoptionsOfPet {
+  petId: number;
+  petName: string;
+  /** RN-52: the main photo, if any. */
+  photoUrl: string | null;
+  candidates: number;
+  oldestRequestAt: Date;
+}
+
+/** CU-22, CU-28: the shelter's PENDING adoptions grouped by pet, the oldest request first. */
+export async function selectPendingAdoptionsByPet(db: Db, shelterId: number): Promise<PendingAdoptionsOfPet[]> {
+  const { rows } = await db.query<PendingAdoptionsOfPet>(
+    `SELECT p.id AS "petId", p.name AS "petName", ph.path AS "photoUrl",
+            count(*)::int AS candidates, min(ad.created_at) AS "oldestRequestAt"
+       FROM "Adoption" ad
+       JOIN "Pet" p ON p.id = ad.pet_id
+       LEFT JOIN "Pet_photo" ph ON ph.pet_id = p.id AND ph.position = 1
+      WHERE p.shelter_id = $1 AND ad.status = 'PENDING'
+      GROUP BY p.id, p.name, ph.path
+      ORDER BY min(ad.created_at), p.id`,
+    [shelterId],
+  );
+  return rows;
+}
+
 /** An adoption a reminder or an alert is about (CU-47, CU-48). */
 export interface RemindedAdoption {
   id: number;

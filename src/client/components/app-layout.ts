@@ -3,6 +3,7 @@ import { h } from "../dom.js";
 import { navigate } from "../router.js";
 import { brand } from "./auth-layout.js";
 import { notificationBell } from "./notification-bell.js";
+import type { NavItem } from "./nav.js";
 import { profileCard } from "./profile-card.js";
 
 const ROLE_LABELS: Record<SessionUser["role"], string> = {
@@ -10,11 +11,6 @@ const ROLE_LABELS: Record<SessionUser["role"], string> = {
   SHELTER: "Protectora",
   ADMIN: "Administración",
 };
-
-export interface NavItem {
-  href: string;
-  label: string;
-}
 
 /**
  * Layout of the logged-in area: sidebar with the brand, the sections of the role and the

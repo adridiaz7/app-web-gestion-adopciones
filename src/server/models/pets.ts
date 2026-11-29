@@ -117,22 +117,34 @@ export async function replaceGetsAlong(db: Db, petId: number, list: GetsAlong[])
   }
 }
 
-const SHELTER_PET = `
+/** The query of a shelter's pet, with optional extra columns (each starting with a comma). */
+const shelterPetQuery = (extraColumns = ""): string => `
   SELECT p.id, p.breed_id AS "breedId", b.name AS "breedName", s.id AS "speciesId", s.name AS "speciesName",
          p.name, p.description, to_char(p.birth_date, 'YYYY-MM-DD') AS "birthDate", p.sex, p.size,
          p.activity_level AS "activityLevel", p.good_with_children AS "goodWithChildren",
          p.vaccinated, p.dewormed, p.sterilized, p.microchipped, p.special_needs AS "specialNeeds",
          p.status, p.unlist_reason AS "unlistReason", p.unlisted_at AS "unlistedAt", p.created_at AS "createdAt",
          coalesce((SELECT json_agg(json_build_object('speciesId', r.species_id, 'getsAlong', r.gets_along) ORDER BY r.species_id)
-                     FROM pet_species_rel r WHERE r.pet_id = p.id), '[]'::json) AS "getsAlongWith"
+                     FROM pet_species_rel r WHERE r.pet_id = p.id), '[]'::json) AS "getsAlongWith"${extraColumns}
     FROM "Pet" p
     JOIN "Breed" b ON b.id = p.breed_id
     JOIN "Species" s ON s.id = b.species_id
    WHERE p.shelter_id = $1`;
 
+const SHELTER_PET = shelterPetQuery();
+
+/** CU-14, CU-28: a pet in the shelter's list, with its main photo and its PENDING adoptions. */
+export interface ShelterPetListItem extends ShelterPet {
+  photoUrl: string | null;
+  pendingAdoptions: number;
+}
+
 /** CU-14: the shelter's pets, newest first. */
-export async function selectShelterPets(db: Db, shelterId: number): Promise<ShelterPet[]> {
-  const { rows } = await db.query<ShelterPet>(`${SHELTER_PET} ORDER BY p.created_at DESC, p.id DESC`, [shelterId]);
+export async function selectShelterPets(db: Db, shelterId: number): Promise<ShelterPetListItem[]> {
+  const extra = `,
+         (SELECT ph.path FROM "Pet_photo" ph WHERE ph.pet_id = p.id AND ph.position = 1) AS "photoUrl",
+         (SELECT count(*)::int FROM "Adoption" ad WHERE ad.pet_id = p.id AND ad.status = 'PENDING') AS "pendingAdoptions"`;
+  const { rows } = await db.query<ShelterPetListItem>(`${shelterPetQuery(extra)} ORDER BY p.created_at DESC, p.id DESC`, [shelterId]);
   return rows;
 }
 
