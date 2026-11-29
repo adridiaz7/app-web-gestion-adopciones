@@ -302,7 +302,7 @@ Altura 42 px (34 px en la versión pequeña), radio `radius-full`, foco con anil
 
 ### Mensajes (avisos)
 
-Estructura: icono (`-600`) + título en seminegrita (`-800`) + texto (`neutral-900`), sobre fondo `-50` con borde `-200` y una franja izquierda de 4 px en `-600`.
+Estructura (elegida por el responsable el 29/11/2026, G5): icono SVG en `-800` sobre una baldosa `-200` de 32 px y radio `radius-sm`, título en seminegrita (`-800`) y texto (`neutral-900`), sobre fondo `-50` **sin borde** y radio `radius-lg`. Sustituye a la franja izquierda de 4 px, que el detector marcaba como patrón de plantilla.
 
 ### Campos de formulario
 

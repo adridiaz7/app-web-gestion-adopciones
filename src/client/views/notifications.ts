@@ -4,6 +4,7 @@ import { listNotifications, markAllNotificationsRead } from "../api/notification
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { notificationItem } from "../components/notification-bell.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
@@ -21,7 +22,12 @@ export async function renderNotifications(root: HTMLElement): Promise<void> {
     const { notifications, unread } = await listNotifications();
     content =
       notifications.length === 0
-        ? notice("info", "No tienes notificaciones.", "Aquí verás los avisos de tus visitas, adopciones y recordatorios.")
+        ? emptyState({
+            illustration: "bell",
+            title: "No tienes notificaciones",
+            text: "Aquí te avisaremos cuando cambie algo de tus visitas o adopciones, y de los recordatorios importantes.",
+            action: { label: "Ir al inicio", href: "/inicio" },
+          })
         : h("div", { class: "card notification-list" }, ...notifications.map((notification) => notificationItem(notification, user.role)));
     // CU-34: they stay highlighted on this screen, but count as read from now on (also for the bell).
     if (unread > 0) await markAllNotificationsRead().catch(() => undefined);

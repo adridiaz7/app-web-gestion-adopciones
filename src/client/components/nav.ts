@@ -1,4 +1,5 @@
 import type { SessionUser } from "../api/auth.js";
+import type { IconName } from "../icon-names.js";
 /** A section of the sidebar (no DOM here, so the role's sections can be unit-tested). */
 export interface NavItem {
   href: string;
@@ -24,4 +25,49 @@ export function navFor(role: SessionUser["role"]): NavItem[] {
         { href: "/perfil/preferencias", label: "Preferencias" },
       ];
   }
+}
+
+/** T-47 (5): the icon of each section of the sidebar, by its address. */
+const NAV_ICONS: Record<string, IconName> = {
+  "/inicio": "home",
+  "/descubrir": "compass",
+  "/favoritos": "heart",
+  "/mensajes": "chat",
+  "/visitas": "calendar",
+  "/perfil/preferencias": "settings",
+  "/protectora/solicitudes": "inbox",
+  "/protectora/mascotas": "paw",
+  "/protectora/turnos": "clock",
+  "/admin/protectoras": "shield",
+  "/admin/incidencias": "alert",
+  "/admin/cuentas": "user",
+  "/admin/catalogos": "list",
+  "/admin/actividad": "activity",
+};
+
+export function navIconFor(href: string): IconName | null {
+  return NAV_ICONS[href] ?? null;
+}
+
+/** G6: screens that belong to a section whose address does not start the same way. */
+const NAV_ALIASES: [prefix: string, href: string][] = [
+  ["/mascotas", "/descubrir"],
+  ["/protectoras", "/descubrir"],
+  ["/protectora/adoptantes", "/protectora/solicitudes"],
+];
+
+const underPrefix = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
+
+/**
+ * G6: the section of the sidebar that `path` belongs to, by prefix (whole segments): the longest
+ * matching section wins, then the aliases. Null if the screen is outside the sidebar.
+ */
+export function activeNavHref(items: NavItem[], path: string): string | null {
+  const direct = items
+    .map((item) => item.href)
+    .filter((href) => underPrefix(path, href))
+    .sort((a, b) => b.length - a.length)[0];
+  if (direct) return direct;
+  const alias = NAV_ALIASES.find(([prefix, href]) => underPrefix(path, prefix) && items.some((item) => item.href === href));
+  return alias ? alias[1] : null;
 }

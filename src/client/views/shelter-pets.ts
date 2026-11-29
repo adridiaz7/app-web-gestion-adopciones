@@ -4,8 +4,10 @@ import { ApiError } from "../api/client.js";
 import { ageLabel } from "../age.js";
 import { createPet, getBreeds, getMyPet, listMyPets, reactivatePet, unlistPet, updatePet } from "../api/pets.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog } from "../components/dialog.js";
 import { checked, field, onSubmit, selectField, submitButton, textValue } from "../components/form.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
 import { petPhotosSection } from "../components/pet-photos.js";
@@ -13,6 +15,7 @@ import { petThumb } from "../components/pet-thumb.js";
 import { validationNotice } from "../components/validation-notice.js";
 import { navigate, type RouteParams } from "../router.js";
 import { pendingRequestsLabel } from "../shelter-status.js";
+import { statusBadge } from "../components/status-badge.js";
 
 const STATUS_LABELS: Record<PetStatus, string> = {
   AVAILABLE: "Disponible",
@@ -59,11 +62,20 @@ function petStatusSection(pet: ShelterPet, onChange: () => void): HTMLElement {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!select.value) return;
-      if (!window.confirm(`¿Dar de baja a ${pet.name}? Sus visitas y solicitudes de adopción abiertas se anularán y se avisará a los adoptantes.`)) return;
-      button.disabled = true;
-      unlistPet(pet.id, { reason: select.value as UnlistPetRequest["reason"] }).then(onChange, (error: unknown) => {
-        button.disabled = false;
-        fail(error, "No se ha podido dar de baja la mascota.");
+      const reason = select.value as UnlistPetRequest["reason"];
+      void confirmDialog({
+        title: `¿Dar de baja a ${pet.name}?`,
+        body: `Motivo: ${UNLIST_REASONS[reason]}. Su ficha dejará de verse, sus visitas y solicitudes de adopción abiertas se anularán y avisaremos a los adoptantes.`,
+        confirmLabel: "Dar de baja",
+        cancelLabel: "Volver",
+        tone: "danger",
+      }).then((ok) => {
+        if (!ok) return;
+        button.disabled = true;
+        unlistPet(pet.id, { reason }).then(onChange, (error: unknown) => {
+          button.disabled = false;
+          fail(error, "No se ha podido dar de baja la mascota.");
+        });
       });
     });
     section.append(
@@ -112,7 +124,13 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
     const { pets } = await listMyPets();
     content =
       pets.length === 0
-        ? notice("info", "Todavía no has dado de alta ninguna mascota.", "Pulsa «Dar de alta una mascota» para publicar la primera.")
+        ? emptyState({
+            illustration: "paw",
+            title: "Todavía no has dado de alta ninguna mascota",
+            text: "Crea su ficha con sus datos y después añade sus fotos. Así los adoptantes podrán empezar a conocerla.",
+            // The page title already carries the primary button.
+            secondary: { label: "Dar de alta la primera", href: "/protectora/mascotas/nueva" },
+          })
         : h(
             "div",
             { class: "pet-list" },
@@ -126,7 +144,7 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
                 h("a", { class: "pet-row__name", href: `/protectora/mascotas/${String(pet.id)}` }, pet.name),
                 h("span", { class: "muted" }, `${pet.speciesName} · ${pet.breedName} · ${ageLabel(pet.birthDate)}`),
                 requests ? h("a", { href: `/protectora/mascotas/${String(pet.id)}/candidatos` }, requests) : h("span", {}),
-                h("span", { class: `badge badge--${pet.status.toLowerCase()}` }, statusText(pet)),
+                statusBadge("pet", pet.status, statusText(pet)),
               );
             }),
           );

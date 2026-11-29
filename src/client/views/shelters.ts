@@ -131,7 +131,7 @@ function profileContent({ shelter, block, pets }: ShelterPageResponse): Node[] {
         {},
         h("h1", { class: "display" }, shelter.name),
         h("p", { class: "muted" }, `${shelter.locality} (${shelter.provinceName})`),
-        h("span", { class: "badge badge--available" }, "Validada"),
+        h("span", { class: "badge badge--sky" }, "Validada"),
       ),
     ),
     // RN-149: neutral notice while the shelter restricts this adopter's access.

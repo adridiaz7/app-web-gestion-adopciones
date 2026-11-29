@@ -2,7 +2,8 @@ import type { AdopterBlock, BlockReason } from "../../shared/api.js";
 import { blockAdopter, getAdopterBlock, unblockAdopter } from "../api/blocks.js";
 import { ApiError } from "../api/client.js";
 import { h } from "../dom.js";
-import { onSubmit, selectField, submitButton, textValue } from "./form.js";
+import { confirmDialog } from "./dialog.js";
+import { onSubmit, selectField, textValue } from "./form.js";
 import { notice } from "./notice.js";
 
 /** RN-147: the internal reasons, as the shelter reads them. */
@@ -56,12 +57,20 @@ export function adopterBlockSection(adopterId: number, adopterName: string): HTM
         Object.entries(REASONS).map(([value, label]) => ({ value, label })),
       ),
       h("div", { class: "field", "data-field": "detail" }, h("label", { for: "field-detail" }, "Detalle (opcional)"), detail, h("p", { class: "field__error" })),
-      submitButton("Bloquear"),
+      // T-47: a destructive action, in the danger style and with its natural width.
+      h("button", { type: "submit", class: "button button--danger" }, `Bloquear a ${adopterName}…`),
     );
     onSubmit(form, async () => {
       const reason = textValue(form, "reason");
       if (!isReason(reason)) throw new ApiError(400, "Elige el motivo del bloqueo.", { reason: "Elige el motivo del bloqueo." });
-      if (!window.confirm(`¿Seguro que quieres bloquear a ${adopterName}? Se anularán sus visitas y solicitudes con tu protectora.`)) return;
+      const ok = await confirmDialog({
+        title: `¿Bloquear a ${adopterName}?`,
+        body: "Dejará de ver tus mascotas y no podrá pedirte visitas, adopciones ni escribirte. Se anularán sus visitas y solicitudes con tu protectora.",
+        confirmLabel: "Bloquear",
+        cancelLabel: "Volver",
+        tone: "danger",
+      });
+      if (!ok) return;
       const { block: created } = await blockAdopter(adopterId, { reason, detail: textValue(form, "detail") || null });
       render(created, notice("success", `Has bloqueado a ${adopterName}.`));
     });

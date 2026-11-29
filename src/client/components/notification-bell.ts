@@ -2,34 +2,14 @@ import type { UserNotification } from "../../shared/api.js";
 import type { SessionUser } from "../api/auth.js";
 import { getUnreadCount, listNotifications, markAllNotificationsRead, markNotificationRead } from "../api/notifications.js";
 import { h } from "../dom.js";
+import { notificationIcon } from "../notification-icon.js";
 import { notificationHref } from "../notification-link.js";
+import { icon } from "./icons.js";
 
 /** How often the counter is refreshed (specifications §5: polling, longer than the chat's). */
 const POLL_MS = 60 * 1000;
 /** How many notifications the dropdown shows; the rest are on /notificaciones. */
 const DROPDOWN_SIZE = 5;
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-/** The bell icon, drawn with the current text colour. */
-function bellIcon(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "20");
-  svg.setAttribute("height", "20");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.setAttribute("aria-hidden", "true");
-  for (const d of ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"]) {
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", d);
-    svg.append(path);
-  }
-  return svg;
-}
 
 const WHEN = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -51,6 +31,8 @@ export function notificationItem(notification: UserNotification, role: SessionUs
   const item = h(
     href ? "a" : "div",
     { class: `notification${notification.read ? "" : " notification--unread"}`, ...(href ? { href } : {}) },
+    // T-47, flujo 4: an icon per type (calendar, document, clock, heart…).
+    h("span", { class: "notification__icon" }, icon(notificationIcon(notification.type))),
     h(
       "div",
       { class: "notification__text" },
@@ -75,7 +57,7 @@ export function notificationItem(notification: UserNotification, role: SessionUs
  */
 export function notificationBell(user: SessionUser): HTMLElement {
   const count = h("span", { class: "bell__count", hidden: true });
-  const button = h("button", { type: "button", class: "bell", "aria-label": "Notificaciones", "aria-expanded": "false" }, bellIcon(), count);
+  const button = h("button", { type: "button", class: "bell", "aria-label": "Notificaciones", "aria-expanded": "false" }, icon("bell"), count);
   const list = h("div", { class: "bell__list" });
   const markAll = h("button", { type: "button", class: "link-button" }, "Marcar como leídas");
   const panel = h(

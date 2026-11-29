@@ -8,7 +8,9 @@ import { appLayout } from "../components/app-layout.js";
 import { brand } from "../components/auth-layout.js";
 import { favoriteButton } from "../components/favorite-button.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { galleryQueryString, type GalleryFilterValues } from "../gallery-query.js";
 
@@ -51,7 +53,7 @@ function signUpDialog(): HTMLDialogElement {
 export function petCard(pet: GalleryPet, onOpen: (() => void) | null): HTMLElement {
   const photo = pet.photoUrl
     ? h("img", { class: "pet-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, loading: "lazy" })
-    : h("div", { class: "pet-card__photo pet-card__photo--empty", "aria-hidden": "true" }, "🐾");
+    : petPlaceholder("pet-card__photo pet-card__photo--empty");
   const body = h(
     "div",
     { class: "pet-card__body" },
@@ -129,7 +131,14 @@ function galleryContent(catalogue: BreedsResponse, provinces: ProvincesResponse,
       count.textContent = pets.length === 1 ? "1 mascota" : `${String(pets.length)} mascotas`;
       results.replaceChildren(
         ...(pets.length === 0
-          ? [notice("info", "No hay mascotas disponibles con estos filtros.", "Prueba a quitar alguno.")]
+          ? [
+              emptyState({
+                illustration: "search",
+                title: "No hay mascotas disponibles con estos filtros",
+                text: "Prueba a quitar alguno: hay muchas mascotas esperando a que las conozcas.",
+                action: { label: "Quitar filtros", href: "/mascotas" },
+              }),
+            ]
           : pets.map((pet) => cardFor(pet, favorites))),
       );
     } catch (error) {

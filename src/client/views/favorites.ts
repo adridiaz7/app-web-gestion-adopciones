@@ -5,9 +5,12 @@ import { listDiscards, listFavorites, recoverDiscard, removeFavorite } from "../
 import { ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
+import { statusBadge } from "../components/status-badge.js";
 
 const STATUS_LABELS: Record<Exclude<PetStatus, "AVAILABLE">, string> = { RESERVED: "Reservada", ADOPTED: "Adoptada", UNLISTED: "De baja" };
 const SIZE_LABELS: Record<GalleryPet["size"], string> = { SMALL: "Pequeño", MEDIUM: "Mediano", LARGE: "Grande" };
@@ -17,11 +20,11 @@ const SEX_LABELS: Record<GalleryPet["sex"], string> = { MALE: "Macho", FEMALE: "
 function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement): HTMLElement {
   const photo = pet.photoUrl
     ? h("img", { class: "pet-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, loading: "lazy" })
-    : h("div", { class: "pet-card__photo pet-card__photo--empty", "aria-hidden": "true" }, "🐾");
+    : petPlaceholder("pet-card__photo pet-card__photo--empty");
   const body = h(
     "div",
     { class: "pet-card__body" },
-    status === "AVAILABLE" ? null : h("span", { class: `badge badge--${status.toLowerCase()}` }, STATUS_LABELS[status]),
+    status === "AVAILABLE" ? null : statusBadge("pet", status, STATUS_LABELS[status]),
     h("h2", { class: "pet-card__name" }, pet.name),
     h("p", { class: "muted" }, pet.breedName),
     h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
@@ -44,7 +47,15 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
   const drawFavorites = (): void => {
     favoriteGrid.replaceChildren(
       ...(favorites.length === 0
-        ? [notice("info", "Todavía no tienes favoritas.", "Añádelas desde la galería, la ficha o el modo descubrir.")]
+        ? [
+            emptyState({
+              illustration: "heart",
+              title: "Todavía no tienes favoritas",
+              text: "Cuando una mascota te guste, pulsa su corazón y la guardaremos aquí para que no la pierdas de vista.",
+              action: { label: "Descubrir mascotas", href: "/descubrir" },
+              secondary: { label: "Ver la galería", href: "/mascotas" },
+            }),
+          ]
         : favorites.map((pet) => {
             const remove = h("button", { type: "button", class: "button button--secondary button--small" }, "Quitar de favoritos");
             remove.addEventListener("click", () => {

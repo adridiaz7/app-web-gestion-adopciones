@@ -4,9 +4,12 @@ import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { cancelVisitAsShelter, confirmVisit, getAttendanceToMark, getInbox, registerNoShow, rejectVisit } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
 import { petThumb } from "../components/pet-thumb.js";
+import { cancelVisitDialog, noShowDialog, rejectVisitDialog } from "../components/visit-dialogs.js";
 import { h, mount } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
@@ -15,6 +18,16 @@ const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekda
 const DATE_TIME = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "medium", timeStyle: "short" });
 
 const errorText = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
+
+/** T-47: ready-made reasons for the shelter to cancel an approved adoption (the adopter reads them). */
+const CANCEL_REASONS = [
+  "No hemos podido acordar la entrega.",
+  "La mascota tiene un problema de salud que impide la entrega.",
+  "No hemos recibido la documentación necesaria.",
+];
+
+/** A success notice to show once the inbox has been drawn again after an action. */
+let flash: HTMLElement | null = null;
 
 function inboxRow(visit: InboxVisit, actions: HTMLElement, note: string): HTMLElement {
   return h(
@@ -39,8 +52,14 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
     return;
   }
 
-  const message = h("div", {});
+  const message = h("div", {}, flash);
+  flash = null;
   const reload = (): void => void renderShelterInbox(root);
+  /** Reloads the inbox and shows `success` at the top of the new one. */
+  const reloadWith = (success: HTMLElement) => (): void => {
+    flash = success;
+    reload();
+  };
   const fail = (error: unknown): void => {
     message.replaceChildren(notice("error", errorText(error, "No se ha podido guardar.")));
   };
@@ -75,8 +94,9 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
           "span",
           { class: "slot-card__actions" },
           button("Marcar ausencia", false, () => {
-            if (!window.confirm(`¿Registrar que ${visit.adopterName} no acudió? No podrá volver a solicitar visitas ni adopciones en tu protectora, y sus visitas y adopciones abiertas en ella se anularán.`)) return;
-            registerNoShow(visit.id).then(reload, fail);
+            void noShowDialog(visit).then((ok) => {
+              if (ok) registerNoShow(visit.id).then(reloadWith(notice("success", "Ausencia registrada.")), fail);
+            });
           }),
         ),
         `Puedes marcarla hasta el ${DATE_TIME.format(new Date(visit.markBy))}`,
@@ -87,20 +107,50 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
         adoption.status === "APPROVED"
           ? [
               button("Registrar entrega", true, () => {
-                if (!window.confirm(`¿${adoption.petName} se ha ido ya con ${adoption.adopterName}?`)) return;
-                deliverAdoption(adoption.id).then(reload, fail);
+                void confirmDialog({
+                  title: `¿${adoption.petName} se ha ido ya con ${adoption.adopterName}?`,
+                  body: "Registraremos la entrega y la adopción quedará completada.",
+                  confirmLabel: "Sí, registrar la entrega",
+                  cancelLabel: "Todavía no",
+                  tone: "default",
+                }).then((ok) => {
+                  if (!ok) return;
+                  const home = notice("success", `${adoption.petName} ya está en casa`, `Hemos registrado la entrega a ${adoption.adopterName}. La adopción está completada.`);
+                  deliverAdoption(adoption.id).then(reloadWith(home), fail);
+                });
               }),
               button("Cancelar adopción", false, () => {
-                const reason = window.prompt(`Motivo de la cancelación (se enviará a ${adoption.adopterName}):`);
-                if (reason === null) return;
-                cancelShelterAdoption(adoption.id, { reason }).then(reload, fail);
+                // RN-129: the reason is required (the dialog and the server check it).
+                void reasonDialog({
+                  title: `¿Cancelar la adopción de ${adoption.petName}?`,
+                  body: `${adoption.petName} volverá a estar disponible. Le enviaremos el motivo a ${adoption.adopterName}.`,
+                  label: "Motivo de la cancelación",
+                  required: true,
+                  emptyError: "Indica el motivo de la cancelación.",
+                  quickReasons: CANCEL_REASONS,
+                  confirmLabel: "Cancelar adopción",
+                  cancelLabel: "Volver",
+                  tone: "danger",
+                }).then((reason) => {
+                  if (reason !== null) cancelShelterAdoption(adoption.id, { reason }).then(reloadWith(notice("success", "Adopción cancelada. Hemos avisado al adoptante.")), fail);
+                });
               }),
             ]
           : [
               button("Registrar devolución", false, () => {
-                const reason = window.prompt(`Motivo de la devolución de ${adoption.petName}:`);
-                if (reason === null) return;
-                returnAdoption(adoption.id, { reason }).then(reload, fail);
+                // RN-131: a return needs its reason.
+                void reasonDialog({
+                  title: `¿${adoption.petName} ha vuelto a la protectora?`,
+                  body: `La adopción quedará como devuelta y ${adoption.petName} volverá a estar disponible.`,
+                  label: "Motivo de la devolución",
+                  required: true,
+                  emptyError: "Indica el motivo de la devolución.",
+                  confirmLabel: "Registrar devolución",
+                  cancelLabel: "Volver",
+                  tone: "danger",
+                }).then((reason) => {
+                  if (reason !== null) returnAdoption(adoption.id, { reason }).then(reloadWith(notice("success", "Devolución registrada.")), fail);
+                });
               }),
             ];
       return h(
@@ -122,9 +172,9 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
             confirmVisit(visit.id).then(reload, fail);
           }),
           button("Rechazar", false, () => {
-            const reason = window.prompt("Motivo del rechazo (opcional):");
-            if (reason === null) return;
-            rejectVisit(visit.id, { reason }).then(reload, fail);
+            void rejectVisitDialog(visit).then((reason) => {
+              if (reason !== null) rejectVisit(visit.id, { reason }).then(reloadWith(notice("success", "Solicitud rechazada. Hemos avisado al adoptante.")), fail);
+            });
           }),
         ),
         visit.respondBy ? `Responde antes del ${DATE_TIME.format(new Date(visit.respondBy))}` : "",
@@ -137,35 +187,49 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
           "span",
           { class: "slot-card__actions" },
           button("Cancelar visita", false, () => {
-            if (!window.confirm(`¿Cancelar la visita de ${visit.adopterName} para conocer a ${visit.petName}? Le avisaremos.`)) return;
-            cancelVisitAsShelter(visit.id).then(reload, fail);
+            void cancelVisitDialog(visit).then((ok) => {
+              if (ok) cancelVisitAsShelter(visit.id).then(reloadWith(notice("success", "Visita cancelada. Hemos avisado al adoptante.")), fail);
+            });
           }),
         ),
         "Confirmada",
       );
-    content = [
-      message,
-      h("h2", { class: "overline" }, "Solicitudes pendientes"),
-      pending.length === 0
-        ? notice("info", "No hay solicitudes pendientes.")
-        : h("div", { class: "visit-list" }, ...pending.map(pendingRow)),
-      h("h2", { class: "overline" }, "Adopciones por decidir"),
-      pendingByPet.length === 0
-        ? notice("info", "No hay solicitudes de adopción por decidir.")
-        : h("div", { class: "visit-list" }, ...pendingByPet.map(decideRow)),
-      h("h2", { class: "overline" }, "Ausencias por marcar"),
-      attendance.length === 0
-        ? notice("info", "No hay visitas terminadas pendientes de marcar.")
-        : h("div", { class: "visit-list" }, ...attendance.map(attendanceRow)),
-      h("h2", { class: "overline" }, "Próximas visitas confirmadas"),
-      upcoming.length === 0
-        ? notice("info", "No hay visitas confirmadas próximas.")
-        : h("div", { class: "visit-list" }, ...upcoming.map(upcomingRow)),
-      h("h2", { class: "overline" }, "Adopciones aprobadas y entregadas"),
-      adoptions.length === 0
-        ? notice("info", "No hay adopciones aprobadas ni entregadas.")
-        : h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow)),
-    ];
+    // G4: with nothing at all, one warm empty state instead of five notices.
+    const nothing = [pending, pendingByPet, attendance, upcoming, adoptions].every((list) => list.length === 0);
+    content = nothing
+      ? [
+          message,
+          emptyState({
+            illustration: "inbox",
+            title: "Todo al día",
+            text: "No tienes nada pendiente. Publica turnos para que los adoptantes puedan pedir visitas a tus mascotas.",
+            action: { label: "Publicar turnos", href: "/protectora/turnos" },
+            secondary: { label: "Ver mis mascotas", href: "/protectora/mascotas" },
+          }),
+        ]
+      : [
+          message,
+          h("h2", { class: "overline" }, "Solicitudes pendientes"),
+          pending.length === 0
+            ? emptyState({ compact: true, illustration: "inbox", title: "Nada por responder", text: "Cuando un adoptante pida una visita, la verás aquí." })
+            : h("div", { class: "visit-list" }, ...pending.map(pendingRow)),
+          h("h2", { class: "overline" }, "Adopciones por decidir"),
+          pendingByPet.length === 0
+            ? emptyState({ compact: true, illustration: "document", title: "Ninguna adopción por decidir", text: "Las solicitudes de adopción llegan después de una visita realizada." })
+            : h("div", { class: "visit-list" }, ...pendingByPet.map(decideRow)),
+          h("h2", { class: "overline" }, "Ausencias por marcar"),
+          attendance.length === 0
+            ? emptyState({ compact: true, illustration: "clock", title: "Ninguna ausencia por marcar", text: "Aquí salen las visitas confirmadas que ya han terminado, mientras puedas marcarlas." })
+            : h("div", { class: "visit-list" }, ...attendance.map(attendanceRow)),
+          h("h2", { class: "overline" }, "Próximas visitas confirmadas"),
+          upcoming.length === 0
+            ? emptyState({ compact: true, illustration: "calendar", title: "Sin visitas próximas", text: "Las visitas que confirmes aparecerán aquí." })
+            : h("div", { class: "visit-list" }, ...upcoming.map(upcomingRow)),
+          h("h2", { class: "overline" }, "Adopciones aprobadas y entregadas"),
+          adoptions.length === 0
+            ? emptyState({ compact: true, illustration: "heart", title: "Aún no hay adopciones aprobadas", text: "Cuando elijas a un adoptante, registrarás aquí la entrega." })
+            : h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow)),
+        ];
   } catch (error) {
     content = [notice("error", errorText(error, "No se ha podido cargar la bandeja."))];
   }

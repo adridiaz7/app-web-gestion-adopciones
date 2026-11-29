@@ -2,6 +2,7 @@ import type { AdopterNote } from "../../shared/api.js";
 import { ApiError } from "../api/client.js";
 import { addNote, deleteNote, editNote, listNotes } from "../api/notes.js";
 import { h } from "../dom.js";
+import { confirmDialog } from "./dialog.js";
 import { onSubmit, submitButton, textValue } from "./form.js";
 import { notice } from "./notice.js";
 
@@ -37,13 +38,21 @@ export function adopterNotesSection(adopterId: number): HTMLElement {
           item.replaceChildren(noteForm(note.body, "Guardar", (text) => editNote(adopterId, note.id, text).then(() => reload("Nota guardada."))));
         });
         deleteButton.addEventListener("click", () => {
-          if (!window.confirm("¿Borrar esta nota?")) return;
-          deleteButton.disabled = true;
-          deleteNote(adopterId, note.id)
-            .then(() => reload("Nota borrada."))
-            .catch((error: unknown) => {
-              render(notes, notice("error", error instanceof ApiError ? error.message : "No se ha podido borrar la nota."));
-            });
+          void confirmDialog({
+            title: "¿Borrar esta nota?",
+            body: "La nota desaparecerá para todo el equipo de la protectora. No se puede deshacer.",
+            confirmLabel: "Borrar nota",
+            cancelLabel: "Volver",
+            tone: "danger",
+          }).then((ok) => {
+            if (!ok) return;
+            deleteButton.disabled = true;
+            deleteNote(adopterId, note.id)
+              .then(() => reload("Nota borrada."))
+              .catch((error: unknown) => {
+                render(notes, notice("error", error instanceof ApiError ? error.message : "No se ha podido borrar la nota."));
+              });
+          });
         });
         const edited = note.updatedAt !== note.createdAt ? ` · editada el ${WHEN.format(new Date(note.updatedAt))}` : "";
         item.replaceChildren(

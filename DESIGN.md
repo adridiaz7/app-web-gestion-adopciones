@@ -275,7 +275,7 @@ Es un sistema híbrido: la mayoría de las superficies se separan por tono (pape
 
 ## Shapes
 
-Las formas son suaves y amables. Lo que se pulsa es una píldora: botones, chips, insignias, enlaces de la barra lateral y avatares (`full`). Lo que contiene información se redondea más cuanto más grande es: miniaturas a 8 px, campos y avisos a 12 px, tarjetas y paneles a 14 px, modales a 20 px y la tarjeta del modo descubrir a 24 px. Los bordes son de 1 px. La única excepción es la franja izquierda de 4 px de los avisos.
+Las formas son suaves y amables. Lo que se pulsa es una píldora: botones, chips, insignias, enlaces de la barra lateral y avatares (`full`). Lo que contiene información se redondea más cuanto más grande es: miniaturas a 8 px, campos a 12 px, avisos, tarjetas y paneles a 14 px, modales a 20 px y la tarjeta del modo descubrir a 24 px. Los bordes son de 1 px.
 
 ## Components
 
@@ -310,7 +310,7 @@ Son píldoras con texto en Label. Cada estado tiene su familia: Disponible, Conf
 - **Error:** borde Rojo error y un mensaje debajo en `error-deep` con el icono `✕`.
 
 ### Notices (avisos)
-Icono en un círculo (tono medio), título en seminegrita (`-deep`) y texto en Tinta, sobre fondo `-wash` con borde `-line` y una franja izquierda de 4 px en el tono medio. Radio de 12 px.
+Icono SVG en `-deep` sobre una baldosa `-line` de 32 px (radio 8 px), título en seminegrita (`-deep`) y texto en Tinta, sobre fondo `-wash` sin borde. Radio de 14 px. Elegido por el responsable el 29/11/2026 (G5) entre tres variantes, en lugar de la franja izquierda de 4 px.
 
 ### Navigation
 - **Sidebar:** columna de 260 px sobre Avena, con un borde derecho Lino. Arriba la marca, en el centro los enlaces en píldora (peso 500) y abajo la cuenta.
@@ -324,7 +324,7 @@ Es el componente distintivo de la app. Una tarjeta de 340 px con foto 3:4, radio
 
 ### Do:
 - **Do** usar el papel cálido (`warm-paper`) como fondo y el blanco solo para superficies encima.
-- **Do** acompañar cada estado de texto y cada aviso de icono (`✕`, `✓`, `!`, `i`).
+- **Do** acompañar cada estado de texto y cada aviso de icono (`✕`, `✓`, `!`, `i`, dibujados en SVG).
 - **Do** poner el borde `-edge` a todo elemento Albaricoque o Cielo.
 - **Do** usar iconos SVG propios, en los colores del sistema, para la navegación y las acciones.
 - **Do** mantener todo el espaciado en la escala de 4 px y los radios en la escala definida.

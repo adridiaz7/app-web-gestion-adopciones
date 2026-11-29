@@ -1,6 +1,9 @@
 import { currentUser } from "../api/auth.js";
+import { listMyAdoptions } from "../api/adoptions.js";
 import { getPreferences } from "../api/preferences.js";
+import { listMyVisits } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
+import { emptyState } from "../components/empty-state.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
@@ -24,10 +27,31 @@ export async function renderHome(root: HTMLElement): Promise<void> {
     appLayout(user, navFor(user.role), [
       h("p", { class: "overline" }, "Inicio"),
       h("h1", { class: "display" }, "Hola de nuevo"),
-      notice("info", "Has iniciado sesión", `Estás dentro con ${user.email}.`),
+      // G4: an adopter with nothing under way gets a warm start instead of the session notice.
+      user.role === "ADOPTER" && (await hasNothingUnderWay()) ? adopterEmptyStart() : notice("info", "Has iniciado sesión", `Estás dentro con ${user.email}.`),
       ...(user.role === "ADOPTER" ? await questionnaireOffer() : []),
     ]),
   );
+}
+
+/** True if the adopter has no visit and no adoption request yet (on error, assume there is something). */
+async function hasNothingUnderWay(): Promise<boolean> {
+  try {
+    const [{ visits }, { adoptions }] = await Promise.all([listMyVisits(), listMyAdoptions()]);
+    return visits.length === 0 && adoptions.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+function adopterEmptyStart(): HTMLElement {
+  return emptyState({
+    illustration: "home",
+    title: "Aquí verás cómo va todo",
+    text: "Cuando pidas una visita o una adopción, te contaremos aquí en qué punto está. Empieza por conocer a las mascotas que buscan hogar.",
+    action: { label: "Explorar mascotas", href: "/mascotas" },
+    secondary: { label: "Modo descubrir", href: "/descubrir" },
+  });
 }
 
 /** RN-30: while the adopter has not filled in the questionnaire, it is offered (it is optional). */

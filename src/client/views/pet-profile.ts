@@ -9,9 +9,11 @@ import { getPetProfile } from "../api/pets.js";
 import { ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
 import { authPage } from "../components/auth-layout.js";
+import { confirmDialog } from "../components/dialog.js";
 import { favoriteButton } from "../components/favorite-button.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { petPlaceholder } from "../components/pet-placeholder.js";
 import { visitRequestButton } from "../components/visit-request.js";
 import { h, mount } from "../dom.js";
 import type { RouteParams } from "../router.js";
@@ -35,7 +37,7 @@ function facts(rows: [string, string][]): HTMLElement {
 /** The main photo and its thumbnails; tapping a thumbnail shows it big (RN-51: the first is the main one). */
 function photoGallery(pet: PetProfile): HTMLElement {
   const [first] = pet.photos;
-  if (!first) return h("div", { class: "profile-photo profile-photo--empty", "aria-hidden": "true" }, "🐾");
+  if (!first) return petPlaceholder("profile-photo profile-photo--empty", { label: "Sin foto" });
 
   const main = h("img", { class: "profile-photo", src: first.url, alt: `Foto de ${pet.name}` });
   const thumbs = pet.photos.map((photo, index) => {
@@ -82,17 +84,25 @@ function adoptionAction(pet: PetProfile, eligibility: Eligibility | null): HTMLE
 function removeButton(pet: PetProfile, message: HTMLElement): HTMLElement {
   const button = h("button", { type: "button", class: "button button--danger" }, "Retirar ficha");
   button.addEventListener("click", () => {
-    if (!window.confirm(`¿Retirar la ficha de ${pet.name} por contenido inapropiado? La protectora no podrá reactivarla.`)) return;
-    button.disabled = true;
-    removePet(pet.id).then(
-      () => {
-        message.replaceChildren(notice("success", `Has retirado la ficha de ${pet.name}.`));
-      },
-      (error: unknown) => {
-        button.disabled = false;
-        message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido retirar la ficha."));
-      },
-    );
+    void confirmDialog({
+      title: `¿Retirar la ficha de ${pet.name}?`,
+      body: "Se retira por contenido inapropiado: dejará de verse y la protectora no podrá reactivarla.",
+      confirmLabel: "Retirar ficha",
+      cancelLabel: "Volver",
+      tone: "danger",
+    }).then((ok) => {
+      if (!ok) return;
+      button.disabled = true;
+      removePet(pet.id).then(
+        () => {
+          message.replaceChildren(notice("success", `Has retirado la ficha de ${pet.name}.`));
+        },
+        (error: unknown) => {
+          button.disabled = false;
+          message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido retirar la ficha."));
+        },
+      );
+    });
   });
   return button;
 }
@@ -141,7 +151,7 @@ function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: 
         h("p", { class: "overline" }, pet.shelter.name),
         h("h1", { class: "display" }, pet.name),
         h("p", { class: "muted" }, `${pet.breedName} · ${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
-        h("p", {}, h("span", { class: "badge badge--available" }, "Disponible"), ` ${pet.shelter.locality} (${pet.shelter.provinceName})`),
+        h("p", {}, h("span", { class: "badge badge--sky" }, "Disponible"), ` ${pet.shelter.locality} (${pet.shelter.provinceName})`),
         // CU-23: only adopters request visits.
         favorite === null ? null : visitRequestButton(pet),
         // CU-27, T-52: enabled only when RN-113, 116, 118 and 119 are met.

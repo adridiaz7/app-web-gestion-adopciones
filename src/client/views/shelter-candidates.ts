@@ -3,8 +3,10 @@ import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { approveAdoption, listCandidates, rejectAdoption } from "../api/adoptions.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { approvalBody } from "../dialog-text.js";
 import { h, mount } from "../dom.js";
 import { navigate, type RouteParams } from "../router.js";
 
@@ -28,7 +30,15 @@ export function householdList(household: Household): HTMLElement {
   return h("dl", { class: "candidate__data" }, ...rows.flatMap(([label, value]) => [h("dt", {}, label), h("dd", {}, value)]));
 }
 
-function candidateCard(candidate: Candidate, onDone: () => void): HTMLElement {
+/** T-47: ready-made reasons to reject an adoption request (the adopter reads them). */
+const REJECT_REASONS = [
+  "Necesita un hogar con más espacio o con jardín.",
+  "Necesita a alguien que pase más tiempo en casa.",
+  "No es compatible con otros animales o con niños pequeños.",
+];
+
+/** `otherCandidates`: the pet's other pending requests (RN-124: they become not selected). */
+function candidateCard(candidate: Candidate, petName: string, otherCandidates: number, onDone: () => void): HTMLElement {
   const message = h("div", {});
   const approve = h("button", { type: "button", class: "button button--primary" }, "Aprobar");
   const reject = h("button", { type: "button", class: "button button--secondary" }, "Rechazar");
@@ -38,16 +48,33 @@ function candidateCard(candidate: Candidate, onDone: () => void): HTMLElement {
     message.replaceChildren(notice("error", errorText(error, "No se ha podido guardar la decisión.")));
   };
   approve.addEventListener("click", () => {
-    if (!window.confirm(`¿Aprobar la adopción de ${candidate.name}? La mascota quedará reservada y el resto de candidatos no serán seleccionados.`)) return;
-    approve.disabled = true;
-    approveAdoption(candidate.adoptionId).then(onDone, fail);
+    void confirmDialog({
+      title: `¿Elegir a ${candidate.name}?`,
+      body: approvalBody(candidate.name, petName, otherCandidates),
+      confirmLabel: `Elegir a ${candidate.name}`,
+      tone: "default",
+    }).then((ok) => {
+      if (!ok) return;
+      approve.disabled = true;
+      approveAdoption(candidate.adoptionId).then(onDone, fail);
+    });
   });
   reject.addEventListener("click", () => {
-    // RN-123: the reason is required; the server checks it.
-    const reason = window.prompt(`Motivo del rechazo para ${candidate.name} (se le enviará):`);
-    if (reason === null) return;
-    reject.disabled = true;
-    rejectAdoption(candidate.adoptionId, { reason }).then(onDone, fail);
+    // RN-123: the reason is required (the dialog and the server check it).
+    void reasonDialog({
+      title: `¿Rechazar la solicitud de ${candidate.name}?`,
+      body: `Su solicitud para adoptar a ${petName} quedará rechazada y le enviaremos el motivo.`,
+      label: "Motivo del rechazo",
+      required: true,
+      emptyError: "Indica el motivo del rechazo.",
+      quickReasons: REJECT_REASONS,
+      confirmLabel: "Rechazar solicitud",
+      tone: "danger",
+    }).then((reason) => {
+      if (reason === null) return;
+      reject.disabled = true;
+      rejectAdoption(candidate.adoptionId, { reason }).then(onDone, fail);
+    });
   });
 
   return h(
@@ -86,7 +113,7 @@ export async function renderShelterCandidates(root: HTMLElement, params: RoutePa
     body =
       candidates.length === 0
         ? [notice("info", `${pet.name} no tiene solicitudes de adopción pendientes.`)]
-        : [h("div", { class: "candidate-list" }, ...candidates.map((candidate) => candidateCard(candidate, () => void renderShelterCandidates(root, params))))];
+        : [h("div", { class: "candidate-list" }, ...candidates.map((candidate) => candidateCard(candidate, pet.name, candidates.length - 1, () => void renderShelterCandidates(root, params))))];
   } catch (error) {
     body = [notice("error", errorText(error, "No se han podido cargar los candidatos."))];
   }

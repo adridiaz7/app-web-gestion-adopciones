@@ -4,6 +4,7 @@ import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { getBreeds } from "../api/pets.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog } from "../components/dialog.js";
 import { onSubmit, textValue } from "../components/form.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
@@ -27,7 +28,7 @@ function nameForm(
   buttonLabel: string,
   save: (name: string) => Promise<unknown>,
   done: () => void,
-  confirmFirst?: (name: string) => boolean,
+  confirmFirst?: (name: string) => Promise<boolean>,
 ): HTMLFormElement {
   const input = h("input", { name: "name", value, maxlength: "100", "aria-label": label, placeholder: label });
   const form = h(
@@ -38,7 +39,7 @@ function nameForm(
   );
   onSubmit(form, async () => {
     const name = textValue(form, "name");
-    if (confirmFirst && !confirmFirst(name)) return;
+    if (confirmFirst && !(await confirmFirst(name))) return;
     await save(name);
     done();
   });
@@ -47,13 +48,16 @@ function nameForm(
 
 /**
  * An item with its name and an "Editar" button that turns into the rename form. Renaming asks
- * first, saying how many records use it (T-59; T-47 gives the dialog its final look).
+ * first in a dialog, saying how many records use it (T-59, T-47).
  */
 function editableName(name: string, pets: number, save: (name: string) => Promise<unknown>, done: () => void): HTMLElement {
   const item = h("div", { class: "catalogue-item" });
   const edit = h("button", { type: "button", class: "button button--secondary button--small" }, "Editar");
   const records = pets === 0 ? "Ninguna ficha la usa todavía." : pets === 1 ? "Cambiará en la ficha que la usa." : `Cambiará en las ${String(pets)} fichas que la usan.`;
-  const confirmRename = (next: string) => next === name || window.confirm(`«${name}» pasará a llamarse «${next}». ${records}`);
+  const confirmRename = (next: string): Promise<boolean> =>
+    next === name
+      ? Promise.resolve(true)
+      : confirmDialog({ title: `¿Renombrar «${name}»?`, body: `«${name}» pasará a llamarse «${next}». ${records}`, confirmLabel: "Renombrar", tone: "default" });
   edit.addEventListener("click", () => {
     item.replaceChildren(nameForm("Nombre", name, "Guardar", save, done, confirmRename));
   });

@@ -5,7 +5,9 @@ import { discardPet, favoritePet, getDiscover, undoDiscard } from "../api/discov
 import { ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 import { exploreTabs } from "./gallery.js";
@@ -22,7 +24,7 @@ function swipeCard(pet: GalleryPet): HTMLElement {
     { class: "card swipe-card" },
     pet.photoUrl
       ? h("img", { class: "swipe-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, draggable: "false" })
-      : h("div", { class: "swipe-card__photo pet-card__photo--empty", "aria-hidden": "true" }, "🐾"),
+      : petPlaceholder("swipe-card__photo pet-card__photo--empty"),
     h(
       "div",
       { class: "swipe-card__info" },
@@ -78,7 +80,13 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
     if (!pet) {
       area.replaceChildren(
         ...[message, invitation].filter((node): node is Node => Boolean(node)),
-        notice("info", "No quedan mascotas compatibles por valorar.", "Vuelve más adelante o revisa tus preferencias."),
+        emptyState({
+          illustration: "compass",
+          title: "Ya has conocido a todas las mascotas compatibles",
+          text: "Vuelve más adelante para ver las nuevas. Mientras, repasa tus favoritas o mira la galería completa.",
+          action: { label: "Ver mis favoritas", href: "/favoritos" },
+          secondary: { label: "Ver la galería", href: "/mascotas" },
+        }),
         h("div", { class: "discover__footer" }, undoButton, h("a", { href: "/perfil/preferencias" }, "Editar preferencias")),
       );
       return;

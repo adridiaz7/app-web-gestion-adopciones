@@ -4,9 +4,12 @@ import { ApiError } from "../api/client.js";
 import { createRecurringSlots, createSlot, deleteSlot, listSlots, updateSlot } from "../api/slots.js";
 import { cancelVisitAsShelter, confirmVisit, registerNoShow, rejectVisit } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
 import { validationNotice } from "../components/validation-notice.js";
+import { cancelVisitDialog, noShowDialog, rejectVisitDialog } from "../components/visit-dialogs.js";
 import { h, mount } from "../dom.js";
 import { madridDate, madridTime, madridToIso } from "../madrid-time.js";
 import { navigate } from "../router.js";
@@ -80,11 +83,12 @@ function calendar(initial: ShelterSlot[]): HTMLElement {
         }, fail);
       });
       reject.addEventListener("click", () => {
-        const reason = window.prompt("Motivo del rechazo (opcional):");
-        if (reason === null) return;
-        rejectVisit(v.id, { reason }).then(() => {
-          refresh("Solicitud rechazada. Hemos avisado al adoptante.");
-        }, fail);
+        void rejectVisitDialog(v).then((reason) => {
+          if (reason === null) return;
+          rejectVisit(v.id, { reason }).then(() => {
+            refresh("Solicitud rechazada. Hemos avisado al adoptante.");
+          }, fail);
+        });
       });
       return h("span", { class: "slot-card__actions" }, confirm, reject);
     }
@@ -92,20 +96,24 @@ function calendar(initial: ShelterSlot[]): HTMLElement {
     if (v.status === "CONFIRMED" && new Date(slot.endsAt).getTime() <= Date.now()) {
       const noShow = button("Marcar ausencia");
       noShow.addEventListener("click", () => {
-        if (!window.confirm(`¿Registrar que ${v.adopterName} no acudió? No podrá volver a solicitar visitas ni adopciones en tu protectora, y sus visitas y adopciones abiertas en ella se anularán.`)) return;
-        registerNoShow(v.id).then(() => {
-          refresh("Ausencia registrada.");
-        }, fail);
+        void noShowDialog(v).then((ok) => {
+          if (!ok) return;
+          registerNoShow(v.id).then(() => {
+            refresh("Ausencia registrada.");
+          }, fail);
+        });
       });
       return h("span", { class: "slot-card__actions" }, noShow);
     }
     if (v.status === "CONFIRMED") {
       const cancel = button("Cancelar visita");
       cancel.addEventListener("click", () => {
-        if (!window.confirm(`¿Cancelar la visita de ${v.adopterName} para conocer a ${v.petName}? Le avisaremos y no le contará para el cupo.`)) return;
-        cancelVisitAsShelter(v.id).then(() => {
-          refresh("Visita cancelada. Hemos avisado al adoptante.");
-        }, fail);
+        void cancelVisitDialog(v).then((ok) => {
+          if (!ok) return;
+          cancelVisitAsShelter(v.id).then(() => {
+            refresh("Visita cancelada. Hemos avisado al adoptante.");
+          }, fail);
+        });
       });
       return h("span", { class: "slot-card__actions" }, cancel);
     }
@@ -122,13 +130,21 @@ function calendar(initial: ShelterSlot[]): HTMLElement {
       remove.disabled = started;
       edit.addEventListener("click", showEdit);
       remove.addEventListener("click", () => {
-        const warning = slot.occupied > 0 ? " Sus visitas se anularán y se avisará a los adoptantes." : "";
-        if (!window.confirm(`¿Eliminar este turno?${warning}`)) return;
-        deleteSlot(slot.id).then(() => {
-          slots = slots.filter((s) => s.id !== slot.id);
-          message.replaceChildren(notice("success", "Turno eliminado"));
-          draw();
-        }, fail);
+        const visits = slot.occupied === 1 ? "Su visita se anulará" : `Sus ${String(slot.occupied)} visitas se anularán`;
+        void confirmDialog({
+          title: "¿Eliminar este turno?",
+          body: `Turno del ${DAY.format(new Date(slot.startsAt))}, de ${madridTime(slot.startsAt)} a ${madridTime(slot.endsAt)}.${slot.occupied > 0 ? ` ${visits} y avisaremos a los adoptantes.` : " No tiene visitas."}`,
+          confirmLabel: "Eliminar turno",
+          cancelLabel: "Volver",
+          tone: "danger",
+        }).then((ok) => {
+          if (!ok) return;
+          deleteSlot(slot.id).then(() => {
+            slots = slots.filter((s) => s.id !== slot.id);
+            message.replaceChildren(notice("success", "Turno eliminado"));
+            draw();
+          }, fail);
+        });
       });
       card.replaceChildren(
         h(
@@ -249,7 +265,13 @@ function calendar(initial: ShelterSlot[]): HTMLElement {
   const draw = (): void => {
     const ordered = sortSlots(slots);
     if (ordered.length === 0) {
-      list.replaceChildren(notice("info", "Todavía no has creado turnos de visita.", "Crea el primero con el formulario."));
+      list.replaceChildren(
+        emptyState({
+          illustration: "clock",
+          title: "Todavía no has creado turnos de visita",
+          text: "Los turnos son los huecos en los que los adoptantes pueden venir a conocer a tus mascotas. Crea el primero con el formulario de arriba.",
+        }),
+      );
       return;
     }
     const days = new Map<string, ShelterSlot[]>();

@@ -2,6 +2,7 @@ import type { PetPhotosResponse } from "../../shared/api.js";
 import { ApiError } from "../api/client.js";
 import { deletePetPhoto, listPetPhotos, reorderPetPhotos, uploadPetPhoto } from "../api/pets.js";
 import { h } from "../dom.js";
+import { confirmDialog } from "./dialog.js";
 import { notice } from "./notice.js";
 
 /**
@@ -56,14 +57,22 @@ export function petPhotosSection(petId: number): HTMLElement {
       left.addEventListener("click", () => void run(() => reorderPetPhotos(petId, move(index, index - 1))));
       right.addEventListener("click", () => void run(() => reorderPetPhotos(petId, move(index, index + 1))));
       remove.addEventListener("click", () => {
-        if (window.confirm("¿Eliminar esta foto?")) void run(() => deletePetPhoto(petId, photo.id));
+        void confirmDialog({
+          title: "¿Eliminar esta foto?",
+          body: index === 0 && photos.length > 1 ? "Es la foto principal: la siguiente pasará a serlo." : "Dejará de verse en la ficha. No se puede deshacer.",
+          confirmLabel: "Eliminar foto",
+          cancelLabel: "Volver",
+          tone: "danger",
+        }).then((ok) => {
+          if (ok) void run(() => deletePetPhoto(petId, photo.id));
+        });
       });
 
       return h(
         "li",
         { class: "pet-photos__item" },
         h("img", { src: photo.url, alt: `Foto ${String(photo.position)}`, loading: "lazy" }),
-        index === 0 ? h("span", { class: "badge badge--available" }, "Principal") : null,
+        index === 0 ? h("span", { class: "badge badge--sky" }, "Principal") : null,
         h("div", { class: "pet-photos__actions" }, left, right, makeMain, remove),
       );
     });

@@ -3,7 +3,8 @@ import { h } from "../dom.js";
 import { navigate } from "../router.js";
 import { brand } from "./auth-layout.js";
 import { notificationBell } from "./notification-bell.js";
-import type { NavItem } from "./nav.js";
+import { icon } from "./icons.js";
+import { activeNavHref, navIconFor, type NavItem } from "./nav.js";
 import { profileCard } from "./profile-card.js";
 
 const ROLE_LABELS: Record<SessionUser["role"], string> = {
@@ -17,7 +18,8 @@ const ROLE_LABELS: Record<SessionUser["role"], string> = {
  * account, and the content on the right. Each task adds its sections to `nav`.
  */
 export function appLayout(user: SessionUser, nav: NavItem[], content: Node[]): HTMLElement {
-  const current = window.location.pathname;
+  // G6: the section is marked by prefix (/mascotas/7 belongs to Explorar).
+  const current = activeNavHref(nav, window.location.pathname);
   const logoutButton = h("button", { type: "button", class: "button button--secondary button--small" }, "Cerrar sesión");
   logoutButton.addEventListener("click", () => {
     logoutButton.disabled = true;
@@ -39,9 +41,15 @@ export function appLayout(user: SessionUser, nav: NavItem[], content: Node[]): H
       h(
         "nav",
         { class: "sidebar__nav", "aria-label": "Secciones" },
-        ...nav.map((item) =>
-          h("a", { class: "sidebar__link", href: item.href, "aria-current": item.href === current ? "page" : undefined }, item.label),
-        ),
+        ...nav.map((item) => {
+          const name = navIconFor(item.href);
+          return h(
+            "a",
+            { class: "sidebar__link", href: item.href, "aria-current": item.href === current ? "page" : undefined },
+            name ? icon(name) : null,
+            h("span", {}, item.label),
+          );
+        }),
       ),
       h(
         "div",

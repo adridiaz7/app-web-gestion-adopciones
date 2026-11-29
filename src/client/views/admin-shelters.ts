@@ -3,6 +3,7 @@ import { listShelters, rejectShelter, revokeShelter, validateShelter } from "../
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog } from "../components/dialog.js";
 import { onSubmit, textValue } from "../components/form.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
@@ -52,17 +53,25 @@ function visibilityNote(shelter: AdminShelter): string {
 
 /** Button that validates the shelter (CU-39; T-45: also a rejected or revoked one). */
 function validateButton(shelter: AdminShelter, label: string, actions: HTMLElement, reload: () => void): HTMLButtonElement {
-  const validate = h("button", { type: "button", class: "button button--primary button--small" }, label);
+  // T-47: a secondary button on each card; the orange one is inside the dialog.
+  const validate = h("button", { type: "button", class: "button button--secondary button--small" }, label);
   validate.addEventListener("click", () => {
-    // T-59, RN-23: the confirmation says how many pets become visible (T-47 gives it its final look)
-    if (!window.confirm(`Vas a validar a ${shelter.name} (CIF ${shelter.cif}). ${visibilityNote(shelter)} Puedes revocarlo después.`)) return;
-    validate.disabled = true;
-    validateShelter(shelter.id)
-      .then(reload)
-      .catch((error: unknown) => {
-        validate.disabled = false;
-        actions.append(notice("error", error instanceof ApiError ? error.message : "No se ha podido validar."));
-      });
+    // T-59, RN-23: the confirmation says how many pets become visible
+    void confirmDialog({
+      title: `¿Validar a ${shelter.name}?`,
+      body: `Vas a validar a ${shelter.name} (CIF ${shelter.cif}). ${visibilityNote(shelter)} Puedes revocarlo después.`,
+      confirmLabel: "Validar protectora",
+      tone: "default",
+    }).then((ok) => {
+      if (!ok) return;
+      validate.disabled = true;
+      validateShelter(shelter.id)
+        .then(reload)
+        .catch((error: unknown) => {
+          validate.disabled = false;
+          actions.append(notice("error", error instanceof ApiError ? error.message : "No se ha podido validar."));
+        });
+    });
   });
   return validate;
 }

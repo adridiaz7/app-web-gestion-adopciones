@@ -384,7 +384,8 @@ a.card:focus-visible {
 }
 
 .field--invalid input:not([type="checkbox"]),
-.field--invalid select {
+.field--invalid select,
+.field--invalid textarea {
   border-color: var(--error-600);
 }
 
@@ -458,25 +459,23 @@ a.card:focus-visible {
 }
 
 /* Messages (design system §8): icon, title and text, with a 4 px stripe on the left */
+/* Notices (G5, chosen by the owner on 29/11/2026): soft background without border, and the
+   SVG icon on a tile of the same hue. Icon, title and colour always go together (§8). */
 .notice {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid;
-  border-left-width: 4px;
-  border-radius: var(--radius-md);
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
 }
 
 .notice__icon {
   display: grid;
   flex: none;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid;
-  border-radius: var(--radius-full);
-  font-size: 11px;
-  font-weight: 600;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
 }
 
 .notice__title {
@@ -488,13 +487,12 @@ a.card:focus-visible {
 }
 
 .notice--error {
-  border-color: var(--error-200);
-  border-left-color: var(--error-600);
   background: var(--error-50);
 }
 
 .notice--error .notice__icon {
-  color: var(--error-600);
+  background: var(--error-200);
+  color: var(--error-800);
 }
 
 .notice--error .notice__title {
@@ -502,13 +500,12 @@ a.card:focus-visible {
 }
 
 .notice--success {
-  border-color: var(--success-200);
-  border-left-color: var(--success-600);
   background: var(--success-50);
 }
 
 .notice--success .notice__icon {
-  color: var(--success-600);
+  background: var(--success-200);
+  color: var(--success-800);
 }
 
 .notice--success .notice__title {
@@ -516,13 +513,12 @@ a.card:focus-visible {
 }
 
 .notice--info {
-  border-color: var(--info-200);
-  border-left-color: var(--info-600);
   background: var(--info-50);
 }
 
 .notice--info .notice__icon {
-  color: var(--info-600);
+  background: var(--info-200);
+  color: var(--info-800);
 }
 
 .notice--info .notice__title {
@@ -530,13 +526,12 @@ a.card:focus-visible {
 }
 
 .notice--warning {
-  border-color: var(--warning-200);
-  border-left-color: var(--warning-600);
   background: var(--warning-50);
 }
 
 .notice--warning .notice__icon {
-  color: var(--warning-600);
+  background: var(--warning-200);
+  color: var(--warning-800);
 }
 
 .notice--warning .notice__title {
@@ -567,6 +562,9 @@ a.card:focus-visible {
 }
 
 .sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-full);
@@ -761,19 +759,43 @@ textarea {
   font-weight: 500;
 }
 
-.badge--available {
+/* One colour family per tone (status-tone.ts, DESIGN.md). Text is always Ink or the family's
+   deep tone, so every badge passes AA. */
+.badge--sky {
   border-color: var(--color-accent-border);
-  background: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
-.badge--reserved,
-.badge--adopted {
+.badge--apricot {
   border-color: var(--color-primary-border);
-  background: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
-.badge--unlisted {
+.badge--success {
+  border-color: var(--success-200);
+  background: var(--success-50);
+  color: var(--success-800);
+}
+
+.badge--error {
+  border-color: var(--error-200);
+  background: var(--error-50);
+  color: var(--error-800);
+}
+
+.badge--warning {
+  border-color: var(--warning-200);
+  background: var(--warning-50);
+  color: var(--warning-800);
+}
+
+.badge--neutral {
+  background: var(--color-surface);
+}
+
+.badge--muted {
   border-color: var(--neutral-300);
+  background: var(--color-surface-alt);
   color: var(--color-text-muted);
 }
 
@@ -836,7 +858,8 @@ textarea {
   margin-top: var(--space-4);
 }
 
-.pet-grid > .notice {
+.pet-grid > .notice,
+.pet-grid > .empty-state {
   grid-column: 1 / -1;
 }
 
@@ -869,7 +892,6 @@ textarea {
   display: grid;
   place-items: center;
   background: var(--color-surface-alt);
-  font-size: 40px;
 }
 
 .pet-card__body {
@@ -919,7 +941,7 @@ textarea {
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(80, 50, 10, 0.35);
 }
 
 .dialog__actions {
@@ -927,6 +949,60 @@ textarea {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
+}
+
+/* T-47: confirmation and reason dialogs (components/dialog.ts), instead of the browser ones.
+   A separate name from .dialog, which the visit request dialog already uses. */
+.modal {
+  width: calc(100% - var(--space-8));
+  max-width: 480px;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Warm tint: the warm near-black of the text, not a cold grey. */
+.modal::backdrop {
+  background: rgba(80, 50, 10, 0.35); /* the warm brown of the shadow scale, never grey (DESIGN.md) */
+}
+
+.modal__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.modal__body {
+  margin: 0 0 var(--space-5);
+  line-height: 1.5;
+}
+
+.modal .field textarea {
+  min-height: 96px;
+  margin-top: 0;
+}
+
+.modal__chips {
+  margin-top: var(--space-3);
+}
+
+.modal__chips .chip {
+  color: var(--color-text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
 /* Visits of the adopter (CU-21) and inbox of the shelter (CU-22) */
@@ -997,11 +1073,6 @@ textarea {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-}
-
-.badge--visit-confirmed,
-.badge--visit-completed {
-  background: var(--color-primary-soft);
 }
 
 /* Visit request (CU-23) */
@@ -1091,7 +1162,6 @@ textarea {
   display: grid;
   place-items: center;
   background: var(--color-surface-alt);
-  font-size: 64px;
 }
 
 .profile-thumbs {
@@ -1610,9 +1680,10 @@ textarea {
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 10px;
-  background: var(--color-accent-border);
-  color: var(--color-surface);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 600;
   line-height: 20px;
@@ -1678,6 +1749,22 @@ textarea {
 
 .notification--unread {
   background: var(--color-accent-soft);
+}
+
+.notification__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.notification__text {
+  flex: 1;
+  min-width: 0;
 }
 
 .notification__text p {
@@ -1750,9 +1837,11 @@ textarea {
 .chat-list__unread {
   min-width: 20px;
   padding: 0 6px;
-  border-radius: 10px;
-  background: var(--color-accent-border);
-  color: var(--color-surface);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 600;
   text-align: center;
 }
 
@@ -1802,15 +1891,16 @@ textarea {
   align-self: flex-start;
   max-width: 70%;
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
 }
 
+/* Own bubbles in apricot veil with border: solid apricot is kept for "Enviar" (one apricot rule). */
 .chat-message--mine {
   align-self: flex-end;
   border-color: var(--color-primary-border);
-  background: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .chat-message p {
@@ -1831,13 +1921,13 @@ textarea {
   display: block;
   max-width: 100%;
   max-height: 240px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .chat-message__time {
   margin-top: var(--space-1);
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 
 .chat-thread__form {
@@ -2038,4 +2128,128 @@ textarea {
 b,
 strong {
   font-weight: 600;
+}
+
+/* T-47 (5): the app's own SVG icons take the colour of their text. */
+.icon {
+  flex: none;
+}
+
+/* G3: a pet without photos: the drawing in Arcilla on Avena and "Sin foto todavía" in Small Corteza. */
+.pet-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--color-surface-alt);
+  color: var(--color-border-strong);
+}
+
+.pet-placeholder__art {
+  width: 40%;
+  max-width: 112px;
+  height: auto;
+}
+
+.visit-row__photo.pet-placeholder .pet-placeholder__art {
+  width: 70%;
+}
+
+.pet-placeholder__text {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* G4: empty states, a drawing, a warm text and a clear next step. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.empty-state__art {
+  margin-bottom: var(--space-2);
+}
+
+.empty-state__blob {
+  fill: var(--color-primary-soft);
+}
+
+.empty-state__dot {
+  fill: var(--color-accent-soft);
+}
+
+.empty-state__icon {
+  color: var(--color-text);
+}
+
+.empty-state__paw {
+  color: var(--color-primary-border);
+}
+
+.empty-state__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.empty-state__text {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.empty-state--compact {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  text-align: left;
+}
+
+.empty-state--compact .empty-state__title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+.empty-state--compact .empty-state__text {
+  font-size: 14px;
+}
+
+.empty-state__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.chat-thread--empty .empty-state {
+  border: 0;
+  background: transparent;
+}
+
+.chat-list__empty {
+  padding: var(--space-4);
 }

@@ -4,6 +4,7 @@ import { getMessages, listConversations, sendChatPhoto, sendMessage } from "../a
 import { ApiError } from "../api/client.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
 import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
@@ -166,16 +167,32 @@ export async function renderMessages(root: HTMLElement): Promise<void> {
       "nav",
       { class: "chat-list", "aria-label": "Conversaciones" },
       ...(conversations.length === 0
-        ? [
-            notice(
-              "info",
-              "Todavía no tienes conversaciones.",
-              user.role === "ADOPTER" ? "La conversación con una protectora se abre al solicitar tu primera visita." : "Se abren cuando un adoptante solicita una visita.",
-            ),
-          ]
+        ? [h("p", { class: "muted chat-list__empty" }, "Sin conversaciones")]
         : conversations.map((conversation) => conversationLink(conversation, conversation.id === selected))),
     );
-    let right: Node = h("div", { class: "chat-thread chat-thread--empty" }, h("p", { class: "muted" }, "Elige una conversación."));
+    // G4: with no conversation yet, the thread side says how one opens; otherwise, to pick one.
+    let right: Node = h(
+      "div",
+      { class: "chat-thread chat-thread--empty" },
+      conversations.length === 0
+        ? user.role === "ADOPTER"
+          ? emptyState({
+              illustration: "chat",
+              title: "Todavía no tienes conversaciones",
+              text: "La conversación con una protectora se abre al pedir tu primera visita. Así podrás preguntarle lo que quieras.",
+              action: { label: "Explorar mascotas", href: "/mascotas" },
+            })
+          : emptyState({
+              illustration: "chat",
+              title: "Todavía no tienes conversaciones",
+              text: "Se abren cuando un adoptante pide una visita a una de tus mascotas.",
+            })
+        : emptyState({
+            illustration: "chat",
+            title: "Elige una conversación",
+            text: "Púlsala en la lista para leer los mensajes y contestar.",
+          }),
+    );
     if (selected) {
       try {
         right = conversationPanel(selected, await getMessages(selected));

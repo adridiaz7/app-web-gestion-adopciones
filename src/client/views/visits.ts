@@ -4,12 +4,22 @@ import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { cancelVisit, listMyVisits } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
+import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
+import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
 import { openReplaceDialog, openRescheduleDialog } from "../components/visit-request.js";
 import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
+import { statusBadge } from "../components/status-badge.js";
+
+/** T-47: ready-made reasons for the adopter to cancel an approved adoption (the shelter reads them). */
+const ADOPTER_CANCEL_REASONS = [
+  "Ha cambiado mi situación personal.",
+  "Ya no puedo hacerme cargo en este momento.",
+  "Hemos decidido no adoptar por ahora.",
+];
 
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
   PENDING: "Pendiente",
@@ -65,7 +75,7 @@ function adoptionList(adoptions: AdopterAdoptionsResponse["adoptions"], onCancel
         { class: "card visit-row" },
         h("div", {}, h("a", { href: `/mascotas/${String(adoption.petId)}` }, h("strong", {}, adoption.petName)), h("p", { class: "muted" }, adoption.shelterName)),
         h("div", {}, h("p", { class: "muted" }, `Solicitada el ${DATE.format(new Date(adoption.requestedAt))}`)),
-        h("span", { class: "badge" }, ADOPTION_STATUS_LABELS[adoption.status] ?? adoption.status),
+        statusBadge("adoption", adoption.status, ADOPTION_STATUS_LABELS[adoption.status] ?? adoption.status),
         side,
       );
     }),
@@ -166,7 +176,7 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace }: Ro
       : h("div", { class: "visit-row__photo visit-row__photo--empty", "aria-hidden": "true" }, "🐾"),
     h("div", {}, h("a", { href: `/mascotas/${String(visit.petId)}` }, h("strong", {}, visit.petName)), h("p", { class: "muted" }, visit.shelterName)),
     h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
-    h("span", { class: `badge badge--visit-${visit.status.toLowerCase()}` }, VISIT_STATUS_LABELS[visit.status]),
+    statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
     side,
   );
 }
@@ -189,22 +199,42 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
   try {
     const [{ visits, quotas }, { adoptions }] = await Promise.all([listMyVisits(), listMyAdoptions()]);
     const onCancelAdoption = (id: number, petName: string): void => {
-      const reason = window.prompt(`Motivo para cancelar la adopción de ${petName}:`);
-      if (reason === null) return;
-      cancelMyAdoption(id, { reason }).then(
-        () => void renderVisits(root),
-        (error: unknown) => message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido cancelar la adopción.")),
-      );
+      // RN-129: the reason is required (the dialog and the server check it).
+      void reasonDialog({
+        title: `¿Cancelar la adopción de ${petName}?`,
+        body: `${petName} volverá a estar disponible para otras familias. Le enviaremos el motivo a la protectora.`,
+        label: "Motivo de la cancelación",
+        required: true,
+        emptyError: "Indica el motivo de la cancelación.",
+        quickReasons: ADOPTER_CANCEL_REASONS,
+        confirmLabel: "Cancelar adopción",
+        cancelLabel: "Volver",
+        tone: "danger",
+      }).then((reason) => {
+        if (reason === null) return;
+        cancelMyAdoption(id, { reason }).then(
+          () => void renderVisits(root),
+          (error: unknown) => message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido cancelar la adopción.")),
+        );
+      });
     };
     const upcoming = visits.filter(isUpcoming);
     const past = visits.filter((visit) => !isUpcoming(visit)).reverse();
     const shown = history ? past : upcoming;
     const onCancel = (visit: AdopterVisit): void => {
-      if (!window.confirm(`¿Cancelar la visita para conocer a ${visit.petName}?`)) return;
-      cancelVisit(visit.id).then(
-        () => void renderVisits(root),
-        (error: unknown) => message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido cancelar la visita.")),
-      );
+      void confirmDialog({
+        title: `¿Cancelar la visita para conocer a ${visit.petName}?`,
+        body: "Avisaremos a la protectora y la plaza quedará libre para otra persona.",
+        confirmLabel: "Cancelar visita",
+        cancelLabel: "Volver",
+        tone: "danger",
+      }).then((ok) => {
+        if (!ok) return;
+        cancelVisit(visit.id).then(
+          () => void renderVisits(root),
+          (error: unknown) => message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido cancelar la visita.")),
+        );
+      });
     };
     const onReschedule = (visit: AdopterVisit): void => {
       openRescheduleDialog(visit, () => void renderVisits(root));
@@ -219,7 +249,19 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
       quotas.length > 0 ? h("div", { class: "quota-list" }, ...quotas.map(quotaCard)) : null,
       message,
       shown.length === 0
-        ? notice("info", history ? "Todavía no tienes visitas pasadas." : "No tienes visitas próximas.", "Solicita una visita desde la ficha de una mascota.")
+        ? history
+          ? emptyState({
+              illustration: "calendar",
+              title: "Todavía no tienes visitas pasadas",
+              text: "Aquí guardaremos las visitas que hagas, para que sepas cuándo puedes pedir la adopción.",
+              secondary: { label: "Ver mis próximas visitas", href: "/visitas" },
+            })
+          : emptyState({
+              illustration: "calendar",
+              title: "No tienes visitas próximas",
+              text: "Conocer a una mascota en persona es el primer paso para adoptarla. Pide una visita desde su ficha.",
+              action: { label: "Explorar mascotas", href: "/mascotas" },
+            })
         : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace }))),
       adoptions.length > 0 ? h("h2", { class: "overline" }, "Mis adopciones") : null,
       adoptions.length > 0 ? adoptionList(adoptions, onCancelAdoption) : null,

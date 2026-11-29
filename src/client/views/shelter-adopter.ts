@@ -12,6 +12,7 @@ import { madridTime } from "../madrid-time.js";
 import { navigate, type RouteParams } from "../router.js";
 import { householdList } from "./shelter-candidates.js";
 import { VISIT_STATUS_LABELS } from "./visits.js";
+import { statusBadge } from "../components/status-badge.js";
 
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
@@ -26,7 +27,7 @@ function history(visits: ShelterAdopterResponse["adopter"]["visits"]): HTMLEleme
         { class: "card visit-row visit-row--inbox" },
         h("div", {}, h("strong", {}, visit.petName)),
         h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
-        h("span", { class: `badge badge--visit-${visit.status.toLowerCase()}` }, VISIT_STATUS_LABELS[visit.status]),
+        statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
       ),
     ),
   );
