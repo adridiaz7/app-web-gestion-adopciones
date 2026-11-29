@@ -39,19 +39,19 @@ typography:
     fontSize: "40px"
     fontWeight: 600
     lineHeight: 1.1
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.02em"
   headline:
     fontFamily: "Fraunces, Georgia, serif"
     fontSize: "32px"
     fontWeight: 600
     lineHeight: 1.15
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.015em"
   title:
     fontFamily: "Fraunces, Georgia, serif"
     fontSize: "24px"
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "-0.01em"
+    letterSpacing: "-0.005em"
   title-sm:
     fontFamily: "Fraunces, Georgia, serif"
     fontSize: "20px"
@@ -180,7 +180,7 @@ components:
 
 Lagun es el sitio donde una protectora y un adoptante se sientan a conocerse antes de que una mascota cambie de casa. Esa entrevista no ocurre en un despacho, sino en la mesa de una cocina: hay orden y cada paso está claro, pero también luz cálida y alguien que te hace sentir bienvenido. Las dos partes tienen que confiar en lo que ven: cada paso del proceso (visita, solicitud, entrega) se muestra con claridad, y el estado de cada cosa se lee de un vistazo. La calidez no está solo en los detalles (neutros tintados de naranja, sombras marrones, esquinas suaves): las fotos de las mascotas son protagonistas, los textos acompañan en tuteo y los momentos sin contenido (estados vacíos, esperas, confirmaciones) se tratan con cariño, sin caer en lo infantil.
 
-La densidad es de aplicación de escritorio: barra lateral fija, contenido amplio y tipografía Inter a 14 px. El color de marca se usa con contención: un solo botón naranja por pantalla, el azul para lo seleccionado o disponible, y los colores semánticos solo para mensajes y estados. El tacto es amable: botones en píldora, tarjetas redondeadas y campos con bordes claros.
+La densidad es de aplicación de escritorio: barra lateral fija, contenido amplio y tipografía Atkinson Hyperlegible Next a 14 px. El color de marca se usa con contención: un solo botón naranja por pantalla, el azul para lo seleccionado o disponible, y los colores semánticos solo para mensajes y estados. El tacto es amable: botones en píldora, tarjetas redondeadas y campos con bordes claros.
 
 Rechazos confirmados: el **look genérico de SaaS** (degradados morados, rejillas de tarjetas idénticas, frases de marketing vacías) y los **emojis como iconos**.
 
@@ -233,10 +233,10 @@ Cuatro familias con la misma estructura: fondo `-wash`, borde `-line`, icono o f
 **Display Font:** Fraunces (con Georgia, serif), peso 600 y eje SOFT alto
 **Body Font:** Atkinson Hyperlegible Next (con system-ui, -apple-system, Segoe UI, Roboto)
 
-**Character:** la calidez va en los títulos y la legibilidad en todo lo demás. Fraunces es una serif suave, de terminaciones redondeadas, con aire de libro de casa; solo aparece de 20 px hacia arriba. Atkinson Hyperlegible Next, del Braille Institute, distingue cada letra (I, l y 1; rn y m; 0 y O) y tiene formas abiertas, así que el texto de interfaz se lee sin esfuerzo a 12–14 px. Pesos 400, 500 y 600. Ambas desde Google Fonts. Decidido el 27/11/2026; se aplica en T-47, y si no convence se vuelve a Inter.
+**Character:** la calidez va en los títulos y la legibilidad en todo lo demás. Fraunces es una serif suave, de terminaciones redondeadas, con aire de libro de casa; solo aparece de 20 px hacia arriba. Atkinson Hyperlegible Next, del Braille Institute, distingue cada letra (I, l y 1; rn y m; 0 y O) y tiene formas abiertas, así que el texto de interfaz se lee sin esfuerzo a 12–14 px. Pesos 400, 500 y 600. Ambas de Google Fonts, servidas desde la propia app (`src/client/fonts/`). Decidido el 27/11/2026 y aplicado el 29/11/2026 (T-47, fase 1); si no convence, se vuelve a Inter.
 
 ### Hierarchy
-- **Display** (600, 40px, 1.1, -0.03em): el título principal de una vista.
+- **Display** (600, 40px, 1.1, -0.02em): el título principal de una vista.
 - **Headline** (600, 32px, 1.15): el nombre de la mascota o de la protectora en su ficha.
 - **Title** (600, 24px, 1.2): los títulos de sección.
 - **Title small** (600, 20px, 1.3): los títulos de tarjeta o de modal.

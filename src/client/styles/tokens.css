@@ -1,4 +1,24 @@
 /* Design system tokens: docs/ux-ui/design-system.md §10. Code uses the roles, not the primitives. */
+
+/* Fonts (design system §6), served from the app itself so the demo does not depend on the network.
+   Latin subset only, which covers Spanish (á, é, ñ, ¿, ¡…). Both files come from Google Fonts (OFL). */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+}
+
+/* Fraunces at weight 600 with the SOFT axis at 100 (rounded terminals); optical size stays variable. */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/fraunces-soft-600-latin.woff2") format("woff2");
+}
+
 :root {
   /* Primitivos */
   --neutral-0: #FFFFFF;
@@ -67,7 +87,8 @@
   --color-focus: var(--accent-400);
 
   /* Tipografía, espaciado, radios y sombras */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

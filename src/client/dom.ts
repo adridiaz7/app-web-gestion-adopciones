@@ -21,6 +21,16 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** Creates an SVG element (the app's own drawings and icons, never emojis). */
+export function svg(tag: string, attrs: Record<string, string> = {}, ...children: SVGElement[]): SVGElement {
+  const element = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+
 /** Empties `root` and puts `content` in it. */
 export function mount(root: HTMLElement, content: Node): void {
   root.replaceChildren(content);

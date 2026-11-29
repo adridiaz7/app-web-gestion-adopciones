@@ -1,13 +1,26 @@
-import { h } from "../dom.js";
+import { h, svg } from "../dom.js";
 
 export const APP_NAME = "Lagun";
+
+/** G8: the app's mark, a paw print drawn in SVG (ink on the apricot circle of .brand__logo). */
+export function pawMark(): SVGElement {
+  return svg(
+    "svg",
+    { viewBox: "0 0 24 24", width: "22", height: "22", fill: "currentColor", "aria-hidden": "true", focusable: "false" },
+    svg("ellipse", { cx: "6.2", cy: "10.4", rx: "2.1", ry: "2.6", transform: "rotate(-18 6.2 10.4)" }),
+    svg("ellipse", { cx: "9.9", cy: "6.6", rx: "2.2", ry: "2.8", transform: "rotate(-6 9.9 6.6)" }),
+    svg("ellipse", { cx: "14.1", cy: "6.6", rx: "2.2", ry: "2.8", transform: "rotate(6 14.1 6.6)" }),
+    svg("ellipse", { cx: "17.8", cy: "10.4", rx: "2.1", ry: "2.6", transform: "rotate(18 17.8 10.4)" }),
+    svg("path", { d: "M12 11.2c-2.9 0-5.6 3.3-5.6 5.6 0 1.7 1.3 2.6 2.8 2.6 1.1 0 1.8-.5 2.8-.5s1.7.5 2.8.5c1.5 0 2.8-.9 2.8-2.6 0-2.3-2.7-5.6-5.6-5.6Z" }),
+  );
+}
 
 /** Logo and name of the app, linking to the start page. */
 export function brand(): HTMLElement {
   return h(
     "a",
     { class: "brand", href: "/" },
-    h("span", { class: "brand__logo", "aria-hidden": "true" }, "🐾"),
+    h("span", { class: "brand__logo" }, pawMark()),
     h(
       "span",
       { class: "brand__text" },

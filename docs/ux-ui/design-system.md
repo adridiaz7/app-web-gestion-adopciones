@@ -215,19 +215,19 @@ Requisitos de las WCAG 2.2, nivel AA:
 
 ## 6. Tipografía
 
-> **Decidido el 27/11/2026:** se sustituye Inter por dos familias de Google Fonts. Se aplicará en el pulido visual (T-47); hasta entonces el código sigue con Inter. Si no convence al verla, se vuelve a Inter.
+> **Decidido el 27/11/2026 y aplicado el 29/11/2026 (T-47, fase 1):** se sustituye Inter por dos familias de Google Fonts. Los archivos WOFF2 (subconjunto latino, que cubre el castellano) se sirven desde la propia app, en `src/client/fonts/`, para que la demo no dependa de la red. Si no convence al verla, se vuelve a Inter.
 
 Dos familias, cada una con su papel:
 - **Interfaz: Atkinson Hyperlegible Next**, con `system-ui` como alternativa. Pesos: 400 (normal), 500 (medio) y 600 (seminegrita). Se elige por legibilidad: está diseñada para que cada letra se distinga (I, l y 1; rn y m; 0 y O) y tiene formas abiertas que se leen bien a 12–14 px.
 - **Títulos: Fraunces**, con `Georgia, serif` como alternativa. Peso 600 y eje `SOFT` alto (terminaciones redondeadas). Aporta la calidez del hogar. Solo se usa del estilo h3 hacia arriba (20 px o más), nunca en texto de interfaz.
 
-Los tamaños, pesos e interlineados se mantienen. El espaciado entre letras de los títulos se ajustó para Inter y hay que revisarlo con Fraunces al aplicarla.
+Los tamaños, pesos e interlineados se mantienen. El espaciado entre letras de los títulos se ha reducido para Fraunces, que es más compacta que Inter: display -0,02 em y h1 -0,015 em.
 
 | Estilo | Fuente | Tamaño | Peso | Interlineado | Espaciado | Uso |
 |---|---|---|---|---|---|---|
-| display | Fraunces | 40 px | 600 | 1,1 | -0,03 em | Título principal de una vista |
-| h1 | Fraunces | 32 px | 600 | 1,15 | -0,02 em | Nombre de la mascota o protectora |
-| h2 | Fraunces | 24 px | 600 | 1,2 | -0,01 em | Títulos de sección |
+| display | Fraunces | 40 px | 600 | 1,1 | -0,02 em | Título principal de una vista |
+| h1 | Fraunces | 32 px | 600 | 1,15 | -0,015 em | Nombre de la mascota o protectora |
+| h2 | Fraunces | 24 px | 600 | 1,2 | -0,005 em | Títulos de sección |
 | h3 | Fraunces | 20 px | 600 | 1,3 | 0 | Títulos de tarjeta o modal |
 | body-lg | Atkinson | 16 px | 400 | 1,5 | 0 | Texto destacado, descripciones largas |
 | body | Atkinson | 14 px | 400 | 1,45 | 0 | Texto por defecto de la interfaz |
