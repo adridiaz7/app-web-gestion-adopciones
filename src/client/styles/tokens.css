@@ -75,6 +75,8 @@
   --color-surface-alt: var(--neutral-100);
   --color-border: var(--neutral-200);
   --color-border-strong: var(--neutral-500);
+  /* Chips: softer than the fields, still enough edge to read as a button (30/11/2026). */
+  --color-border-chip: var(--neutral-400);
   --color-text: var(--neutral-900);
   --color-text-muted: var(--neutral-600);
   --color-primary: var(--primary-300);

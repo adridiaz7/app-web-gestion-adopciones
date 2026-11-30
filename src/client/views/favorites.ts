@@ -39,7 +39,7 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement 
     process ?? (status === "AVAILABLE" ? null : statusBadge("pet", status, STATUS_LABELS[status])),
     h("h2", { class: "pet-card__name" }, pet.name),
     h("p", { class: "muted" }, pet.breedName),
-    h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
+    h("p", { class: "pet-card__traits" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
     h("p", { class: "pet-card__place" }, shelterName(pet.shelterName, pet.shelterLogoUrl), h("span", {}, ` · ${pet.provinceName}`)),
   );
   const top = status === "AVAILABLE" ? h("a", { class: "pet-card__link", href: `/mascotas/${String(pet.id)}` }, photo, body) : h("div", {}, photo, body);

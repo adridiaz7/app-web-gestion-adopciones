@@ -94,7 +94,7 @@ export function petCard(pet: GalleryPet, onOpen: ((pet: GalleryPet) => void) | n
     { class: "pet-card__body" },
     h("h2", { class: "pet-card__name" }, pet.name),
     h("p", { class: "muted" }, pet.breedName),
-    h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
+    h("p", { class: "pet-card__traits" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
     // Inside a shelter's own page the place would only repeat the page (flow 2).
     showPlace ? h("p", { class: "pet-card__place" }, shelterName(pet.shelterName, pet.shelterLogoUrl), h("span", {}, ` · ${pet.provinceName}`)) : null,
   );

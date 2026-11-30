@@ -48,7 +48,7 @@ function swipeCard(pet: GalleryPet): HTMLElement {
       { class: "swipe-card__info" },
       h("p", { class: "swipe-card__shelter" }, shelterName(pet.shelterName, pet.shelterLogoUrl)),
       h("h2", { class: "swipe-card__name" }, pet.name),
-      h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
+      h("p", { class: "pet-card__traits" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
       h("a", { class: "button button--primary button--small", href: `/mascotas/${String(pet.id)}` }, "Ver ficha"),
     ),
     // While dragging: which way the decision goes, in words as well as colour.

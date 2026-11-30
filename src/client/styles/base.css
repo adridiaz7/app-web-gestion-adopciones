@@ -55,6 +55,16 @@ textarea {
   outline-offset: 2px;
 }
 
+/*
+ * 30/11/2026: text fields show their ring on a mouse click too, so theirs is finer and hugs the
+ * field (2 px, no gap); buttons and links keep the 3 px ring, which only the keyboard brings.
+ */
+/* :where keeps it as weak as the global ring, so a component's own ring (the bar's) still wins. */
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"], [type="color"]), select, textarea):focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
 /* G7: elements with their own display (.button, .form…) must still disappear when hidden. */
 [hidden] {
   display: none !important;
@@ -914,6 +924,12 @@ textarea {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 18px;
+}
+
+/* 30/11/2026: age, sex and size are what the adopter compares; the eye goes name → traits. */
+.pet-card__traits {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .pet-card__place {
@@ -1825,7 +1841,7 @@ textarea {
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-chip);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   cursor: pointer;
@@ -4123,7 +4139,7 @@ a.inbox-tile:focus-visible {
   align-items: stretch;
   max-width: 100%;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
@@ -4164,6 +4180,11 @@ a.inbox-tile:focus-visible {
   line-height: 1.2;
 }
 
+/* 30/11/2026: no tick inside the bar; the selected chip still shows by veil, edge and bold. */
+.search-bar .chip:has(.chip__input:checked)::before {
+  content: none;
+}
+
 .search-bar__select,
 .search-bar__text,
 .combobox__input {
@@ -4178,13 +4199,16 @@ a.inbox-tile:focus-visible {
 }
 
 .search-bar__select {
-  padding-right: var(--space-6);
+  padding-right: var(--space-8);
+  background-position: right 0 center;
   cursor: pointer;
 }
 
+/* The bar's fields have no border or padding: their 2 px ring keeps a small gap from the text. */
 .search-bar__select:focus-visible,
+.search-bar__text:focus-visible,
 .combobox__input:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -4199,6 +4223,7 @@ a.inbox-tile:focus-visible {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-size: 14px;
   font-weight: 600;
@@ -4210,9 +4235,14 @@ a.inbox-tile:focus-visible {
   display: none;
 }
 
-.search-bar__more-toggle:hover,
+.search-bar__more-toggle:hover {
+  background: var(--color-surface-alt);
+}
+
+/* Open, it speaks like a selected chip (sky veil), not like the main action. */
 .search-bar__more[open] .search-bar__more-toggle {
-  background: var(--color-primary-soft);
+  border: 1px solid var(--color-accent-border);
+  background: var(--color-accent-soft);
 }
 
 .search-bar__more-toggle:focus-visible {
@@ -4334,7 +4364,7 @@ button.tabs__tab {
   display: flex;
   gap: var(--space-1);
   padding: var(--space-1);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
@@ -4390,5 +4420,99 @@ button.tabs__tab {
   .favorite-heart.is-beating svg,
   .favorite-button.is-beating svg {
     animation: none;
+  }
+}
+
+/*
+ * 30/11/2026: every select draws the same chevron (the ink colour, as an SVG), with room for it.
+ * Browsers with customizable selects (Chrome/Edge, appearance: base-select) also get the open list
+ * in the system: paper surface, rounded options, the chosen one in sky veil. The others keep the
+ * operating system's list, which still works.
+ */
+select,
+.field select {
+  padding-right: var(--space-10);
+}
+
+select {
+  appearance: none;
+  padding-right: var(--space-10);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right var(--space-3) center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  cursor: pointer;
+}
+
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    gap: var(--space-2);
+    background-image: none;
+  }
+
+  /* The picker icon sits inside the box: no extra room needed after it. */
+  select,
+  .field select,
+  .search-bar__select {
+    padding-right: var(--space-3);
+  }
+
+  .search-bar__select {
+    padding-right: 0;
+  }
+
+  /* The same thin chevron as when closed, not the browser's solid triangle. */
+  select::picker-icon {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: rotate 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  ::picker(select) {
+    margin-block: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  option {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--color-surface-alt);
+    outline: none;
+  }
+
+  option:checked {
+    background: var(--color-accent-soft);
+    font-weight: 600;
+  }
+
+  option::checkmark {
+    color: var(--color-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    select::picker-icon {
+      transition: none;
+    }
   }
 }
