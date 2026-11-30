@@ -3,7 +3,7 @@
  * profile, home, the visits list and favourites. No DOM here, so it can be unit-tested in Node.
  * The deadlines come from the server (RN-94, RN-116); nothing is computed from configuration here.
  */
-import type { AdopterAdoptionsResponse, AdopterVisit, PetStatus } from "../shared/api.js";
+import type { AdopterAdoptionsResponse, AdopterVisit, AdoptionEligibilityResponse, PetStatus } from "../shared/api.js";
 import type { StatusTone } from "./status-tone.js";
 
 type Adoption = AdopterAdoptionsResponse["adoptions"][number];
@@ -212,3 +212,17 @@ export const formatDayMonth = dayMonth;
 
 /** "martes 1 de diciembre a las 10:00" (RN-94: until when the shelter has to answer). */
 export const formatDeadline = (iso: string): string => `${longDay(iso)} a las ${time(iso)}`;
+
+type Eligibility = AdoptionEligibilityResponse["eligibility"];
+
+/**
+ * T-47: the lists know neither whether the pet is still available nor the adopter's restrictions
+ * at its shelter, so the server's adoption check confirms the two steps that invite to act:
+ * "Solicitar adopción" only while it is allowed (RN-113, RN-118, RN-124), and "another visit" only
+ * when the expired visit is the only obstacle (RN-116, RN-89). `null` = the check failed.
+ */
+export function keepAfterEligibility(step: ProcessStep, eligibility: Eligibility | null): boolean {
+  if (step === "CAN_ADOPT") return eligibility === null || eligibility.canRequest;
+  if (step === "VISIT_EXPIRED") return eligibility?.reason === "VISIT_EXPIRED";
+  return true;
+}

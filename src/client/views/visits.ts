@@ -1,5 +1,5 @@
 import type { AdopterAdoptionsResponse, AdopterVisit, ShelterQuota, VisitStatus } from "../../shared/api.js";
-import { cancelMyAdoption, getAdoptionEligibility, listMyAdoptions } from "../api/adoptions.js";
+import { cancelMyAdoption, listMyAdoptions } from "../api/adoptions.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { cancelVisit, listMyVisits } from "../api/visits.js";
@@ -13,7 +13,7 @@ import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 import { statusBadge } from "../components/status-badge.js";
-import { processMini } from "../components/process-status.js";
+import { processMini, stillHolds } from "../components/process-status.js";
 import { formatDayMonth, formatDeadline, processByPet, type ProcessStatus } from "../process-status.js";
 
 /** T-47: ready-made reasons for the adopter to cancel an approved adoption (the shelter reads them). */
@@ -133,6 +133,8 @@ interface RowActions {
   onCancel: (visit: AdopterVisit) => void;
   onReschedule: (visit: AdopterVisit) => void;
   onReplace: (visit: AdopterVisit) => void;
+  /** False when "Solicitar adopción" already takes the screen's one orange button. */
+  replaceIsPrimary: boolean;
 }
 
 /**
@@ -154,7 +156,7 @@ function processSide(visit: AdopterVisit, status: ProcessStatus, primary: boolea
   return [];
 }
 
-function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace }: RowActions, process: Node[] = []): HTMLElement {
+function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, replaceIsPrimary }: RowActions, process: Node[] = []): HTMLElement {
   const side = h("div", { class: "visit-row__side" });
   if (visit.status === "PENDING") {
     // RN-94: until when the shelter has to answer.
@@ -181,7 +183,7 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace }: Ro
     side.append(h("span", { class: "muted" }, closedText(visit)));
     // RN-111: the server checks that it was confirmed and has not been replaced yet.
     if (visit.status === "VOIDED" && visit.voidReason === "SLOT_CANCELLED") {
-      const replace = h("button", { type: "button", class: "button button--primary button--small" }, "Elegir otro turno");
+      const replace = h("button", { type: "button", class: `button button--small ${replaceIsPrimary ? "button--primary" : "button--secondary"}` }, "Elegir otro turno");
       replace.addEventListener("click", () => {
         onReplace(visit);
       });
@@ -246,24 +248,22 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
     };
     // T-47: each pet's process, to tell on its decisive visit whether the adoption can be requested.
     const processes = processByPet(visits, adoptions);
-    // RN-113, RN-124: the lists do not say whether the pet is still available, so the server confirms it.
-    const adoptable = await Promise.all(
-      processes.map((p) =>
-        p.status.step === "CAN_ADOPT" ? getAdoptionEligibility(p.petId).then((r) => r.eligibility.canRequest, () => true) : Promise.resolve(true),
-      ),
-    );
-    const processOf = new Map(processes.filter((_, index) => adoptable[index]).map((p) => [p.petId, p.status]));
-    let primaryUsed = false;
-    const sideFor = (visit: AdopterVisit): Node[] => {
-      const status = processOf.get(visit.petId);
-      if (!status) return [];
-      const primary = !primaryUsed && status.step === "CAN_ADOPT" && status.visit?.id === visit.id;
-      if (primary) primaryUsed = true;
-      return processSide(visit, status, primary);
-    };
+    // RN-113, RN-118, RN-124: the server confirms the steps the lists cannot know.
+    const holds = await Promise.all(processes.map((p) => stillHolds(p.status.step, p.petId)));
+    const processOf = new Map(processes.filter((_, index) => holds[index]).map((p) => [p.petId, p.status]));
     const upcoming = visits.filter(isUpcoming);
     const past = visits.filter((visit) => !isUpcoming(visit)).reverse();
     const shown = history ? past : upcoming;
+    // One orange per screen: the first "Solicitar adopción" shown takes it; "Elegir otro turno" only if none.
+    const adoptsHere = (visit: AdopterVisit): boolean => {
+      const status = processOf.get(visit.petId);
+      return status?.step === "CAN_ADOPT" && status.visit?.id === visit.id;
+    };
+    const primaryVisitId = shown.find(adoptsHere)?.id ?? null;
+    const sideFor = (visit: AdopterVisit): Node[] => {
+      const status = processOf.get(visit.petId);
+      return status ? processSide(visit, status, visit.id === primaryVisitId) : [];
+    };
     const onCancel = (visit: AdopterVisit): void => {
       void confirmDialog({
         title: `¿Cancelar la visita para conocer a ${visit.petName}?`,
@@ -305,7 +305,7 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
               text: "Conocer a una mascota en persona es el primer paso para adoptarla. Pide una visita desde su ficha.",
               action: { label: "Explorar mascotas", href: "/mascotas" },
             })
-        : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace }, sideFor(visit)))),
+        : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace, replaceIsPrimary: primaryVisitId === null }, sideFor(visit)))),
       adoptions.length > 0 ? h("h2", { class: "overline" }, "Mis adopciones") : null,
       adoptions.length > 0 ? adoptionList(adoptions, onCancelAdoption) : null,
     ].filter((node): node is HTMLElement => node !== null);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AdopterAdoptionsResponse, AdopterVisit } from "../../src/shared/api.js";
-import { processByPet, processStatus, type ProcessPet } from "../../src/client/process-status.js";
+import { keepAfterEligibility, processByPet, processStatus, type ProcessPet } from "../../src/client/process-status.js";
 
 type Adoption = AdopterAdoptionsResponse["adoptions"][number];
 
@@ -146,5 +146,42 @@ describe("T-47 process by pet (home)", () => {
       [3, "Kira", null, "NOT_STARTED"],
       [4, "Nala", null, "REQUESTED"],
     ]);
+  });
+});
+
+describe("T-47 process status: edge cases", () => {
+  it("RN-116: a deadline exactly now still allows requesting the adoption", () => {
+    const status = processStatus({ pet: luna, visits: [completed(NOW.toISOString())], adoptions: [], now: NOW });
+    expect(status?.step).toBe("CAN_ADOPT");
+  });
+
+  it("RN-94: a pending visit without a deadline leaves the parenthesis out", () => {
+    const status = processStatus({ pet: luna, visits: [visit({ status: "PENDING", respondBy: null })], adoptions: [], now: NOW });
+    expect(status?.text).toBe("Pediste visita para el lunes 30 de noviembre, 10:00–11:00. Falta que la protectora la confirme.");
+  });
+});
+
+describe("T-47 keepAfterEligibility: the server confirms the steps the lists cannot know", () => {
+  const ok = { canRequest: true, reason: null, message: null };
+  const no = (reason: "NOT_AVAILABLE" | "NO_SHOW" | "BLOCKED" | "VISIT_EXPIRED") => ({ canRequest: false, reason, message: "x" });
+
+  it("RN-113, RN-124: requesting the adoption is offered only while the server allows it", () => {
+    expect(keepAfterEligibility("CAN_ADOPT", ok)).toBe(true);
+    expect(keepAfterEligibility("CAN_ADOPT", no("NOT_AVAILABLE"))).toBe(false);
+    expect(keepAfterEligibility("CAN_ADOPT", no("NO_SHOW"))).toBe(false);
+    // Without an answer, the server checks on submit.
+    expect(keepAfterEligibility("CAN_ADOPT", null)).toBe(true);
+  });
+
+  it("RN-116, RN-89: another visit is suggested only when the only obstacle is the expired visit", () => {
+    expect(keepAfterEligibility("VISIT_EXPIRED", no("VISIT_EXPIRED"))).toBe(true);
+    expect(keepAfterEligibility("VISIT_EXPIRED", no("NOT_AVAILABLE"))).toBe(false);
+    expect(keepAfterEligibility("VISIT_EXPIRED", no("NO_SHOW"))).toBe(false);
+    expect(keepAfterEligibility("VISIT_EXPIRED", null)).toBe(false);
+  });
+
+  it("CU-21: the other steps do not depend on the check", () => {
+    expect(keepAfterEligibility("VISIT_CONFIRMED", null)).toBe(true);
+    expect(keepAfterEligibility("REQUESTED", no("NOT_AVAILABLE"))).toBe(true);
   });
 });

@@ -1,14 +1,25 @@
+import { getAdoptionEligibility } from "../api/adoptions.js";
 import { h } from "../dom.js";
-import type { ProcessStatus } from "../process-status.js";
+import { keepAfterEligibility, type ProcessStatus, type ProcessStep } from "../process-status.js";
+
+let blockCount = 0;
 
 /**
  * T-47: the full process block (pet profile and home). `action` is the element the view builds for
- * `status.action` (the visit dialog, a link…), so this component stays free of API calls.
+ * `status.action` (the visit dialog, a link…). With a `heading` (home), the block is named after it.
  */
 export function processBlock(status: ProcessStatus, action: HTMLElement | null, heading?: HTMLElement): HTMLElement {
+  const labelling: Record<string, string> = {};
+  if (heading) {
+    blockCount += 1;
+    heading.id = `process-${String(blockCount)}`;
+    labelling["aria-labelledby"] = heading.id;
+  } else {
+    labelling["aria-label"] = "En qué punto estás";
+  }
   return h(
     "section",
-    { class: `process process--${status.tone}`, "aria-label": "En qué punto estás" },
+    { class: `process process--${status.tone}`, ...labelling },
     heading ?? null,
     status.badge ? h("span", { class: `badge badge--${status.tone}` }, status.badge) : null,
     h("p", { class: "process__text" }, status.text),
@@ -25,4 +36,13 @@ export function processMini(status: ProcessStatus): HTMLElement | null {
 /** T-47: the link to the visits list that several steps share. */
 export function myVisitsLink(): HTMLElement {
   return h("a", { class: "process__link", href: "/visitas" }, "Ver en Mis visitas");
+}
+
+/** T-47: whether a step the lists cannot confirm still holds, asking the server (keepAfterEligibility). */
+export function stillHolds(step: ProcessStep, petId: number): Promise<boolean> {
+  if (step !== "CAN_ADOPT" && step !== "VISIT_EXPIRED") return Promise.resolve(true);
+  return getAdoptionEligibility(petId).then(
+    (r) => keepAfterEligibility(step, r.eligibility),
+    () => keepAfterEligibility(step, null),
+  );
 }

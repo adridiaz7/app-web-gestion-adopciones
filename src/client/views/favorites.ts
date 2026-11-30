@@ -11,7 +11,7 @@ import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 import { statusBadge } from "../components/status-badge.js";
-import { processMini } from "../components/process-status.js";
+import { processMini, stillHolds } from "../components/process-status.js";
 import { listMyAdoptions } from "../api/adoptions.js";
 import { listMyVisits } from "../api/visits.js";
 import { processStatus, type ProcessInput } from "../process-status.js";
@@ -41,15 +41,25 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement,
   return h("article", { class: "card pet-card" }, top, h("div", { class: "pet-card__actions" }, action));
 }
 
-/** T-47: the mini process of a favourite; null when the pet's own status badge already says it all. */
-function favoriteProcess(pet: FavoritePet, lists: ProcessLists | null): HTMLElement | null {
-  if (!lists) return null;
-  const status = processStatus({ pet: { id: pet.id, name: pet.name, sex: pet.sex, status: pet.status }, ...lists });
-  if (!status || ["NOT_STARTED", "RESERVED_OTHER", "ADOPTED_OTHER"].includes(status.step)) return null;
-  return processMini(status);
+/**
+ * T-47: the mini process of each favourite, by pet id; left out when the pet's own status badge
+ * already says it all, or when the server does not confirm the step (RN-118: a no-show, a block).
+ */
+async function favoriteMinis(favorites: FavoritePet[], lists: ProcessLists | null): Promise<Map<number, HTMLElement>> {
+  const minis = new Map<number, HTMLElement>();
+  if (!lists) return minis;
+  await Promise.all(
+    favorites.map(async (pet) => {
+      const status = processStatus({ pet: { id: pet.id, name: pet.name, sex: pet.sex, status: pet.status }, ...lists });
+      if (!status || ["NOT_STARTED", "RESERVED_OTHER", "ADOPTED_OTHER"].includes(status.step)) return;
+      const mini = processMini(status);
+      if (mini && (await stillHolds(status.step, pet.id))) minis.set(pet.id, mini);
+    }),
+  );
+  return minis;
 }
 
-function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: GalleryPet[], lists: ProcessLists | null): Node[] {
+function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: GalleryPet[], minis: Map<number, HTMLElement>): Node[] {
   let favorites = initialFavorites;
   let discards = initialDiscards;
   const message = h("div", {});
@@ -80,7 +90,7 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
                 drawFavorites();
               }, fail);
             });
-            return listCard(pet, pet.status, remove, favoriteProcess(pet, lists));
+            return listCard(pet, pet.status, remove, minis.get(pet.id) ?? null);
           })),
     );
   };
@@ -137,7 +147,7 @@ export async function renderFavorites(root: HTMLElement): Promise<void> {
         () => null,
       ),
     ]);
-    content = favoritesContent(favorites, discards, lists);
+    content = favoritesContent(favorites, discards, await favoriteMinis(favorites, lists));
   } catch (error) {
     content = [notice("error", error instanceof ApiError ? error.message : "No se han podido cargar tus favoritos.")];
   }

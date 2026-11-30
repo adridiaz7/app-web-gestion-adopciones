@@ -1,5 +1,5 @@
 import { currentUser } from "../api/auth.js";
-import { getAdoptionEligibility, listMyAdoptions } from "../api/adoptions.js";
+import { listMyAdoptions } from "../api/adoptions.js";
 import { getPreferences } from "../api/preferences.js";
 import { listMyVisits } from "../api/visits.js";
 import { appLayout } from "../components/app-layout.js";
@@ -7,7 +7,7 @@ import { emptyState } from "../components/empty-state.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { petThumb } from "../components/pet-thumb.js";
-import { myVisitsLink, processBlock } from "../components/process-status.js";
+import { myVisitsLink, processBlock, stillHolds } from "../components/process-status.js";
 import { h, mount } from "../dom.js";
 import { processByPet, type PetProcess, type ProcessStep } from "../process-status.js";
 import { navigate } from "../router.js";
@@ -47,17 +47,8 @@ const GROUPS: { title: string; steps: ProcessStep[] }[] = [
   { title: "Te toca a ti", steps: ["CAN_ADOPT", "APPROVED"] },
   { title: "Próximas visitas", steps: ["VISIT_CONFIRMED"] },
   { title: "Esperando a la protectora", steps: ["VISIT_PENDING", "REQUESTED"] },
+  { title: "Ya en casa", steps: ["ADOPTED_BY_YOU"] },
 ];
-
-/** RN-113, RN-124: the lists do not say whether the pet is still available, so the server confirms it. */
-async function stillAdoptable(item: PetProcess): Promise<boolean> {
-  if (item.status.step !== "CAN_ADOPT") return true;
-  try {
-    return (await getAdoptionEligibility(item.petId)).eligibility.canRequest;
-  } catch {
-    return true;
-  }
-}
 
 function summaryItem(item: PetProcess, primary: boolean): HTMLElement {
   const { status } = item;
@@ -79,10 +70,13 @@ function summaryItem(item: PetProcess, primary: boolean): HTMLElement {
 
 async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean }> {
   let items: PetProcess[];
+  let hasHistory: boolean;
   try {
     const [{ visits }, { adoptions }] = await Promise.all([listMyVisits(), listMyAdoptions()]);
+    hasHistory = visits.length > 0 || adoptions.length > 0;
     const all = processByPet(visits, adoptions);
-    const keep = await Promise.all(all.map(stillAdoptable));
+    // RN-113, RN-118, RN-124: the server confirms the steps the lists cannot know.
+    const keep = await Promise.all(all.map((item) => stillHolds(item.status.step, item.petId)));
     items = all.filter((_, index) => keep[index]);
   } catch {
     return { nodes: [notice("error", "No hemos podido cargar tus visitas y solicitudes", "Vuelve a intentarlo en un momento o míralas en Mis visitas.")], hasPrimary: false };
@@ -108,8 +102,20 @@ async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean }>
     );
   }).filter((node): node is HTMLElement => node !== null);
 
-  // G4: nothing under way → a warm start.
-  return { nodes: sections.length > 0 ? sections : [adopterEmptyStart()], hasPrimary: primaryUsed };
+  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed };
+  // G4: nothing under way → a warm start (its "Explorar mascotas" is the screen's primary button).
+  return { nodes: [hasHistory ? adopterNothingNow() : adopterEmptyStart()], hasPrimary: true };
+}
+
+/** Visits or requests in the past, none under way now. */
+function adopterNothingNow(): HTMLElement {
+  return emptyState({
+    illustration: "home",
+    title: "Ahora mismo no tienes nada en marcha",
+    text: "Tus visitas y solicitudes anteriores siguen en Mis visitas. Cuando pidas otra, te contaremos aquí cómo va.",
+    action: { label: "Explorar mascotas", href: "/mascotas" },
+    secondary: { label: "Ver Mis visitas", href: "/visitas" },
+  });
 }
 
 function adopterEmptyStart(): HTMLElement {

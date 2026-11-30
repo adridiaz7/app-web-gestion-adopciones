@@ -395,6 +395,11 @@
       "sha256": "d54a59c2f0aef6aed6f251cb1f2cd817e19c949cc8de81547b68a70143fd093e",
       "lockedAt": "2026-11-26T08:56:26.114Z"
     },
+    "tests/unit/client-process-status.test.ts": {
+      "feature": "T-47 componente de estado del proceso",
+      "sha256": "0117e55a356e4503052da8f2744fb62690bdc3f592ba333b74099f4a3bdfe1f1",
+      "lockedAt": "2026-11-30T00:13:59.649Z"
+    },
     "tests/unit/client-router.test.ts": {
       "feature": "T-09 Frontend base y pantallas de acceso",
       "sha256": "08a57cc5daef3db474bb987ecede6e75b88a3400685f297c2ba34f4f91dc12d1",
