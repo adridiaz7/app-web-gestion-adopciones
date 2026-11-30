@@ -72,7 +72,7 @@ describe("T-47 process status: where the adopter is with a pet", () => {
 
   it("RN-116: a completed visit past its validity asks for another visit", () => {
     const status = processStatus({ pet: luna, visits: [completed("2026-11-29T09:00:00Z")], adoptions: [], now: NOW });
-    expect(status).toMatchObject({ step: "VISIT_EXPIRED", tone: "warning", badge: "Caducada", action: "REQUEST_VISIT", mini: "Pide otra visita" });
+    expect(status).toMatchObject({ step: "VISIT_EXPIRED", tone: "warning", badge: "Fuera de plazo", action: "REQUEST_VISIT", mini: "Pide otra visita" });
     expect(status?.text).toBe("Tu visita del 10 de noviembre ya no vale para pedir la adopción: su plazo terminó el 29 de noviembre. Pide otra visita.");
   });
 

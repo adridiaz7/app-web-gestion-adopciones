@@ -170,7 +170,7 @@ export function processStatus({ pet, visits, adoptions, restriction = null, now 
     return {
       step: "VISIT_EXPIRED",
       tone: "warning",
-      badge: "Caducada",
+      badge: "Fuera de plazo",
       text: `Tu visita del ${dayMonth(done.startsAt)} ya no vale para pedir la adopción: su plazo terminó el ${dayMonth(done.adoptionDeadline)}. Pide otra visita.`,
       mini: "Pide otra visita",
       action: "REQUEST_VISIT",

@@ -397,8 +397,8 @@
     },
     "tests/unit/client-process-status.test.ts": {
       "feature": "T-47 componente de estado del proceso",
-      "sha256": "0117e55a356e4503052da8f2744fb62690bdc3f592ba333b74099f4a3bdfe1f1",
-      "lockedAt": "2026-11-30T00:13:59.649Z"
+      "sha256": "bdf902620f3027c24015b214b85c34869bd604aa59649220dc1043e3e614ce58",
+      "lockedAt": "2026-11-30T00:18:02.076Z"
     },
     "tests/unit/client-router.test.ts": {
       "feature": "T-09 Frontend base y pantallas de acceso",
@@ -458,6 +458,12 @@
       "action": "relock",
       "file": "tests/integration/visit-lists.test.ts",
       "reason": "T-47 fase 2: AdopterVisit gana respondBy (RN-94) y adoptionDeadline (RN-116); solo se amplía el objeto esperado. Aprobado por el responsable el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T00:18:02.076Z",
+      "action": "relock",
+      "file": "tests/unit/client-process-status.test.ts",
+      "reason": "T-47: la insignia de una visita realizada fuera de plazo pasa de 'Caducada' a 'Fuera de plazo' (solo esa cadena). Aprobado por el responsable el 30/11/2026"
     }
   ]
 }
