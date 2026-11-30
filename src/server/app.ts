@@ -6,6 +6,7 @@ import type { HealthResponse } from "../shared/api.js";
 import { getConfig } from "./config.js";
 import { NotFoundError } from "./errors.js";
 import { getBreeds, getProvinces } from "./controllers/catalogues.js";
+import { getRules } from "./controllers/rules.js";
 import { getGallery, getPetProfileHandler } from "./controllers/gallery.js";
 import { getShelterProfile, getShelters } from "./controllers/shelter-search.js";
 import { errorHandler } from "./middlewares/error-handler.js";
@@ -44,6 +45,7 @@ export function createApp(): express.Express {
   api.use("/auth", createAuthRouter());
   api.get("/provinces", getProvinces);
   api.get("/breeds", getBreeds);
+  api.get("/rules", getRules);
   api.get("/pets", getGallery);
   api.get("/pets/:id", getPetProfileHandler);
   api.get("/shelters", getShelters);

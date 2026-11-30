@@ -82,6 +82,20 @@ export interface ResetPasswordRequest {
   password: string;
 }
 
+/** GET /api/rules (T-61): only the configured deadlines the interface shows the user. */
+export interface RulesResponse {
+  /** RN-177 */
+  emailVerificationValidityHours: number;
+  /** RN-178 */
+  passwordResetValidityMinutes: number;
+  /** RN-180 */
+  verificationResendWaitMinutes: number;
+  /** RN-87 */
+  visitMinNoticeHours: number;
+  /** RN-94 */
+  visitResponseDeadlineHours: number;
+}
+
 /** GET /api/provinces */
 export interface ProvincesResponse {
   provinces: { id: number; name: string }[];
