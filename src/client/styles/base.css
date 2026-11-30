@@ -5046,3 +5046,43 @@ select {
 .visit-request .visit-request__actions .button {
   width: auto;
 }
+
+/* 30/11/2026: the visit dialogs' send button, centred under the slots. */
+.visit-request__actions {
+  justify-content: center;
+}
+
+/* 30/11/2026: the sidebar one step larger (text 14 → 16 px, icons 20 → 22 px); it still fits in 260 px. */
+.sidebar__link {
+  font-size: 16px;
+}
+
+.sidebar__link svg {
+  width: 22px;
+  height: 22px;
+}
+
+.profile-card__name {
+  font-size: 16px;
+}
+
+.profile-card__link {
+  font-size: 14px;
+}
+
+/*
+ * 30/11/2026: the discover card wider (340 → 420 px), its photo a little less tall (4:5) so it
+ * still fits the screen, and the two actions further from it, at the same distance on each side.
+ */
+.swipe-card,
+.swipe-stack {
+  width: min(420px, 100%);
+}
+
+.swipe-card__photo {
+  aspect-ratio: 4 / 5;
+}
+
+.discover__stage {
+  gap: var(--space-14);
+}
