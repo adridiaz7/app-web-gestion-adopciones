@@ -15,34 +15,56 @@ import { favoriteButton } from "../components/favorite-button.js";
 import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
-import { shelterName } from "../components/shelter-avatar.js";
+import { shelterAvatar } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { myVisitsLink, processBlock } from "../components/process-status.js";
 import { visitRequestButton } from "../components/visit-request.js";
 import { h, mount } from "../dom.js";
+import { petFacts, type Fact, type FactMark } from "../pet-facts.js";
 import { processStatus, type ProcessStatus } from "../process-status.js";
 import type { RouteParams } from "../router.js";
 
 const SIZE_LABELS: Record<PetProfile["size"], string> = { SMALL: "Pequeño", MEDIUM: "Mediano", LARGE: "Grande" };
 const SEX_LABELS: Record<PetProfile["sex"], string> = { MALE: "Macho", FEMALE: "Hembra" };
-const ACTIVITY_LABELS: Record<PetProfile["activityLevel"], string> = { LOW: "Baja", MEDIUM: "Media", HIGH: "Alta" };
-const CHILDREN_LABELS: Record<PetProfile["goodWithChildren"], string> = { YES: "Sí", NO: "No", UNKNOWN: "Desconocido" };
 
-const yesNo = (value: boolean): string => (value ? "Sí" : "No");
+/** The mark of a fact: drawn ✓ and ✕, a "?" or a "!" in a circle; always next to its text. */
+function factMark(mark: FactMark): HTMLElement | null {
+  if (mark === null) return null;
+  const inner = mark === "yes" ? icon("check", 14) : mark === "no" ? icon("close", 14) : mark === "unknown" ? "?" : "!";
+  return h("span", { class: `fact__mark fact__mark--${mark}`, "aria-hidden": "true" }, inner);
+}
 
-/** A grid of label/value pairs (the "Características" table of the mockup). */
-function facts(rows: [string, string][]): HTMLElement {
+/** One column of "Lo que debes saber". */
+function factColumn(title: string, list: Fact[]): HTMLElement {
   return h(
-    "dl",
-    { class: "facts" },
-    ...rows.map(([label, value]) => h("div", { class: "facts__item" }, h("dt", {}, label), h("dd", {}, value))),
+    "section",
+    { class: "know__column" },
+    h("h3", { class: "know__title" }, title),
+    h("ul", { class: "know__list" }, ...list.map((fact) => h("li", { class: "fact" }, factMark(fact.mark), h("span", {}, fact.text)))),
   );
 }
 
-/** The main photo and its thumbnails; tapping a thumbnail shows it big (RN-51: the first is the main one). */
-function photoGallery(pet: PetProfile): HTMLElement {
+/**
+ * T-47 (option B, 30/11/2026): what weighs in the decision, in three columns, instead of three
+ * tables that repeated the line under the name.
+ */
+function whatToKnow(pet: PetProfile): HTMLElement {
+  const facts = petFacts(pet);
+  return h(
+    "section",
+    { class: "know", "aria-labelledby": "know-title" },
+    h("h2", { class: "profile__section-title", id: "know-title" }, "Lo que debes saber"),
+    h("div", { class: "know__columns" }, factColumn("Carácter", facts.character), factColumn("Convivencia", facts.living), factColumn("Salud", facts.health)),
+  );
+}
+
+/**
+ * The main photo and its thumbnails; tapping a thumbnail shows it big (RN-51: the first is the main one).
+ * T-47: `overlays` sit on the photo (the status at the top left, the heart at the top right).
+ */
+function photoGallery(pet: PetProfile, overlays: (Node | null)[]): HTMLElement {
   const [first] = pet.photos;
-  if (!first) return petPlaceholder("profile-photo profile-photo--empty", { label: "Sin foto" });
+  if (!first) return h("div", { class: "profile-stage" }, petPlaceholder("profile-photo profile-photo--empty", { label: "Sin foto" }), ...overlays);
 
   // Flow 3: the alternative text says which photo it is.
   const altFor = (index: number): string =>
@@ -61,7 +83,7 @@ function photoGallery(pet: PetProfile): HTMLElement {
     });
     return thumb;
   });
-  return h("div", {}, main, pet.photos.length > 1 ? h("div", { class: "profile-thumbs" }, ...thumbs) : null);
+  return h("div", {}, h("div", { class: "profile-stage" }, main, ...overlays), pet.photos.length > 1 ? h("div", { class: "profile-thumbs" }, ...thumbs) : null);
 }
 
 type Eligibility = AdoptionEligibilityResponse["eligibility"];
@@ -145,8 +167,11 @@ function removeButton(pet: PetProfile, message: HTMLElement): HTMLElement {
 /** `process`: null when it could not be worked out; the profile then falls back to the plain buttons. */
 function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: Eligibility | null, process: ProcessStatus | null, isAdmin = false): Node[] {
   const message = h("div", {});
-  // RN-46: species without a record are unknown, so they are not listed.
-  const livesWith: [string, string][] = pet.getsAlongWith.map((g) => [`Con ${g.speciesName.toLowerCase()}s`, g.getsAlong ? "Se lleva bien" : "No se lleva bien"]);
+  // T-47: on the photo, the status at the top left and (adopters only, RN-73) the gallery's heart at the top right.
+  const overlays = [
+    h("span", { class: "badge badge--sky profile-stage__status" }, "Disponible"),
+    favorite === null ? null : favoriteButton(pet.id, favorite, (text) => message.replaceChildren(notice("error", text))),
+  ];
 
   return [
     h("a", { class: "back-link", href: "/mascotas" }, "← Volver a explorar"),
@@ -156,57 +181,41 @@ function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: 
       h(
         "div",
         { class: "profile__main" },
-        photoGallery(pet),
-        h("h2", { class: "overline" }, `Sobre ${pet.name}`),
+        photoGallery(pet, overlays),
+        h("h2", { class: "profile__section-title" }, `Sobre ${pet.name}`),
         h("p", { class: "profile__description" }, pet.description),
-        h("h2", { class: "overline" }, "Características"),
-        facts([
-          ["Especie", pet.speciesName],
-          ["Raza", pet.breedName],
-          ["Edad", ageLabel(pet.birthDate)],
-          ["Sexo", SEX_LABELS[pet.sex]],
-          ["Tamaño", SIZE_LABELS[pet.size]],
-          ["Nivel de actividad", ACTIVITY_LABELS[pet.activityLevel]],
-        ]),
-        h("h2", { class: "overline" }, "Convivencia"),
-        facts([["Con niños", CHILDREN_LABELS[pet.goodWithChildren]], ...livesWith]),
-        livesWith.length === 0 ? h("p", { class: "muted" }, "No se sabe cómo se lleva con otros animales.") : null,
-        h("h2", { class: "overline" }, "Salud"),
-        facts([
-          ["Vacunada", yesNo(pet.vaccinated)],
-          ["Desparasitada", yesNo(pet.dewormed)],
-          ["Esterilizada", yesNo(pet.sterilized)],
-          ["Microchip", yesNo(pet.microchipped)],
-          ["Necesidades especiales", pet.specialNeeds ?? "Ninguna"],
-        ]),
+        whatToKnow(pet),
       ),
       h(
         "aside",
         { class: "card profile__side" },
         // Flow 3: the shelter is a link to its page, with its "Validada" (only validated shelters show pets, RN-22).
+        // T-47 (30/11/2026): larger, with its logo and where it is, so it reads before the pet's details.
         h(
-          "p",
+          "div",
           { class: "profile__shelter" },
-          shelterName(pet.shelter.name, pet.shelter.logoUrl, `/protectoras/${String(pet.shelter.id)}`),
+          h(
+            "a",
+            { class: "profile__shelter-link", href: `/protectoras/${String(pet.shelter.id)}` },
+            shelterAvatar(pet.shelter.name, pet.shelter.logoUrl, "medium"),
+            h("span", { class: "profile__shelter-text" }, h("span", { class: "profile__shelter-name" }, pet.shelter.name), h("span", { class: "muted" }, `${pet.shelter.locality} (${pet.shelter.provinceName})`)),
+          ),
           h("span", { class: "badge badge--sky badge--icon" }, icon("shield", 14), "Validada"),
         ),
         h("h1", { class: "display" }, pet.name),
         h("p", { class: "muted" }, `${pet.breedName} · ${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
-        h("p", {}, h("span", { class: "badge badge--sky" }, "Disponible"), ` ${pet.shelter.locality} (${pet.shelter.provinceName})`),
         // T-47: where the adopter is with this pet, and the one next step (only adopters, CU-23).
         favorite !== null && process ? processBlock(process, processAction(pet, process)) : null,
         // Without the process (the lists failed): CU-23 and CU-27, T-52 as before; the server checks on submit.
         favorite !== null && !process ? visitRequestButton(pet) : null,
         favorite !== null && !process ? adoptionAction(pet, eligibility) : null,
-        // RN-73: the same favourite as in the gallery and discover mode.
-        favorite === null ? null : favoriteButton(pet.id, favorite, (text) => message.replaceChildren(notice("error", text)), true),
         // Flow 3 (mockup 04): before the first request there is no chat yet.
         favorite !== null && (!process || process.action === "REQUEST_VISIT")
           ? h("p", { class: "profile__note" }, icon("chat", 16), "El chat con la protectora se abre cuando pides tu primera visita a esta protectora.")
           : null,
         // RN-206: only text, there is no fee field (decision of 28/11/2026).
         favorite !== null
-          ? h("p", { class: "profile__note" }, icon("document", 16), "El contrato y la posible tasa de adopción se acuerdan con la protectora.")
+          ? h("p", { class: "profile__note" }, icon("document", 16), "Los detalles de la adopción los acordaréis tú y la protectora, cuando llegue el momento.")
           : null,
         // CU-41: the administrator removes a pet with inappropriate content.
         isAdmin ? removeButton(pet, message) : null,

@@ -17,6 +17,8 @@ export interface EmptyStateOptions {
   secondary?: EmptyStateLink | undefined;
   /** A smaller version, in a row, for a section among others (the shelter's inbox). */
   compact?: boolean;
+  /** 30/11/2026: straight on the page, without a card, with a larger drawing (the end of discover mode). */
+  open?: boolean;
 }
 
 /** G4: a simple drawing in the system's colours: the icon on an apricot blob, with a paw and two dots. */
@@ -75,7 +77,7 @@ export function emptyState(options: EmptyStateOptions): HTMLElement {
   ];
   return h(
     "div",
-    { class: "empty-state" },
+    { class: `empty-state${options.open ? " empty-state--open" : ""}` },
     illustrationArt(options.illustration),
     h("p", { class: "empty-state__title" }, options.title),
     h("p", { class: "empty-state__text" }, options.text),

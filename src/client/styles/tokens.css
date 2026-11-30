@@ -85,6 +85,8 @@
   --color-primary-hover: var(--primary-200);
   --color-primary-border: var(--primary-400);
   --color-primary-soft: var(--primary-100);
+  /* The blob of an empty state shown straight on the paper: one step deeper, so it stands out. */
+  --color-illustration: var(--primary-200);
   --color-accent: var(--accent-300);
   --color-accent-border: var(--accent-400);
   --color-accent-soft: var(--accent-100);

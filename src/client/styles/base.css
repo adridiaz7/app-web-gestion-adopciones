@@ -1347,21 +1347,41 @@ textarea {
   margin: var(--space-4) 0;
 }
 
-.quota-card__bars {
+/* 30/11/2026: the free visits as a number, with a paw per visit beside it (a drawing). */
+.quota-card__free {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.quota-card__free p {
+  font-weight: 600;
+}
+
+.quota-card__count {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.quota-card__paws {
   display: flex;
   gap: var(--space-1);
-  margin: var(--space-2) 0;
+  color: var(--color-border-chip);
 }
 
-.quota-card__bar {
-  flex: 1;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-alt);
+.quota-card__paw--free {
+  color: var(--color-primary-border);
 }
 
-.quota-card__bar--used {
-  background: var(--color-primary);
+.quota-card__paw--free svg {
+  fill: currentColor;
+}
+
+.quota-card__detail {
+  font-size: 14px;
 }
 
 .visit-list {
@@ -1486,14 +1506,9 @@ textarea {
   overflow-y: auto;
 }
 
-/* Only the first letter goes up ("Lunes, 30 de noviembre", never "30 De Noviembre"). */
-.visit-slots__date {
+/* The legend names the chosen day ("Franjas del miércoles, 2 de diciembre"). */
+.visit-slots__legend {
   font-weight: 600;
-  margin-bottom: var(--space-1);
-}
-
-.visit-slots__date::first-letter {
-  text-transform: uppercase;
 }
 
 .visit-slots legend {
@@ -1503,7 +1518,7 @@ textarea {
 }
 
 .visit-slot input {
-  accent-color: var(--color-primary-border);
+  accent-color: var(--color-accent-border);
 }
 
 .visit-slot {
@@ -1511,15 +1526,16 @@ textarea {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-chip);
   border-radius: var(--radius-md);
   margin-bottom: var(--space-2);
   cursor: pointer;
 }
 
+/* 30/11/2026: the chosen slot in sky, like every selection; the orange is "Enviar". */
 .visit-slot:has(input:checked) {
-  border-color: var(--color-primary-border);
-  background: var(--color-primary-soft);
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
 }
 
 .visit-slot .muted {
@@ -1545,8 +1561,23 @@ textarea {
   }
 }
 
-.profile__main > .overline {
+/* T-47 (option B): the sections of the profile, as real titles instead of small caps. */
+.profile__section-title {
   margin-top: var(--space-8);
+  margin-bottom: var(--space-2);
+  font-size: 22px;
+}
+
+/* The photo carries the status (top left) and, for adopters, the gallery's heart (top right). */
+.profile-stage {
+  position: relative;
+}
+
+.profile-stage__status {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  box-shadow: var(--shadow-sm);
 }
 
 .profile__description {
@@ -1641,23 +1672,49 @@ textarea {
 
 .profile__side > .button,
 .profile__side > .visit-request__trigger,
-.profile__side > .adoption-action,
-.profile__side > .favorite-button {
+.profile__side > .adoption-action {
   margin-top: var(--space-3);
 }
 
+/* T-47 (30/11/2026): the shelter reads first and larger: its logo, its name and where it is. */
 .profile__shelter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-weight: 600;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-2);
 }
 
-.profile__shelter a {
+.profile__shelter-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   color: var(--color-text);
-  text-underline-offset: 3px;
+  text-decoration: none;
+}
+
+.profile__shelter-link .shelter-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.profile__shelter-text {
+  display: grid;
+  line-height: 1.3;
+}
+
+.profile__shelter-name {
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-chip);
+  text-underline-offset: 4px;
+}
+
+.profile__shelter-link:hover .profile__shelter-name {
+  text-decoration-color: currentColor;
 }
 
 .profile__shelter .badge {
@@ -1691,6 +1748,7 @@ textarea {
   padding: var(--space-2) 0;
   border-bottom: 2px solid transparent;
   color: var(--color-text-muted);
+  font-size: 17px;
   text-decoration: none;
 }
 
@@ -2166,26 +2224,14 @@ textarea {
 }
 
 /* One orange per screen (flow 3): a favourite is a filled heart, not an apricot button. */
-.favorite-heart[aria-pressed="true"],
-.favorite-button[aria-pressed="true"] {
+.favorite-heart[aria-pressed="true"] {
   border-color: var(--color-primary-border);
   background: var(--color-surface);
 }
 
-.favorite-heart[aria-pressed="true"] svg,
-.favorite-button[aria-pressed="true"] svg {
+.favorite-heart[aria-pressed="true"] svg {
   fill: var(--color-primary-border);
   stroke: var(--color-text);
-}
-
-.favorite-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.favorite-button {
-  margin-top: var(--space-4);
 }
 
 .pet-card__link {
@@ -2933,6 +2979,7 @@ strong {
 .chat-thread--empty .empty-state {
   border: 0;
   background: transparent;
+  box-shadow: none;
 }
 
 .chat-list__empty {
@@ -3437,15 +3484,9 @@ html {
   gap: var(--space-3) var(--space-6);
 }
 
-/* Pulido T-47, flow 4 · visits */
-.section-title--small {
-  margin-top: var(--space-8);
-  font-size: 18px;
-}
-
+/* Less air (30/11/2026): the card holds three short lines. */
 .quota-list .quota-card {
-  padding: var(--space-4) var(--space-5);
-  box-shadow: none;
+  padding: var(--space-3) var(--space-4);
 }
 
 .quota-list .quota-card p {
@@ -4401,7 +4442,8 @@ button.tabs__tab {
   border-left: 0;
   background: none;
   font: inherit;
-  font-size: 15px;
+  /* The same size as the link tabs (30/11/2026): "font: inherit" would reset it. */
+  font-size: 17px;
   cursor: pointer;
 }
 
@@ -4480,14 +4522,12 @@ button.tabs__tab {
   100% { transform: scale(1); }
 }
 
-.favorite-heart.is-beating svg,
-.favorite-button.is-beating svg {
+.favorite-heart.is-beating svg {
   animation: heart-beat 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .favorite-heart.is-beating svg,
-  .favorite-button.is-beating svg {
+  .favorite-heart.is-beating svg {
     animation: none;
   }
 }
@@ -4775,4 +4815,234 @@ select {
   .switch__track::after {
     transition: none;
   }
+}
+
+/*
+ * 30/11/2026: an empty state straight on the paper (the end of discover mode): no card, more room
+ * and a larger drawing, its blob one step deeper and its dots in sky so it stands out on the page.
+ */
+.empty-state--open {
+  padding: var(--space-12) var(--space-6);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.empty-state--open .empty-state__art {
+  width: 176px;
+  height: 176px;
+}
+
+.empty-state--open .empty-state__blob {
+  fill: var(--color-illustration);
+}
+
+.empty-state--open .empty-state__dot {
+  fill: var(--color-accent);
+}
+
+.empty-state--open .empty-state__title {
+  font-size: 28px;
+}
+
+.empty-state--open .empty-state__text {
+  max-width: 48ch;
+  font-size: 16px;
+}
+
+/* Visits: the pet's photo also opens its profile (the name is the link screen readers use). */
+.visit-row__photo-link {
+  display: block;
+  border-radius: var(--radius-md);
+}
+
+/* Visits: the folded shelters (more than one row) open below the first row. */
+.quota-more > .quota-list {
+  margin-top: var(--space-2);
+}
+
+/*
+ * T-47 (pet profile, option B, 30/11/2026): "Lo que debes saber" in three columns; each fact with
+ * its mark (✓ yes, ✕ no, ? unknown, ! a note), always next to its text.
+ */
+.know__columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+@media (max-width: 900px) {
+  .know__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.know__title {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.know__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  line-height: 1.4;
+}
+
+.fact__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fact__mark--yes {
+  border-color: var(--success-200);
+  background: var(--success-50);
+  color: var(--success-800);
+}
+
+.fact__mark--unknown {
+  border-style: dashed;
+}
+
+.fact__mark--note {
+  border-color: var(--warning-200);
+  background: var(--warning-50);
+  color: var(--warning-800);
+}
+
+/* A plain fact among marked ones lines up with their text (20 px mark + 8 px gap). */
+.know__list:has(.fact__mark) .fact:not(:has(.fact__mark)) {
+  padding-left: 28px;
+}
+
+/*
+ * T-47 (mockup app-adoptante/05, 30/11/2026): the visit dialog by week. Arrows change the week,
+ * a tile per day with its number of slots (dimmed without any), the chosen day in sky.
+ */
+.visit-request__where {
+  margin: 0 0 var(--space-4);
+}
+
+.slot-week {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.slot-week__label {
+  font-weight: 600;
+  text-align: center;
+}
+
+.slot-week__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.slot-week__arrow:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.slot-week__arrow:disabled {
+  border-style: dashed;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.slot-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.slot-day {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.slot-day:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+/* Never colour alone (DESIGN.md): the chosen day also gets bold text and a double edge. */
+.slot-day[aria-pressed="true"] {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent-border);
+}
+
+.slot-day[aria-pressed="true"] .slot-day__weekday,
+.slot-day[aria-pressed="true"] .slot-day__count {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.slot-day:disabled {
+  border-style: dashed;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.slot-day__weekday,
+.slot-day__count {
+  font-size: 12px;
+}
+
+.slot-day__weekday {
+  color: var(--color-text-muted);
+}
+
+.slot-day__number {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.visit-request__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The dialog lives inside the profile's side card: its button keeps its own width there too. */
+.visit-request .visit-request__actions .button {
+  width: auto;
 }

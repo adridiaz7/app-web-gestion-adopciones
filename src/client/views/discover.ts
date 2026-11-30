@@ -109,6 +109,7 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
           text: "Vuelve más adelante para ver las nuevas. Mientras, repasa tus favoritas o mira la galería completa.",
           action: { label: "Ver mis favoritas", href: "/favoritos" },
           secondary: { label: "Ver la galería", href: "/mascotas" },
+          open: true,
         }),
         h("div", { class: "discover__footer" }, undoButton, h("a", { href: "/perfil/preferencias" }, "Editar preferencias")),
       );

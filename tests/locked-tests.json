@@ -430,6 +430,11 @@
       "sha256": "aa324dd94ba7379db7e1cbd9c5ccd7ab931778173117433a754c81694d3cbc75",
       "lockedAt": "2026-11-30T11:00:17.971Z"
     },
+    "tests/unit/client-pet-facts.test.ts": {
+      "feature": "T-47 Ficha de mascota (Lo que debes saber) y diálogo de visita por semanas",
+      "sha256": "94fb51b56a3b8c4cd5aff0bb07a5aeb030fb7299734ab03afc7ed96b636848ca",
+      "lockedAt": "2026-11-30T20:51:15.514Z"
+    },
     "tests/unit/client-plural.test.ts": {
       "feature": "T-47 fase 3 pulido: fecha de notificaciones, auditoría en palabras y plural de especies",
       "sha256": "38918cb43bba55549e344adc35c690a03aa20e9bb278434ce3c8172511b0994e",
@@ -469,6 +474,16 @@
       "feature": "T-58 Bandeja de la protectora completa",
       "sha256": "093f1e2833c3707384e5bd6151b6421fb70ad816404b5eb64762a569a637decc",
       "lockedAt": "2026-11-29T00:21:48.103Z"
+    },
+    "tests/unit/client-slot-weeks.test.ts": {
+      "feature": "T-47 Ficha de mascota (Lo que debes saber) y diálogo de visita por semanas",
+      "sha256": "9386795335931aec088c721884a4e7ca1792d18380da1bf759e25a545d5ba35e",
+      "lockedAt": "2026-11-30T20:51:15.514Z"
+    },
+    "tests/unit/client-visit-quotas.test.ts": {
+      "feature": "T-47 Visitas: cuota por protectora (qué se muestra y en qué orden)",
+      "sha256": "d79dea59bb68fad282cd61d9defa1a0f50d9a7688760950c946bda13ed104fbe",
+      "lockedAt": "2026-11-30T20:16:18.770Z"
     },
     "tests/unit/config-app-url.test.ts": {
       "feature": "T-04 Registro de adoptante",

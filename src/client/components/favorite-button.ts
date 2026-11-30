@@ -7,15 +7,15 @@ import { icon } from "./icons.js";
  * CU-12, RN-73: a heart that adds the pet to favourites or removes it. `onError` shows
  * the reason when the change fails (for example, the pet is no longer available).
  */
-export function favoriteButton(petId: number, isFavorite: boolean, onError: (message: string) => void, withText = false): HTMLButtonElement {
+export function favoriteButton(petId: number, isFavorite: boolean, onError: (message: string) => void): HTMLButtonElement {
   let favorite = isFavorite;
-  const button = h("button", { type: "button", class: withText ? "button button--secondary favorite-button" : "favorite-heart" });
+  const button = h("button", { type: "button", class: "favorite-heart" });
 
   const draw = (): void => {
     button.setAttribute("aria-pressed", favorite ? "true" : "false");
     button.setAttribute("aria-label", favorite ? "Quitar de favoritos" : "Añadir a favoritos");
     // The heart is drawn in SVG and filled when the pet is a favourite (CSS on aria-pressed).
-    button.replaceChildren(icon("heart", withText ? 18 : 20), withText ? (favorite ? "En favoritos" : "Favorito") : "");
+    button.replaceChildren(icon("heart", 20));
   };
 
   button.addEventListener("click", (event) => {

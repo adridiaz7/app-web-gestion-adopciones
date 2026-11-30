@@ -85,12 +85,15 @@ Cada escala va del 50 (más claro) al 900 (más oscuro). El paso **300** de nara
 | `--color-surface-alt` | `neutral-100` | `#F9F3EB` | Barra lateral, zonas secundarias |
 | `--color-border` | `neutral-200` | `#EDE4D9` | Bordes suaves y separadores |
 | `--color-border-strong` | `neutral-500` | `#81766A` | Bordes de campos y controles |
+| `--color-border-chip` | `neutral-400` | `#AC9F91` | Borde de los chips, más suave que el de los campos (30/11/2026) |
+| `--color-divider` | marrón tintado al 6 % | `rgba(80,50,10,.06)` | Separadores dentro de un contenedor sin borde, como el chat (30/11/2026) |
 | `--color-text` | `neutral-900` | `#1D1A16` | Texto principal |
 | `--color-text-muted` | `neutral-600` | `#675F56` | Texto secundario |
 | `--color-primary` | `primary-300` | `#F1B873` | Botón principal, navegación activa |
 | `--color-primary-hover` | `primary-200` | `#F8DAB5` | Hover del botón principal (se aclara, el texto sigue negro) |
 | `--color-primary-border` | `primary-400` | `#D8964B` | Borde de los elementos naranjas |
 | `--color-primary-soft` | `primary-100` | `#FBECDA` | Selección suave |
+| `--color-illustration` | `primary-200` | `#F8DAB5` | Mancha de los estados vacíos abiertos, sin tarjeta (30/11/2026) |
 | `--color-accent` | `accent-300` | `#73ACF1` | Favoritos, estado destacado, contadores |
 | `--color-accent-border` | `accent-400` | `#4D8BD5` | Borde de los elementos azules |
 | `--color-accent-soft` | `accent-100` | `#E3EEFC` | Chips y filtros activos |
@@ -410,5 +413,6 @@ Fondo `neutral-0`, borde `neutral-500` (≥ 3:1), radio `radius-md`, etiqueta en
   --shadow-sm: 0 1px 2px rgba(80,50,10,.08);
   --shadow-md: 0 10px 24px rgba(80,50,10,.10);
   --shadow-lg: 0 20px 44px rgba(80,50,10,.18);
+  --shadow-card: 0 1px 2px rgba(80,50,10,.06), 0 4px 14px rgba(80,50,10,.07); /* contenedores sin borde (30/11/2026) */
 }
 ```

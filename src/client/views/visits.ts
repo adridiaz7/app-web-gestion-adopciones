@@ -7,12 +7,14 @@ import { appLayout } from "../components/app-layout.js";
 import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
+import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
 import { shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { openReplaceDialog, openRescheduleDialog } from "../components/visit-request.js";
 import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
+import { quotasToShow } from "../visit-quotas.js";
 import { navigate } from "../router.js";
 import { statusBadge } from "../components/status-badge.js";
 import { processMini, stillHolds } from "../components/process-status.js";
@@ -99,8 +101,11 @@ function quotaCard(quota: ShelterQuota): HTMLElement {
       h("p", { class: "muted" }, "Tienes una visita no asistida en esta protectora."),
     );
   }
-  const bars = Array.from({ length: quota.limit }, (_, index) =>
-    h("span", { class: `quota-card__bar${index < quota.used ? " quota-card__bar--used" : ""}` }),
+  // 30/11/2026: what is left leads, as a big number; one paw per visit is only a drawing (the
+  // free ones filled), so the text alone says it all.
+  const free = Math.max(quota.limit - quota.used, 0);
+  const paws = Array.from({ length: quota.limit }, (_, index) =>
+    h("span", { class: `quota-card__paw${index < quota.used ? "" : " quota-card__paw--free"}` }, icon("paw", 18)),
   );
   // Flow 4: the next free place only matters when the quota is full.
   const next = quota.nextPlaceAt && quota.used >= quota.limit ? ` · próxima plaza libre el ${DATE.format(new Date(quota.nextPlaceAt))}` : "";
@@ -108,10 +113,33 @@ function quotaCard(quota: ShelterQuota): HTMLElement {
     "article",
     { class: "card quota-card" },
     h("p", { class: "quota-card__shelter" }, shelterName(quota.shelterName, quota.shelterLogoUrl)),
-    h("div", { class: "quota-card__bars", "aria-hidden": "true" }, ...bars),
-    h("p", {}, h("strong", {}, `${String(quota.used)} de ${String(quota.limit)} visitas usadas`)),
-    h("p", { class: "muted" }, `En los últimos ${String(quota.windowMonths)} meses${next}`),
+    h(
+      "div",
+      { class: "quota-card__free" },
+      h("p", {}, h("span", { class: "quota-card__count" }, String(free)), ` ${free === 1 ? "visita libre" : "visitas libres"}`),
+      h("span", { class: "quota-card__paws", "aria-hidden": "true" }, ...paws),
+    ),
+    h("p", { class: "muted quota-card__detail" }, `${String(quota.used)} de ${String(quota.limit)} usadas · en los últimos ${String(quota.windowMonths)} meses${next}`),
   );
+}
+
+/**
+ * T-47 (30/11/2026): the quota section, under the tabs: only the shelters with something to say,
+ * the most limiting first, one row; the others folded behind "Ver las otras N protectoras".
+ */
+function quotaSection(quotas: ShelterQuota[]): HTMLElement | null {
+  const { shown, folded } = quotasToShow(quotas);
+  if (shown.length === 0) return null;
+  const more =
+    folded.length === 0
+      ? null
+      : h(
+          "details",
+          { class: "quota-more" },
+          h("summary", { class: "more-filters__toggle" }, folded.length === 1 ? "Ver la otra protectora" : `Ver las otras ${String(folded.length)} protectoras`),
+          h("div", { class: "quota-list" }, ...folded.map(quotaCard)),
+        );
+  return h("section", { class: "quota-section", "aria-label": "Tus visitas por protectora" }, h("div", { class: "quota-list" }, ...shown.map(quotaCard)), more);
 }
 
 /** Why a closed visit closed (RN-96, RN-101, RN-109). */
@@ -213,9 +241,12 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
   return h(
     "article",
     { class: "card visit-row" },
-    visit.photoUrl
-      ? h("img", { class: "visit-row__photo", src: visit.photoUrl, alt: "" })
-      : petPlaceholder("visit-row__photo pet-card__photo--empty"),
+    // 30/11/2026: the photo opens the pet's profile too; out of the tab order, the name is the same link.
+    h(
+      "a",
+      { class: "visit-row__photo-link", href: `/mascotas/${String(visit.petId)}`, tabindex: "-1", "aria-hidden": "true" },
+      visit.photoUrl ? h("img", { class: "visit-row__photo", src: visit.photoUrl, alt: "" }) : petPlaceholder("visit-row__photo pet-card__photo--empty"),
+    ),
     h("div", {}, h("a", { href: `/mascotas/${String(visit.petId)}` }, h("strong", {}, visit.petName)), h("p", { class: "muted" }, shelterName(visit.shelterName, visit.shelterLogoUrl))),
     h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
     statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
@@ -303,6 +334,8 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
       h("a", { class: "tabs__tab", href, "aria-current": current ? "page" : undefined }, `${label} (${String(count)})`);
     content = [
       h("nav", { class: "tabs", "aria-label": "Visitas" }, tab("Próximas", upcoming.length, "/visitas", !history), tab("Historial", past.length, "/visitas?pestana=historial", history)),
+      // 30/11/2026 (mockup app-adoptante/08): how many visits are left at each shelter, first.
+      quotaSection(quotas),
       message,
       shown.length === 0
         ? history
@@ -319,11 +352,9 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
               action: { label: "Explorar mascotas", href: "/mascotas" },
             })
         : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace, replaceIsPrimary: primaryVisitId === null }, sideFor(visit)))),
-      // Flow 4: adoptions get a real section title (mockup 10), and the quota goes below, more compact.
+      // Flow 4: adoptions get a real section title (mockup 10).
       adoptions.length > 0 ? h("h2", { class: "section-title" }, "Mis adopciones") : null,
       adoptions.length > 0 ? adoptionList(adoptions, onCancelAdoption) : null,
-      quotas.length > 0 ? h("h2", { class: "section-title section-title--small" }, "Tus visitas por protectora") : null,
-      quotas.length > 0 ? h("div", { class: "quota-list" }, ...quotas.map(quotaCard)) : null,
     ].filter((node): node is HTMLElement => node !== null);
   } catch (error) {
     content = [notice("error", error instanceof ApiError ? error.message : "No se han podido cargar tus visitas.")];
