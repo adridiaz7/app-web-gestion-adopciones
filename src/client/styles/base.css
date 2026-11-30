@@ -5147,3 +5147,36 @@ select {
   height: 32px;
   font-size: 12px;
 }
+
+/*
+ * 30/11/2026: a delicate action that should not shout (cancelling a visit): the shape of a
+ * secondary button, a soft red edge and dark red text; on hover, a pale red wash.
+ */
+.button--danger-soft {
+  border-color: var(--error-200);
+  background: var(--color-surface);
+  color: var(--error-800);
+}
+
+.button--danger-soft:hover {
+  border-color: var(--error-600);
+  background: var(--error-50);
+}
+
+/* Visits: "Chat" by the shelter's name. */
+.visit-row__shelter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.visit-row__chat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}

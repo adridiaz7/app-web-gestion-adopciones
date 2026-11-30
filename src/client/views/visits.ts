@@ -200,7 +200,8 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
       reschedule.addEventListener("click", () => {
         onReschedule(visit);
       });
-      const cancel = h("button", { type: "button", class: "button button--secondary button--small" }, "Cancelar");
+      // 30/11/2026: cancelling is the delicate one: a soft red edge, last in the row (it still asks first).
+      const cancel = h("button", { type: "button", class: "button button--danger-soft button--small" }, "Cancelar visita");
       cancel.addEventListener("click", () => {
         onCancel(visit);
       });
@@ -217,8 +218,6 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
         ),
       );
     }
-    // Flow 4 (mockup 08): the chat with the shelter, one click away.
-    side.append(h("a", { class: "button button--secondary button--small", href: "/mensajes" }, "Chat"));
   } else if (process.length > 0) {
     side.append(...process);
   } else {
@@ -252,7 +251,13 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
       "div",
       {},
       h("a", { class: "visit-row__pet", href: `/mascotas/${String(visit.petId)}` }, visit.petName),
-      h("p", { class: "visit-row__shelter" }, shelterName(visit.shelterName, visit.shelterLogoUrl)),
+      h(
+        "p",
+        { class: "visit-row__shelter" },
+        shelterName(visit.shelterName, visit.shelterLogoUrl),
+        // Flow 4 (mockup 08), 30/11/2026: the chat sits by the shelter, the one the adopter talks to.
+        isUpcoming(visit) ? h("a", { class: "visit-row__chat", href: "/mensajes", "aria-label": `Chat con ${visit.shelterName}` }, icon("chat", 16), "Chat") : null,
+      ),
     ),
     h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
     statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
