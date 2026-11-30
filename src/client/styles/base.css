@@ -2908,6 +2908,7 @@ strong {
   gap: var(--space-3);
 }
 
+/* The other items: compact rows, the action at the right (critique of 30/11/2026). */
 .process-item {
   padding: var(--space-4) var(--space-5);
   display: grid;
@@ -2920,10 +2921,83 @@ strong {
   margin: 0;
   padding: 0;
   border: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-6);
+  row-gap: var(--space-2);
+}
+
+.process-item .process > * {
+  grid-column: 1;
+}
+
+.process-item .process__action {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  margin-top: 0;
 }
 
 .process-item__name {
   font-size: 20px;
+}
+
+/* The first item of the page: the next thing to do, with the pet's photo large. */
+.process-item--lead {
+  padding: var(--space-6);
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.process-item--lead .visit-row__photo {
+  width: 160px;
+  height: 160px;
+  border-radius: var(--radius-lg);
+}
+
+.process-item--lead .process {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-3);
+}
+
+.process-item--lead .process__action {
+  grid-column: 1;
+  grid-row: auto;
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+
+.process-item--lead .process-item__name {
+  font-size: 28px;
+}
+
+.process-item--lead .process__text {
+  font-size: 17px;
+  max-width: 52ch;
+}
+
+@media (max-width: 720px) {
+  .process-item .process {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process-item .process__action {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .process-item--lead {
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding: var(--space-5);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .process-item--lead .visit-row__photo {
+    width: 96px;
+    height: 96px;
+  }
 }
 
 .process-item__name a {
@@ -3348,12 +3422,98 @@ html {
 }
 
 /* Pulido T-47, flow 6 · shelter inbox */
-.inbox-summary {
-  margin: var(--space-4) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
+/* Option A (critique of 30/11/2026): what is pending at a glance; each counter jumps to its section. */
+.inbox-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-board > li {
+  display: grid;
+}
+
+.inbox-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a.inbox-tile:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+a.inbox-tile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.inbox-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+
+.inbox-tile__count {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.inbox-tile__label {
   font-weight: 600;
+}
+
+.inbox-tile__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* RN-94: an answer due in under 6 h, in warning and with its clock (never colour alone). */
+.inbox-tile--urgent {
+  border-color: var(--warning-200);
+  background: var(--warning-50);
+}
+
+.inbox-tile__hint--urgent {
+  color: var(--warning-800);
+  font-weight: 600;
+}
+
+/* Nothing pending: the counter stays in its place, quiet. */
+.inbox-tile--done {
+  background: transparent;
+  box-shadow: none;
+}
+
+.inbox-tile--done .inbox-tile__count,
+.inbox-tile--done .inbox-tile__label {
+  color: var(--color-text-muted);
+}
+
+/* A zero must not weigh as much as a counter with work in it. */
+.inbox-tile--done .inbox-tile__count {
+  font-size: 24px;
+}
+
+.inbox-tile--done .inbox-tile__label {
+  font-weight: 400;
 }
 
 .inbox-section {
@@ -3362,6 +3522,13 @@ html {
   gap: var(--space-2);
   margin: var(--space-8) 0 var(--space-3);
   font-size: 20px;
+  /* The counters jump here: leave room above the heading. */
+  scroll-margin-top: var(--space-6);
+}
+
+/* Focused by the jump (tabindex -1): the section itself says where the reader is. */
+.inbox-section:focus {
+  outline: none;
 }
 
 .inbox-row {
@@ -3954,7 +4121,7 @@ html {
   flex-wrap: wrap;
   align-items: stretch;
   max-width: 100%;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   background: var(--color-surface);
@@ -3965,9 +4132,9 @@ html {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-1);
+  gap: 0;
   min-width: 0;
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-1) var(--space-4);
 }
 
 .search-bar__segment + .search-bar__segment,
@@ -3983,14 +4150,21 @@ html {
 
 .search-bar__segment .chips {
   flex-wrap: nowrap;
-  margin: 0;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+}
+
+/* Inside the bar the chips are compact: the bar is a control, not a form. */
+.search-bar .chip {
+  padding: var(--space-1) var(--space-3);
+  font-size: 14px;
 }
 
 .search-bar__select,
 .search-bar__text,
 .combobox__input {
   min-width: 140px;
-  padding: var(--space-1) 0;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -4137,4 +4311,56 @@ button.tabs__tab {
 
 .public-gallery__tabs {
   margin-top: var(--space-4);
+}
+
+/*
+ * T-47 (mockups app-adoptante/01 and 02): discover mode or search gallery, a pill fixed at the
+ * bottom of the content area; it stays while the gallery scrolls. The current mode in apricot
+ * veil with its edge (the orange is the main action's).
+ */
+.mode-switch {
+  position: fixed;
+  bottom: var(--space-6);
+  left: calc(var(--sidebar-width) + (100vw - var(--sidebar-width)) / 2);
+  z-index: 20;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+}
+
+.mode-switch__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mode-switch__option:hover {
+  background: var(--color-surface-alt);
+}
+
+.mode-switch__option[aria-current="page"] {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
+.mode-switch__option:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Room at the end of the page, so the pill never covers the last cards or buttons. */
+.app-layout__main:has(> .mode-switch) {
+  padding-bottom: calc(var(--space-14) + var(--space-12));
 }

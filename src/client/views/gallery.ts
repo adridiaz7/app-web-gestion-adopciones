@@ -15,6 +15,7 @@ import { provinceCombobox } from "../components/province-combobox.js";
 import { searchSegment } from "../components/search-bar.js";
 import { shelterAvatar, shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
+import { modeSwitch } from "../components/mode-switch.js";
 import { h, mount } from "../dom.js";
 import { galleryQueryString, type GalleryFilterValues } from "../gallery-query.js";
 
@@ -372,7 +373,9 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
       h("p", { class: "page-lead" }, "Todas esperan en una protectora. Filtra para encontrar la que encaja con tu casa y tu vida."),
     ];
     const content = parts ? [parts.filters, ...parts.results] : [failure as Node];
-    mount(root, appLayout(user, navFor(user.role), [...heading, exploreTabs("pets", user.role), ...content]));
+    // CU-10 is the adopter's: only they switch between discover mode and this gallery.
+    const toggle = user.role === "ADOPTER" ? [modeSwitch("search")] : [];
+    mount(root, appLayout(user, navFor(user.role), [...heading, exploreTabs("pets"), ...content, ...toggle]));
     return;
   }
 
@@ -486,15 +489,18 @@ function publicExplore(parts: GalleryParts | null, failure: Node | null, signUp:
   );
 }
 
-/** Tabs of "Explorar" for users with a session (CU-10 only for adopters, CU-09, CU-13). */
-export function exploreTabs(current: "discover" | "pets" | "shelters", role: SessionUser["role"]): HTMLElement {
+/**
+ * Tabs of "Explorar" for users with a session (CU-09, CU-13). T-47 (mockup app-adoptante/01):
+ * discover mode (CU-10) is not a tab but a way of seeing the pets, chosen with modeSwitch, so
+ * "Mascotas" stays marked in both modes.
+ */
+export function exploreTabs(current: "discover" | "pets" | "shelters"): HTMLElement {
   const tab = (href: string, label: string, active: boolean) =>
     h("a", { class: "tabs__tab", href, "aria-current": active ? "page" : undefined }, label);
   return h(
     "nav",
     { class: "tabs", "aria-label": "Explorar" },
-    role === "ADOPTER" ? tab("/descubrir", "Descubrir", current === "discover") : null,
-    tab("/mascotas", "Mascotas", current === "pets"),
+    tab("/mascotas", "Mascotas", current === "pets" || current === "discover"),
     tab("/protectoras", "Protectoras", current === "shelters"),
   );
 }

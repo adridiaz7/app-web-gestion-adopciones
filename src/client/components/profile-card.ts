@@ -10,7 +10,8 @@ export function rememberProfileName(userId: number, name: string): void {
   cached = { userId, name };
 }
 
-async function loadName(user: SessionUser): Promise<string | null> {
+/** The adopter's first name or the shelter's name (cached: the sidebar and home share one request). */
+export async function loadName(user: SessionUser): Promise<string | null> {
   if (cached?.userId === user.id) return cached.name;
   const name = user.role === "ADOPTER" ? (await getAdopterProfile()).profile.firstName : (await getShelterProfile()).profile.name;
   rememberProfileName(user.id, name);

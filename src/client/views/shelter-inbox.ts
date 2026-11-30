@@ -13,6 +13,7 @@ import { notice } from "../components/notice.js";
 import { petThumb } from "../components/pet-thumb.js";
 import { cancelVisitDialog, noShowDialog, rejectVisitDialog } from "../components/visit-dialogs.js";
 import { h, mount } from "../dom.js";
+import { inboxTiles, sectionOrder, timeLeft, type InboxData, type InboxKey, type InboxTile } from "../inbox-summary.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 
@@ -32,16 +33,13 @@ const CANCEL_REASONS = [
 /** A success notice to show once the inbox has been drawn again after an action. */
 let flash: HTMLElement | null = null;
 
-/** Flow 6: under this many hours left to answer, the deadline badge turns to warning. */
-const URGENT_HOURS = 6;
-
-/** Flow 6: the time left as words ("Quedan 5 h"), in warning under URGENT_HOURS; the exact time in the title. */
-function deadlineBadge(iso: string, now = Date.now()): HTMLElement {
-  const hours = Math.floor((new Date(iso).getTime() - now) / 3_600_000);
-  const text = hours < 1 ? "Queda menos de 1 h" : hours < 48 ? `Quedan ${String(hours)} h` : `Quedan ${String(Math.floor(hours / 24))} días`;
+/** Flow 6: the time left as words ("Quedan 5 h"), in warning under URGENT_HOURS (timeLeft); the exact time in the title. */
+function deadlineBadge(iso: string): HTMLElement {
+  const left = timeLeft(iso);
+  const text = left.hours < 1 ? "Queda menos de 1 h" : `Quedan ${left.text}`;
   return h(
     "span",
-    { class: `badge badge--icon ${hours < URGENT_HOURS ? "badge--warning" : "badge--neutral"}`, title: `Responde antes del ${DATE_TIME.format(new Date(iso))}` },
+    { class: `badge badge--icon ${left.urgent ? "badge--warning" : "badge--neutral"}`, title: `Responde antes del ${DATE_TIME.format(new Date(iso))}` },
     icon("clock", 14),
     text,
   );
@@ -73,6 +71,54 @@ function inboxRow(visit: InboxVisit, actions: HTMLElement, note: Node | string, 
 const sectionTitle = (iconName: IconName, text: string, count: number): HTMLElement =>
   h("h2", { class: "inbox-section" }, icon(iconName, 20), text, h("span", { class: "section-title__count" }, ` (${String(count)})`));
 
+interface InboxSection {
+  icon: IconName;
+  title: string;
+  /** `primary`: the row carries the screen's one orange button (only the first row of the page). */
+  rows: (primary: boolean) => HTMLElement[];
+}
+
+const TILE_ICON: Record<InboxKey, IconName> = { respond: "calendar", decide: "document", mark: "clock", upcoming: "calendar" };
+const sectionId = (key: InboxKey): string => `bandeja-${key}`;
+
+/**
+ * T-47 (critique of 30/11/2026, option A): what is pending at a glance. Each counter jumps to its
+ * section; at zero it stays, dimmed, saying "Al día".
+ */
+function inboxBoard(tiles: InboxTile[]): HTMLElement {
+  return h(
+    "ul",
+    { class: "inbox-board", "aria-label": "Lo pendiente, de un vistazo" },
+    ...tiles.map((tile) => {
+      const body = [
+        h("span", { class: "inbox-tile__head" }, icon(TILE_ICON[tile.key], 20), h("span", { class: "inbox-tile__count" }, String(tile.count))),
+        h("span", { class: "inbox-tile__label" }, tile.label),
+        h("span", { class: `inbox-tile__hint${tile.urgent ? " inbox-tile__hint--urgent" : ""}` }, tile.urgent ? icon("clock", 14) : null, tile.hint),
+      ];
+      return h(
+        "li",
+        {},
+        tile.count === 0
+          ? h("div", { class: "inbox-tile inbox-tile--done" }, ...body)
+          : h("a", { class: `inbox-tile${tile.urgent ? " inbox-tile--urgent" : ""}`, href: `#${sectionId(tile.key)}` }, ...body),
+      );
+    }),
+  );
+}
+
+/** The sections with something, most urgent first (sectionOrder); the first row gets the orange. */
+function inboxSections(data: InboxData, sections: Record<InboxKey, InboxSection>): Node[] {
+  return sectionOrder(data).flatMap((key, index) => {
+    const section = sections[key];
+    const rows = section.rows(index === 0);
+    const title = sectionTitle(section.icon, section.title, rows.length);
+    title.id = sectionId(key);
+    // The counters jump here: the heading takes the focus, so the keyboard goes on from the section.
+    title.tabIndex = -1;
+    return [title, h("div", { class: "visit-list" }, ...rows)];
+  });
+}
+
 /** CU-22 · /protectora/solicitudes: requests waiting for an answer and upcoming confirmed visits. */
 export async function renderShelterInbox(root: HTMLElement): Promise<void> {
   const user = await currentUser();
@@ -97,8 +143,8 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
   const fail = (error: unknown): void => {
     message.replaceChildren(notice("error", errorText(error, "No se ha podido guardar.")));
   };
-  const confirmButton = (label: string, onClick: () => void): HTMLButtonElement => {
-    const b = h("button", { type: "button", class: "button button--small button--secondary button--icon", "aria-label": label }, icon("check", 16), "Confirmar visita");
+  const confirmButton = (label: string, primary: boolean, onClick: () => void): HTMLButtonElement => {
+    const b = h("button", { type: "button", class: `button button--small ${primary ? "button--primary" : "button--secondary"} button--icon`, "aria-label": label }, icon("check", 16), "Confirmar visita");
     b.addEventListener("click", onClick);
     return b;
   };
@@ -116,14 +162,14 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
       getAttendanceToMark(),
     ]);
     // CU-22, CU-28: the pets with adoption requests to decide, compared on their candidates page.
-    const decideRow = (pet: PendingAdoptionsOfPet): HTMLElement =>
+    const decideRow = (pet: PendingAdoptionsOfPet, primary: boolean): HTMLElement =>
       h(
         "article",
         { class: "card visit-row inbox-decide" },
         petThumb(pet.photoUrl),
         h("div", {}, h("strong", {}, pet.petName), h("p", { class: "muted" }, `${String(pet.candidates)} ${pet.candidates === 1 ? "candidato" : "candidatos"}`)),
         h("span", { class: "muted" }, `Solicitud más antigua: ${DATE_TIME.format(new Date(pet.oldestRequestAt))}`),
-        h("a", { class: "button button--small button--secondary", href: `/protectora/mascotas/${String(pet.petId)}/candidatos` }, "Comparar candidatos"),
+        h("a", { class: `button button--small ${primary ? "button--primary" : "button--secondary"}`, href: `/protectora/mascotas/${String(pet.petId)}/candidatos` }, "Comparar candidatos"),
       );
     // CU-26, RN-105: a visit already over can be marked as a no-show until its deadline.
     const attendanceRow = (visit: AttendanceVisit): HTMLElement =>
@@ -206,14 +252,14 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
       );
     };
     // CU-24: confirm or reject (RN-96: optional reason).
-    const pendingRow = (visit: InboxVisit): HTMLElement =>
+    const pendingRow = (visit: InboxVisit, primary: boolean): HTMLElement =>
       inboxRow(
         visit,
         h(
           "span",
           { class: "slot-card__actions" },
-          // Flow 6: no orange in every row; the button names what it confirms.
-          confirmButton(`Confirmar visita de ${visit.adopterName}`, () => {
+          // Flow 6: no orange in every row (only the page's first one); the button names what it confirms.
+          confirmButton(`Confirmar visita de ${visit.adopterName}`, primary, () => {
             confirmVisit(visit.id).then(reloadWith(notice("success", `Visita confirmada. Hemos avisado a ${visit.adopterName}.`)), fail);
           }),
           button("Rechazar", false, () => {
@@ -253,37 +299,27 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
             secondary: { label: "Ver mis mascotas", href: "/protectora/mascotas" },
           }),
         ]
-      : [
-          // Flow 6: what is waiting, in one line.
-          h(
-            "p",
-            { class: "inbox-summary" },
-            `Tienes ${String(pending.length)} ${pending.length === 1 ? "visita" : "visitas"} por responder · `,
-            `${String(pendingByPet.length)} ${pendingByPet.length === 1 ? "adopción" : "adopciones"} por decidir · `,
-            `${String(attendance.length)} ${attendance.length === 1 ? "ausencia" : "ausencias"} por marcar`,
-          ),
-          message,
-          sectionTitle("calendar", "Visitas por responder", pending.length),
-          pending.length === 0
-            ? emptyState({ compact: true, illustration: "inbox", title: "Nada por responder", text: "Cuando un adoptante pida una visita, la verás aquí." })
-            : h("div", { class: "visit-list" }, ...pending.map(pendingRow)),
-          sectionTitle("document", "Adopciones por decidir", pendingByPet.length),
-          pendingByPet.length === 0
-            ? emptyState({ compact: true, illustration: "document", title: "Ninguna adopción por decidir", text: "Las solicitudes de adopción llegan después de una visita realizada." })
-            : h("div", { class: "visit-list" }, ...pendingByPet.map(decideRow)),
-          sectionTitle("clock", "Ausencias por marcar", attendance.length),
-          attendance.length === 0
-            ? emptyState({ compact: true, illustration: "clock", title: "Ninguna ausencia por marcar", text: "Aquí salen las visitas confirmadas que ya han terminado, mientras puedas marcarlas." })
-            : h("div", { class: "visit-list" }, ...attendance.map(attendanceRow)),
-          sectionTitle("calendar", "Próximas visitas", upcoming.length),
-          upcoming.length === 0
-            ? emptyState({ compact: true, illustration: "calendar", title: "Sin visitas próximas", text: "Las visitas que confirmes aparecerán aquí." })
-            : h("div", { class: "visit-list" }, ...upcoming.map(upcomingRow)),
-          sectionTitle("heart", "Adopciones aprobadas y entregadas", adoptions.length),
-          adoptions.length === 0
-            ? emptyState({ compact: true, illustration: "heart", title: "Aún no hay adopciones aprobadas", text: "Cuando elijas a un adoptante, registrarás aquí la entrega." })
-            : h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow)),
-        ];
+      : (() => {
+          // Inside each section, the sooner deadline first (the server sends visits by date).
+          const byDeadline = [...pending].sort((a, b) => (a.respondBy ?? "9999").localeCompare(b.respondBy ?? "9999"));
+          const byWaiting = [...pendingByPet].sort((a, b) => a.oldestRequestAt.localeCompare(b.oldestRequestAt));
+          const byMarkBy = [...attendance].sort((a, b) => a.markBy.localeCompare(b.markBy));
+          const data: InboxData = { pending: byDeadline, decide: byWaiting, attendance: byMarkBy, upcoming };
+          return [
+            inboxBoard(inboxTiles(data)),
+            message,
+            ...inboxSections(data, {
+              respond: { icon: "calendar", title: "Visitas por responder", rows: (primary) => byDeadline.map((v, i) => pendingRow(v, primary && i === 0)) },
+              decide: { icon: "document", title: "Adopciones por decidir", rows: (primary) => byWaiting.map((p, i) => decideRow(p, primary && i === 0)) },
+              mark: { icon: "clock", title: "Ausencias por marcar", rows: () => byMarkBy.map(attendanceRow) },
+              upcoming: { icon: "calendar", title: "Próximas visitas", rows: () => upcoming.map(upcomingRow) },
+            }),
+            // A record, not something pending: after the rest, and only when it has something.
+            ...(adoptions.length > 0
+              ? [sectionTitle("heart", "Adopciones aprobadas y entregadas", adoptions.length), h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow))]
+              : []),
+          ];
+        })();
   } catch (error) {
     content = [notice("error", errorText(error, "No se ha podido cargar la bandeja."))];
   }

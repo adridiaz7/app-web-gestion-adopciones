@@ -405,6 +405,16 @@
       "sha256": "bb94a0027bbcbce87b5df9504fbe6221183c78784134c9607a8b4785c9843621",
       "lockedAt": "2026-11-26T08:56:25.084Z"
     },
+    "tests/unit/client-home-order.test.ts": {
+      "feature": "T-47 Pulido de los inicios (adoptante y bandeja de la protectora)",
+      "sha256": "c43960af8badd501598cb3e41f572837efe02649ab7e40c90f537eee58819094",
+      "lockedAt": "2026-11-30T16:23:28.066Z"
+    },
+    "tests/unit/client-inbox-summary.test.ts": {
+      "feature": "T-47 Pulido de los inicios (adoptante y bandeja de la protectora)",
+      "sha256": "d0ff0734feb9b5fe85784d8392960d34aad31761d746388311f5a0a3ed0205f7",
+      "lockedAt": "2026-11-30T16:23:28.066Z"
+    },
     "tests/unit/client-madrid-time.test.ts": {
       "feature": "T-20 Turnos de visita",
       "sha256": "3bd3295d3538330e0c8bce3ee2ce7a59ad5a96584dd626e098a6fd6ace2d7043",
@@ -434,6 +444,11 @@
       "feature": "T-63 El visitante ve las protectoras; filtros en una barra",
       "sha256": "d7d0c5b54dea5bfa751d2949148d937989f90ba3d53be2adc424475293b911fe",
       "lockedAt": "2026-11-30T14:53:09.285Z"
+    },
+    "tests/unit/client-router-anchor.test.ts": {
+      "feature": "T-47 Pulido de los inicios (adoptante y bandeja de la protectora)",
+      "sha256": "1c8695ef77bafb7946695a3ac4d51970ad7cb3b1fd8ee417cd5d5339623b154c",
+      "lockedAt": "2026-11-30T16:23:28.066Z"
     },
     "tests/unit/client-router.test.ts": {
       "feature": "T-09 Frontend base y pantallas de acceso",

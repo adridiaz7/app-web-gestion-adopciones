@@ -13,6 +13,7 @@ import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 import { exploreTabs } from "./gallery.js";
+import { modeSwitch } from "../components/mode-switch.js";
 
 const SIZE_LABELS: Record<GalleryPet["size"], string> = { SMALL: "Pequeño", MEDIUM: "Mediano", LARGE: "Grande" };
 const SEX_LABELS: Record<GalleryPet["sex"], string> = { MALE: "Macho", FEMALE: "Hembra" };
@@ -233,8 +234,9 @@ export async function renderDiscover(root: HTMLElement): Promise<void> {
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Descubrir"),
       h("p", { class: "page-lead" }, "Mascotas compatibles contigo, una a una."),
-      exploreTabs("discover", user.role),
+      exploreTabs("discover"),
       content,
+      modeSwitch("discover"),
     ]),
   );
 }

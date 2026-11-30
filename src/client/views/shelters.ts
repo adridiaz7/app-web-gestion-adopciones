@@ -134,7 +134,7 @@ export async function renderShelterSearch(root: HTMLElement): Promise<void> {
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Protectoras"),
       h("p", { class: "page-lead" }, "Busca protectoras por nombre o provincia y conoce a sus mascotas."),
-      exploreTabs("shelters", user.role),
+      exploreTabs("shelters"),
       ...content,
     ]),
   );

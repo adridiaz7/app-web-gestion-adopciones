@@ -12,6 +12,8 @@ import { notice } from "../components/notice.js";
 import { petThumb } from "../components/pet-thumb.js";
 import { myVisitsLink, processBlock, stillHolds } from "../components/process-status.js";
 import { h, mount } from "../dom.js";
+import { loadName } from "../components/profile-card.js";
+import { byUrgency, homeSummary } from "../home-order.js";
 import { processByPet, type PetProcess, type ProcessStep } from "../process-status.js";
 import { navigate } from "../router.js";
 
@@ -33,11 +35,13 @@ export async function renderHome(root: HTMLElement): Promise<void> {
     return;
   }
 
-  const summary = await adopterSummary();
+  const [summary, name] = await Promise.all([adopterSummary(), loadName(user).catch(() => null)]);
   mount(
     root,
     appLayout(user, navFor(user.role), [
-      h("h1", { class: "display" }, "Hola de nuevo"),
+      // Critique of 30/11/2026: the title greets by name and the line under it says what is under way.
+      h("h1", { class: "display" }, name ? `Hola, ${name}` : "Hola de nuevo"),
+      ...(summary.lead ? [h("p", { class: "page-lead" }, summary.lead)] : []),
       ...summary.nodes,
       // One orange per screen: with an adoption to request, the questionnaire offer steps back.
       ...(await questionnaireOffer(summary.hasPrimary)),
@@ -86,7 +90,8 @@ const GROUPS: { title: string; steps: ProcessStep[] }[] = [
   { title: "Ya en casa", steps: ["ADOPTED_BY_YOU"] },
 ];
 
-function summaryItem(item: PetProcess, primary: boolean): HTMLElement {
+/** `lead`: the first item of the page, shown larger (critique of 30/11/2026: one clear "next thing"). */
+function summaryItem(item: PetProcess, primary: boolean, lead: boolean): HTMLElement {
   const { status } = item;
   const action =
     status.action === "REQUEST_ADOPTION"
@@ -98,13 +103,13 @@ function summaryItem(item: PetProcess, primary: boolean): HTMLElement {
           : null;
   return h(
     "article",
-    { class: "card process-item" },
+    { class: `card process-item${lead ? " process-item--lead" : ""}` },
     petThumb(item.photoUrl),
     processBlock(status, action, h("h3", { class: "process-item__name" }, h("a", { href: `/mascotas/${String(item.petId)}` }, item.petName))),
   );
 }
 
-async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean }> {
+async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; lead?: string | null }> {
   let items: PetProcess[];
   let hasHistory: boolean;
   try {
@@ -113,12 +118,13 @@ async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean }>
     const all = processByPet(visits, adoptions);
     // RN-113, RN-118, RN-124: the server confirms the steps the lists cannot know.
     const keep = await Promise.all(all.map((item) => stillHolds(item.status.step, item.petId)));
-    items = all.filter((_, index) => keep[index]);
+    items = byUrgency(all.filter((_, index) => keep[index]));
   } catch {
     return { nodes: [notice("error", "No hemos podido cargar tus visitas y solicitudes", "Vuelve a intentarlo en un momento o míralas en Mis visitas.")], hasPrimary: false };
   }
 
   let primaryUsed = false;
+  let leadUsed = false;
   const sections = GROUPS.map(({ title, steps }) => {
     const group = items.filter((item) => steps.includes(item.status.step));
     if (group.length === 0) return null;
@@ -132,13 +138,19 @@ async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean }>
         ...group.map((item) => {
           const primary = !primaryUsed && item.status.action === "REQUEST_ADOPTION";
           if (primary) primaryUsed = true;
-          return summaryItem(item, primary);
+          // Something already done ("Ya en casa") is never the next thing to do.
+          const lead = !leadUsed && item.status.step !== "ADOPTED_BY_YOU";
+          leadUsed = true;
+          return summaryItem(item, primary, lead);
         }),
       ),
     );
   }).filter((node): node is HTMLElement => node !== null);
 
-  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed };
+  // GROUPS order matters here: 0 "Te toca a ti", 1 "Próximas visitas", 2 "Esperando a la protectora".
+  const inGroup = (index: number): number => items.filter((item) => GROUPS[index]?.steps.includes(item.status.step)).length;
+  const lead = homeSummary({ yourTurn: inGroup(0), upcoming: inGroup(1), waiting: inGroup(2) });
+  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed, lead };
   // G4: nothing under way → a warm start (its "Explorar mascotas" is the screen's primary button).
   return { nodes: [hasHistory ? adopterNothingNow() : adopterEmptyStart()], hasPrimary: true };
 }

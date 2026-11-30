@@ -19,3 +19,14 @@ export function matchPath(pattern: string, path: string): RouteParams | null {
   }
   return params;
 }
+
+/**
+ * T-47 (review of 30/11/2026): a link that only jumps to a section of the page already shown
+ * (`#…` on the same path and query) is left to the browser: no new render, no scroll to the top.
+ */
+export function isSamePageAnchor(
+  link: { pathname: string; search: string; hash: string },
+  location: { pathname: string; search: string },
+): boolean {
+  return link.hash !== "" && link.pathname === location.pathname && link.search === location.search;
+}

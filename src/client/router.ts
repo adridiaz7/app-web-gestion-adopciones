@@ -1,4 +1,4 @@
-import { matchPath, type RouteParams } from "./route-match.js";
+import { isSamePageAnchor, matchPath, type RouteParams } from "./route-match.js";
 
 export type { RouteParams };
 
@@ -11,9 +11,14 @@ export interface Route {
 let routes: Route[] = [];
 let notFound: Route["render"] = () => undefined;
 let appRoot: HTMLElement | undefined;
+/** The path and query last drawn: a jump to a section of it (`#…`) does not draw it again. */
+let drawn = "";
+
+const currentPage = (): string => window.location.pathname + window.location.search;
 
 async function renderCurrent(): Promise<void> {
   if (!appRoot) return;
+  drawn = currentPage();
   const path = window.location.pathname;
   for (const route of routes) {
     const params = matchPath(route.path, path);
@@ -42,11 +47,17 @@ export function startRouter(root: HTMLElement, appRoutes: Route[], renderNotFoun
   routes = appRoutes;
   notFound = renderNotFound;
 
-  window.addEventListener("popstate", () => void renderCurrent());
+  window.addEventListener("popstate", () => {
+    // Back or forward between sections of the same page: the browser scrolls, nothing to draw.
+    if (currentPage() === drawn) return;
+    void renderCurrent();
+  });
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
     const link = event.target instanceof Element ? event.target.closest("a") : null;
     if (!link || link.target || link.origin !== window.location.origin || link.pathname.startsWith("/api")) return;
+    // T-47: a jump to a section of this page is the browser's (it scrolls and moves the focus).
+    if (isSamePageAnchor(link, window.location)) return;
     event.preventDefault();
     navigate(link.pathname + link.search);
   });
