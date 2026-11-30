@@ -24,6 +24,8 @@ const madridDay = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", 
 export interface ConversationSummary {
   id: number;
   otherName: string;
+  /** T-62: the logo of the conversation's shelter, or null. */
+  shelterLogoUrl: string | null;
   lastMessage: string | null;
   lastMessageAt: Date | null;
   unread: number;
@@ -33,6 +35,8 @@ export interface ConversationSummary {
 export interface ConversationHeader {
   id: number;
   otherName: string;
+  /** T-62: the logo of the conversation's shelter, or null. */
+  shelterLogoUrl: string | null;
   canWrite: boolean;
   /** RN-198, RN-13: fixed notice of why nobody can write, or null. */
   notice: string | null;
@@ -85,6 +89,7 @@ export async function listConversations(userId: number): Promise<ConversationSum
   return rows.map((row) => ({
     id: row.id,
     otherName: otherName(row),
+    shelterLogoUrl: row.shelterLogoUrl,
     lastMessage: row.lastMessage ?? (row.lastMessageHasPhoto ? "Foto" : null),
     lastMessageAt: row.lastMessageAt,
     unread: row.unread,
@@ -115,6 +120,7 @@ export async function readConversation(
       conversation: {
         id: conversationId,
         otherName: otherName(conversation),
+        shelterLogoUrl: conversation.shelterLogoUrl,
         canWrite: canWrite(conversation),
         notice: noticeFor(conversation, userId),
       },

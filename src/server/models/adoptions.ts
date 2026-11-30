@@ -273,12 +273,14 @@ export interface AdopterAdoption {
   petId: number;
   petName: string;
   shelterName: string;
+  /** T-62 */
+  shelterLogoUrl: string | null;
   requestedAt: Date;
 }
 
 export async function selectAdopterAdoptions(db: Db, adopterId: number): Promise<AdopterAdoption[]> {
   const { rows } = await db.query<AdopterAdoption>(
-    `SELECT ad.id, ad.status, ad.pet_id AS "petId", p.name AS "petName", s.name AS "shelterName", ad.created_at AS "requestedAt"
+    `SELECT ad.id, ad.status, ad.pet_id AS "petId", p.name AS "petName", s.name AS "shelterName", s.logo_path AS "shelterLogoUrl", ad.created_at AS "requestedAt"
        FROM "Adoption" ad
        JOIN "Pet"     p ON p.id = ad.pet_id
        JOIN "Shelter" s ON s.user_id = p.shelter_id

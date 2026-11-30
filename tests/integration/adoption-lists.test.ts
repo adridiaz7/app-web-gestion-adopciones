@@ -44,8 +44,8 @@ describe("T-32 CU-21 GET /api/adopter/adoptions", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.adoptions).toEqual([
-      { id: second, status: "APPROVED", petId: expect.any(Number), petName: "Luna", shelterName: "Huellas", requestedAt: expect.any(String) },
-      { id: first, status: "CANCELLED", petId: expect.any(Number), petName: "Toby", shelterName: "Huellas", requestedAt: expect.any(String) },
+      { id: second, status: "APPROVED", petId: expect.any(Number), petName: "Luna", shelterName: "Huellas", shelterLogoUrl: null, requestedAt: expect.any(String) },
+      { id: first, status: "CANCELLED", petId: expect.any(Number), petName: "Toby", shelterName: "Huellas", shelterLogoUrl: null, requestedAt: expect.any(String) },
     ]);
   });
 });

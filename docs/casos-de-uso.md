@@ -9,7 +9,7 @@
 
 | Actor | Descripción |
 |---|---|
-| **Usuario no registrado** | Persona sin cuenta o sin sesión iniciada. Solo puede ver la galería de mascotas y registrarse. |
+| **Usuario no registrado** | Persona sin cuenta o sin sesión iniciada. Solo puede ver la galería de mascotas y el listado de protectoras, y registrarse. |
 | **Adoptante** | Persona registrada que busca una mascota para adoptar. |
 | **Protectora** | Asociación registrada que publica mascotas y gestiona el proceso. Una única cuenta para todo su personal. |
 | **Administrador** | Usuario que vela por el buen funcionamiento y el equilibrio de la plataforma. |
@@ -211,9 +211,11 @@ El nombre y el CIF de la protectora no se pueden modificar, porque son los datos
 
 **CU-13 · Buscar protectoras**
 
-**Actor:** Adoptante
+**Actor:** Adoptante, Usuario no registrado
 
 **Objetivo:** Encontrar protectoras, por ejemplo por provincia, y ver su perfil y sus mascotas.
+- **Adoptante:** puede abrir el perfil de cada protectora y ver sus mascotas.
+- **Usuario no registrado:** solo ve las tarjetas. Al pulsar una, se le invita a registrarse.
 
 **Excepciones:**
 - No hay protectoras que cumplan los filtros.

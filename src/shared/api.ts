@@ -241,6 +241,8 @@ export interface GalleryPet {
   /** The main photo (RN-51), or null without photos. */
   photoUrl: string | null;
   shelterName: string;
+  /** T-62: the shelter's logo, or null. */
+  shelterLogoUrl: string | null;
   provinceName: string;
 }
 
@@ -282,7 +284,7 @@ export interface PetProfile {
   specialNeeds: string | null;
   /** In order; the first is the main one (RN-51). */
   photos: PetPhoto[];
-  shelter: { id: number; name: string; locality: string; provinceName: string };
+  shelter: { id: number; name: string; logoUrl: string | null; locality: string; provinceName: string };
 }
 
 export interface PetProfileResponse {
@@ -459,6 +461,8 @@ export interface RequestedVisit {
   startsAt: string;
   endsAt: string;
   shelterName: string;
+  /** T-62: the shelter's logo, or null. */
+  shelterLogoUrl: string | null;
   shelterAddress: string;
 }
 
@@ -492,6 +496,8 @@ export interface AdopterVisit {
   photoUrl: string | null;
   shelterId: number;
   shelterName: string;
+  /** T-62: the shelter's logo, or null. */
+  shelterLogoUrl: string | null;
   startsAt: string;
   endsAt: string;
   /** RN-96 */
@@ -512,6 +518,8 @@ export interface AdopterVisit {
 export interface ShelterQuota {
   shelterId: number;
   shelterName: string;
+  /** T-62: the shelter's logo, or null. */
+  shelterLogoUrl: string | null;
   used: number;
   limit: number;
   /** RN-90: months of the moving window. */
@@ -596,6 +604,8 @@ export interface ConversationSummary {
   id: number;
   /** RN-13: "Usuario eliminado" if the other party deleted their account. */
   otherName: string;
+  /** T-62: the logo of the conversation's shelter, or null (for both parties). */
+  shelterLogoUrl: string | null;
   lastMessage: string | null;
   lastMessageAt: string | null;
   unread: number;
@@ -625,6 +635,8 @@ export interface ConversationMessagesResponse {
   conversation: {
     id: number;
     otherName: string;
+    /** T-62: the logo of the conversation's shelter, or null (for both parties). */
+    shelterLogoUrl: string | null;
     canWrite: boolean;
     /** RN-198, RN-13: fixed notice, or null. */
     notice: string | null;
@@ -727,7 +739,7 @@ export interface ShelterAdopterResponse {
 
 /** CU-21 · GET /api/adopter/adoptions */
 export interface AdopterAdoptionsResponse {
-  adoptions: { id: number; status: string; petId: number; petName: string; shelterName: string; requestedAt: string }[];
+  adoptions: { id: number; status: string; petId: number; petName: string; shelterName: string; shelterLogoUrl: string | null; requestedAt: string }[];
 }
 
 /** CU-22, CU-28 · a pet with PENDING adoptions waiting for the shelter's decision. */

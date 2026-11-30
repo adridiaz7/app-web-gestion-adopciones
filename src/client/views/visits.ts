@@ -8,6 +8,7 @@ import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { openReplaceDialog, openRescheduleDialog } from "../components/visit-request.js";
 import { h, mount, queryParam } from "../dom.js";
@@ -76,7 +77,7 @@ function adoptionList(adoptions: AdopterAdoptionsResponse["adoptions"], onCancel
       return h(
         "article",
         { class: "card visit-row" },
-        h("div", {}, h("a", { href: `/mascotas/${String(adoption.petId)}` }, h("strong", {}, adoption.petName)), h("p", { class: "muted" }, adoption.shelterName)),
+        h("div", {}, h("a", { href: `/mascotas/${String(adoption.petId)}` }, h("strong", {}, adoption.petName)), h("p", { class: "muted" }, shelterName(adoption.shelterName, adoption.shelterLogoUrl))),
         h("div", {}, h("p", { class: "muted" }, `Solicitada el ${DATE.format(new Date(adoption.requestedAt))}`)),
         statusBadge("adoption", adoption.status, ADOPTION_STATUS_LABELS[adoption.status] ?? adoption.status),
         side,
@@ -93,7 +94,7 @@ function quotaCard(quota: ShelterQuota): HTMLElement {
     return h(
       "article",
       { class: "card quota-card" },
-      h("p", { class: "overline" }, quota.shelterName),
+      h("p", { class: "quota-card__shelter" }, shelterName(quota.shelterName, quota.shelterLogoUrl)),
       h("p", {}, h("strong", {}, "No puedes solicitar visitas")),
       h("p", { class: "muted" }, "Tienes una visita no asistida en esta protectora."),
     );
@@ -106,7 +107,7 @@ function quotaCard(quota: ShelterQuota): HTMLElement {
   return h(
     "article",
     { class: "card quota-card" },
-    h("p", { class: "overline" }, quota.shelterName),
+    h("p", { class: "quota-card__shelter" }, shelterName(quota.shelterName, quota.shelterLogoUrl)),
     h("div", { class: "quota-card__bars", "aria-hidden": "true" }, ...bars),
     h("p", {}, h("strong", {}, `${String(quota.used)} de ${String(quota.limit)} visitas usadas`)),
     h("p", { class: "muted" }, `En los últimos ${String(quota.windowMonths)} meses${next}`),
@@ -215,7 +216,7 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
     visit.photoUrl
       ? h("img", { class: "visit-row__photo", src: visit.photoUrl, alt: "" })
       : petPlaceholder("visit-row__photo pet-card__photo--empty"),
-    h("div", {}, h("a", { href: `/mascotas/${String(visit.petId)}` }, h("strong", {}, visit.petName)), h("p", { class: "muted" }, visit.shelterName)),
+    h("div", {}, h("a", { href: `/mascotas/${String(visit.petId)}` }, h("strong", {}, visit.petName)), h("p", { class: "muted" }, shelterName(visit.shelterName, visit.shelterLogoUrl))),
     h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
     statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
     side,

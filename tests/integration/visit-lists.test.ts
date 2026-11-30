@@ -56,6 +56,7 @@ describe("T-24 CU-21 GET /api/adopter/visits", () => {
         photoUrl: null,
         shelterId: shelter.id,
         shelterName: "Huellas",
+        shelterLogoUrl: null,
         startsAt: sooner.toISOString(),
         endsAt: new Date(sooner.getTime() + HOUR).toISOString(),
         rejectionReason: null,
@@ -98,8 +99,8 @@ describe("T-24 CU-21 GET /api/adopter/visits", () => {
     const res = await get("/api/adopter/visits", adopter.id);
 
     expect(res.body.quotas).toEqual([
-      { shelterId: other.id, shelterName: "Bigotes", used: 0, limit: 3, windowMonths: 3, nextPlaceAt: null, noShow: false },
-      { shelterId: shelter.id, shelterName: "Huellas", used: 2, limit: 3, windowMonths: 3, nextPlaceAt: await plusMonths(oldest, 3), noShow: false },
+      { shelterId: other.id, shelterName: "Bigotes", shelterLogoUrl: null, used: 0, limit: 3, windowMonths: 3, nextPlaceAt: null, noShow: false },
+      { shelterId: shelter.id, shelterName: "Huellas", shelterLogoUrl: null, used: 2, limit: 3, windowMonths: 3, nextPlaceAt: await plusMonths(oldest, 3), noShow: false },
     ]);
   });
 

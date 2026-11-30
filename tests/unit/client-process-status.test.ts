@@ -18,6 +18,7 @@ function visit(overrides: Partial<AdopterVisit>): AdopterVisit {
     photoUrl: null,
     shelterId: 5,
     shelterName: "Protectora Lagun",
+    shelterLogoUrl: null,
     startsAt: "2026-11-30T09:00:00Z",
     endsAt: "2026-11-30T10:00:00Z",
     rejectionReason: null,
@@ -31,7 +32,7 @@ function visit(overrides: Partial<AdopterVisit>): AdopterVisit {
 }
 
 function adoption(status: string, overrides: Partial<Adoption> = {}): Adoption {
-  return { id: 20, status, petId: 1, petName: "Luna", shelterName: "Protectora Lagun", requestedAt: "2026-11-20T11:00:00Z", ...overrides };
+  return { id: 20, status, petId: 1, petName: "Luna", shelterName: "Protectora Lagun", shelterLogoUrl: null, requestedAt: "2026-11-20T11:00:00Z", ...overrides };
 }
 
 const completed = (deadline: string) =>

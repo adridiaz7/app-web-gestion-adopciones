@@ -62,7 +62,7 @@ describe("T-29 CU-33 conversations", () => {
 
     expect(forAdopter.status).toBe(200);
     expect(forAdopter.body.conversations).toEqual([
-      { id, otherName: "Refugio Esperanza", lastMessage: null, lastMessageAt: null, unread: 0, canWrite: true },
+      { id, otherName: "Refugio Esperanza", shelterLogoUrl: null, lastMessage: null, lastMessageAt: null, unread: 0, canWrite: true },
     ]);
     expect(forShelter.body.conversations).toEqual([expect.objectContaining({ id, otherName: expect.any(String), canWrite: true })]);
     const { rows } = await getPool().query(`SELECT 1 FROM "Conversation"`);
@@ -104,7 +104,7 @@ describe("T-29 CU-33 messages", () => {
       [true, "Hola, ¿puedo llevar a mis hijos a la visita?"],
       [false, "¡Claro!"],
     ]);
-    expect(res.body.conversation).toEqual({ id, otherName: "Refugio Esperanza", canWrite: true, notice: null });
+    expect(res.body.conversation).toEqual({ id, otherName: "Refugio Esperanza", shelterLogoUrl: null, canWrite: true, notice: null });
   });
 
   it("RN-138: opening the conversation records when the other party's messages are read", async () => {

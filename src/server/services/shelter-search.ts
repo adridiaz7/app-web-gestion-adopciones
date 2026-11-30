@@ -22,7 +22,7 @@ export interface ShelterPage {
 }
 
 /** CU-13, RN-69: search for shelters; only validated and not suspended ones (RN-24). */
-export async function searchShelters(viewer: Viewer, filters: ShelterSearchFilters): Promise<ShelterCard[]> {
+export async function searchShelters(viewer: Viewer | undefined, filters: ShelterSearchFilters): Promise<ShelterCard[]> {
   return selectShelters(getPool(), adopterOf(viewer), filters);
 }
 

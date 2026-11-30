@@ -6,6 +6,8 @@ export interface ConversationForUser {
   adopterId: number;
   shelterId: number;
   otherName: string;
+  /** T-62: the logo of the conversation's shelter, or null. */
+  shelterLogoUrl: string | null;
   /** RN-13: the other party deleted their account. */
   otherDeleted: boolean;
   /** RN-136, RN-198: whether the pair has an active block (blockEndsAt null: permanent). */
@@ -16,6 +18,7 @@ export interface ConversationForUser {
 const CONVERSATION_COLUMNS = `
   c.id, c.adopter_id AS "adopterId", c.shelter_id AS "shelterId",
   CASE WHEN $1 = c.adopter_id THEN s.name ELSE a.first_name || ' ' || a.last_name END AS "otherName",
+  s.logo_path AS "shelterLogoUrl",
   (CASE WHEN $1 = c.adopter_id THEN su.deleted_at ELSE au.deleted_at END) IS NOT NULL AS "otherDeleted",
   b.id IS NOT NULL AS blocked, b.ends_at AS "blockEndsAt"`;
 const CONVERSATION_FROM = `

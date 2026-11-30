@@ -60,7 +60,7 @@
 
 | ID | Regla |
 |---|---|
-| RN-187 | Un usuario no registrado **solo puede ver la galería de mascotas** (fotos y datos básicos de las tarjetas, con los mismos filtros que el adoptante). No puede abrir la ficha de una mascota, usar el modo descubrir, guardar favoritos, buscar protectoras ni solicitar visitas. Al pulsar una tarjeta se le invita a registrarse. |
+| RN-187 | Un usuario no registrado **solo puede ver la galería de mascotas y el listado de protectoras** (fotos y datos básicos de las tarjetas, con los mismos filtros que el adoptante). No puede abrir la ficha de una mascota ni la página de una protectora, usar el modo descubrir, guardar favoritos ni solicitar visitas. Al pulsar una tarjeta se le invita a registrarse. *(Ampliada el 30/11/2026 por decisión del responsable: antes no podía ver las protectoras.)* |
 | RN-188 | Las fichas de las mascotas **solo son accesibles con una sesión iniciada**. No existen enlaces públicos para compartir una ficha. |
 
 ### Acceso y sesiones

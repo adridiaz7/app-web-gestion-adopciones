@@ -1,4 +1,4 @@
-import type { BreedsResponse, GalleryPet, ProvincesResponse } from "../../shared/api.js";
+import type { BreedsResponse, GalleryPet, ProvincesResponse, ShelterCard } from "../../shared/api.js";
 import { currentUser, getProvinces, type SessionUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { listFavorites } from "../api/favorites.js";
@@ -11,6 +11,9 @@ import { icon, type IconName } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { provinceCombobox } from "../components/province-combobox.js";
+import { searchSegment } from "../components/search-bar.js";
+import { shelterAvatar, shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { galleryQueryString, type GalleryFilterValues } from "../gallery-query.js";
@@ -24,14 +27,21 @@ type Option = [value: string, label: string];
 function filterSelect(name: keyof GalleryFilterValues, label: string, anyLabel: string, options: Option[]): HTMLSelectElement {
   return h(
     "select",
-    { name, class: "filter-select", "aria-label": label },
+    { name, class: "search-bar__select", "aria-label": label },
     h("option", { value: "" }, anyLabel),
     ...options.map(([value, text]) => h("option", { value }, text)),
   );
 }
 
 /** RN-187: a visitor who taps a card is invited to sign up, with that pet in view. */
-function signUpDialog(): { dialog: HTMLDialogElement; open: (pet: GalleryPet) => void } {
+interface SignUpDialog {
+  dialog: HTMLDialogElement;
+  open: (pet: GalleryPet) => void;
+  /** T-63: the same invitation for a shelter card, with its logo as the picture. */
+  openWith: (name: string, picture: Node) => void;
+}
+
+function signUpDialog(): SignUpDialog {
   const media = h("div", { class: "signup-dialog__media" });
   const title = h("h2", { class: "modal__title", id: "signup-dialog-title" }, "");
   const later = h("button", { type: "button", class: "signup-dialog__later" }, "Ahora no");
@@ -58,16 +68,19 @@ function signUpDialog(): { dialog: HTMLDialogElement; open: (pet: GalleryPet) =>
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  const open = (pet: GalleryPet): void => {
-    media.replaceChildren(
+  const openWith = (name: string, picture: Node): void => {
+    media.replaceChildren(picture);
+    title.textContent = `Para conocer a ${name}, crea tu cuenta`;
+    dialog.showModal();
+  };
+  const open = (pet: GalleryPet): void =>
+    openWith(
+      pet.name,
       pet.photoUrl
         ? h("img", { class: "signup-dialog__photo", src: pet.photoUrl, alt: "" })
         : petPlaceholder("signup-dialog__photo pet-card__photo--empty"),
     );
-    title.textContent = `Para conocer a ${pet.name}, crea tu cuenta`;
-    dialog.showModal();
-  };
-  return { dialog, open };
+  return { dialog, open, openWith };
 }
 
 /** With a session the card opens the profile (CU-11); without one, `onOpen` invites to sign up (RN-187). */
@@ -82,7 +95,7 @@ export function petCard(pet: GalleryPet, onOpen: ((pet: GalleryPet) => void) | n
     h("p", { class: "muted" }, pet.breedName),
     h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
     // Inside a shelter's own page the place would only repeat the page (flow 2).
-    showPlace ? h("p", { class: "pet-card__place" }, `${pet.provinceName} · ${pet.shelterName}`) : null,
+    showPlace ? h("p", { class: "pet-card__place" }, shelterName(pet.shelterName, pet.shelterLogoUrl), h("span", {}, ` · ${pet.provinceName}`)) : null,
   );
   // The card is always a link whose text is its content; a visitor gets the invitation instead of the profile.
   const card = h("a", { class: "card pet-card pet-card--button", href: `/mascotas/${String(pet.id)}` }, photo, body);
@@ -113,53 +126,50 @@ interface GalleryParts {
   results: Node[];
 }
 
-/** The filter bar and the results, which reload on every change. */
-function galleryContent(catalogue: BreedsResponse, provinces: ProvincesResponse, user: SessionUser | null): GalleryParts {
-  const visitor = !user;
-  const breed = filterSelect("breedId", "Raza", "Raza: todas", []);
-  const province = filterSelect(
-    "provinceId",
-    "Provincia",
-    "Provincia: todas",
-    provinces.provinces.map((p) => [String(p.id), p.name]),
-  );
+/** The filter bar and the results, which reload on every change. `signUp` is the visitor's invitation (RN-187). */
+function galleryContent(
+  catalogue: BreedsResponse,
+  provinces: ProvincesResponse,
+  user: SessionUser | null,
+  signUp: SignUpDialog | null,
+): GalleryParts {
+  // 30/11 · One rounded bar, as in docs/ux-ui/landing.png: Especie, Provincia and Tamaño in sight, the rest
+  // under "Más filtros". The same bar for visitors and users with a session.
+  const breed = filterSelect("breedId", "Raza", "Todas", []);
+  const province = provinceCombobox("provinceId", provinces.provinces);
+  const size = filterSelect("size", "Tamaño", "Cualquiera", Object.entries(SIZE_LABELS));
   const others = [
-    filterSelect("size", "Tamaño", "Tamaño: todos", Object.entries(SIZE_LABELS)),
-    filterSelect("sex", "Sexo", "Sexo: todos", Object.entries(SEX_LABELS)),
-    filterSelect("minAgeMonths", "Edad mínima", "Edad mínima: sin límite", AGE_CHOICES),
-    filterSelect("maxAgeMonths", "Edad máxima", "Edad máxima: sin límite", AGE_CHOICES),
+    breed,
+    filterSelect("sex", "Sexo", "Cualquiera", Object.entries(SEX_LABELS)),
+    filterSelect("minAgeMonths", "Edad mínima", "Sin límite", AGE_CHOICES),
+    filterSelect("maxAgeMonths", "Edad máxima", "Sin límite", AGE_CHOICES),
   ];
-
-  // Flow 1: the visitor sees only Especie and Provincia; the rest wait under "Más filtros".
-  const species = visitor
-    ? speciesChips(catalogue)
-    : filterSelect(
-        "speciesId",
-        "Especie",
-        "Especie: todas",
-        catalogue.species.map((s) => [String(s.id), s.name]),
-      );
-  const form = visitor
-    ? h(
-        "form",
-        { class: "filter-bar filter-bar--public", "aria-label": "Filtros" },
-        species,
-        province,
-        h(
-          "details",
-          { class: "more-filters" },
-          h("summary", { class: "more-filters__toggle" }, icon("settings", 18), "Más filtros"),
-          h("div", { class: "more-filters__body" }, breed, ...others),
-        ),
-      )
-    : h("form", { class: "filter-bar", "aria-label": "Filtros" }, species, breed, ...others, province);
+  const species = speciesChips(catalogue);
+  const more = h(
+    "details",
+    { class: "search-bar__more" },
+    h("summary", { class: "search-bar__more-toggle" }, icon("settings", 18), "Más filtros"),
+    h(
+      "div",
+      { class: "search-bar__panel" },
+      ...others.map((select) => searchSegment(select.getAttribute("aria-label") ?? "", select)),
+    ),
+  );
+  const form = h(
+    "form",
+    { class: "search-bar", "aria-label": "Filtros" },
+    searchSegment("Especie", species),
+    searchSegment("Provincia", province.root, province.input),
+    searchSegment("Tamaño", size),
+    more,
+  );
 
   const chosenSpecies = (): string => String(new FormData(form).get("speciesId") ?? "");
   const fillBreeds = (): void => {
     const value = chosenSpecies();
     const chosen = catalogue.species.filter((s) => value === "" || String(s.id) === value);
     breed.replaceChildren(
-      h("option", { value: "" }, "Raza: todas"),
+      h("option", { value: "" }, "Todas"),
       ...chosen.flatMap((s) => s.breeds.map((b) => h("option", { value: String(b.id) }, b.name))),
     );
   };
@@ -171,19 +181,33 @@ function galleryContent(catalogue: BreedsResponse, provinces: ProvincesResponse,
       if (control instanceof HTMLInputElement && control.type === "radio") control.checked = control.value === value;
       else if (control.name !== "breedId") control.value = value;
     }
+    province.setValue(initial.get("provinceId") ?? "");
     fillBreeds();
     breed.value = initial.get("breedId") ?? "";
   };
   restore();
-  const more = form.querySelector("details");
   // With one of the hidden filters in use, "Más filtros" starts open.
-  if (more && (breed.value !== "" || others.some((select) => select.value !== ""))) more.setAttribute("open", "");
+  if (others.some((select) => select.value !== "")) more.setAttribute("open", "");
+  // The panel floats over the cards, so a click outside or Esc closes it (the listeners leave with the page).
+  const closeMore = (event: Event): void => {
+    if (!more.isConnected) {
+      document.removeEventListener("click", closeMore);
+      document.removeEventListener("keydown", closeMore);
+      return;
+    }
+    if (!more.open) return;
+    if (event instanceof KeyboardEvent ? event.key === "Escape" : !more.contains(event.target as Node)) {
+      more.open = false;
+      if (event instanceof KeyboardEvent) more.querySelector("summary")?.focus();
+    }
+  };
+  document.addEventListener("click", closeMore);
+  document.addEventListener("keydown", closeMore);
 
   const count = h("p", { class: "gallery-count", "aria-live": "polite" }, "");
   const clear = h("button", { type: "button", class: "filter-clear", hidden: true }, "Quitar filtros");
-  form.append(clear);
+  const filters = h("div", { class: "search-bar-row" }, form, clear);
   const grid = h("div", { class: "pet-grid" });
-  const signUp = visitor ? signUpDialog() : null;
   // RN-187: visitors get the invitation; users with a session open the profile.
   const onOpen = signUp ? signUp.open : null;
 
@@ -249,12 +273,13 @@ function galleryContent(catalogue: BreedsResponse, provinces: ProvincesResponse,
       if (control instanceof HTMLInputElement && control.type === "radio") control.checked = control.value === "";
       else control.value = "";
     }
+    province.setValue("");
     fillBreeds();
     void load();
   });
   void load();
 
-  return { filters: form, count, results: [message, grid, ...(signUp ? [signUp.dialog] : [])] };
+  return { filters, count, results: [message, grid] };
 }
 
 /** Flow 1: the three steps of adopting through Lagun, each with its own icon. */
@@ -318,7 +343,7 @@ function publicInvitation(): HTMLElement {
       "div",
       { class: "public-cta__actions" },
       // One orange per screen: the header already carries "Crear cuenta" in apricot.
-      h("a", { class: "button button--secondary", href: "/registro/adoptante" }, "Crear cuenta"),
+      h("a", { class: "button button--secondary", href: "/registro" }, "Crear cuenta"),
       h("a", { class: "link", href: "/iniciar-sesion" }, "Ya tengo cuenta"),
     ),
   );
@@ -328,11 +353,13 @@ function publicInvitation(): HTMLElement {
 export async function renderGallery(root: HTMLElement): Promise<void> {
   const user = await currentUser();
 
+  // The invitation lives outside the gallery: it works in both tabs, even if the gallery fails to load.
+  const signUp = user ? null : signUpDialog();
   let parts: GalleryParts | null = null;
   let failure: Node | null = null;
   try {
     const [catalogue, provinces] = await Promise.all([getBreeds(), getProvinces()]);
-    parts = galleryContent(catalogue, provinces, user);
+    parts = galleryContent(catalogue, provinces, user, signUp);
   } catch (error) {
     failure = notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar la galería.");
   }
@@ -370,27 +397,92 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
           { class: "public-page__actions", "aria-label": "Cuenta" },
           h("a", { class: "public-page__shelter-link", href: "/registro/protectora" }, "¿Eres una protectora?"),
           h("a", { class: "button button--secondary button--small", href: "/iniciar-sesion" }, "Iniciar sesión"),
-          h("a", { class: "button button--primary button--small", href: "/registro/adoptante" }, "Crear cuenta"),
+          h("a", { class: "button button--primary button--small", href: "/registro" }, "Crear cuenta"),
         ),
       ),
       h(
         "main",
         { class: "public-page__main" },
         publicHero(photos),
-        h(
-          "section",
-          { class: "public-gallery", "aria-labelledby": "public-gallery-title" },
-          h(
-            "div",
-            { class: "public-gallery__head" },
-            h("h2", { class: "public-gallery__title", id: "public-gallery-title" }, "Mascotas en adopción"),
-            parts ? parts.count : null,
-          ),
-          ...(parts ? [parts.filters, ...parts.results] : [failure as Node]),
-        ),
+        publicExplore(parts, failure, signUp ?? signUpDialog()),
         publicInvitation(),
       ),
     ),
+  );
+}
+
+/**
+ * T-63 · The visitor explores pets or shelters (RN-187), in two tabs. The shelters load the first time
+ * their tab opens; a card of either kind invites to sign up.
+ */
+function publicExplore(parts: GalleryParts | null, failure: Node | null, signUp: SignUpDialog): HTMLElement {
+  const title = h("h2", { class: "public-gallery__title", id: "public-gallery-title" }, "Mascotas en adopción");
+  const petsPanel = h(
+    "div",
+    { class: "public-gallery__panel", id: "public-panel-pets", role: "tabpanel", "aria-labelledby": "public-tab-pets" },
+    ...(parts ? [parts.filters, ...parts.results] : [failure as Node]),
+  );
+  const sheltersPanel = h("div", {
+    class: "public-gallery__panel",
+    id: "public-panel-shelters",
+    role: "tabpanel",
+    "aria-labelledby": "public-tab-shelters",
+    hidden: true,
+  });
+  const tab = (key: "pets" | "shelters", label: string): HTMLButtonElement =>
+    h(
+      "button",
+      { type: "button", class: "tabs__tab", role: "tab", id: `public-tab-${key}`, "aria-controls": `public-panel-${key}` },
+      label,
+    );
+  const tabs = { pets: tab("pets", "Mascotas"), shelters: tab("shelters", "Protectoras") };
+  let sheltersLoaded = false;
+
+  const loadShelters = async (): Promise<void> => {
+    sheltersLoaded = true;
+    try {
+      const [{ shelterSearchContent }, provinces] = await Promise.all([import("./shelters.js"), getProvinces()]);
+      const invite = (shelter: ShelterCard): void => signUp.openWith(shelter.name, shelterAvatar(shelter.name, shelter.logoUrl, "large"));
+      sheltersPanel.replaceChildren(...shelterSearchContent(provinces, invite));
+    } catch (error) {
+      sheltersPanel.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se han podido cargar las protectoras."));
+    }
+  };
+
+  const select = (key: "pets" | "shelters", focus = false): void => {
+    for (const [name, button] of Object.entries(tabs)) {
+      const on = name === key;
+      button.setAttribute("aria-selected", String(on));
+      button.tabIndex = on ? 0 : -1;
+      if (on && focus) button.focus();
+    }
+    petsPanel.hidden = key !== "pets";
+    sheltersPanel.hidden = key !== "shelters";
+    title.textContent = key === "pets" ? "Mascotas en adopción" : "Protectoras";
+    if (parts) parts.count.hidden = key !== "pets";
+    if (key === "shelters" && !sheltersLoaded) void loadShelters();
+  };
+  for (const [key, button] of Object.entries(tabs) as ["pets" | "shelters", HTMLButtonElement][]) {
+    button.addEventListener("click", () => select(key));
+    // Arrows move between the two tabs, as in any tab list.
+    button.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        select(key === "pets" ? "shelters" : "pets", true);
+      }
+    });
+  }
+  select("pets");
+
+  return h(
+    "section",
+    { class: "public-gallery", "aria-labelledby": "public-gallery-title" },
+    h("div", { class: "public-gallery__head" }, title, parts ? parts.count : null),
+    h("div", { class: "tabs public-gallery__tabs", role: "tablist", "aria-label": "Qué quieres ver" }, tabs.pets, tabs.shelters),
+    petsPanel,
+    sheltersPanel,
+    // Outside both panels: inside a hidden panel the modal would open invisible.
+    signUp.dialog,
   );
 }
 

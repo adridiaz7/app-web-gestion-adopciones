@@ -11,6 +11,7 @@ import { onSubmit, submitButton, textValue } from "../components/form.js";
 import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { shelterName } from "../components/shelter-avatar.js";
 import { h, mount } from "../dom.js";
 import { navigate, type RouteParams } from "../router.js";
 
@@ -255,7 +256,7 @@ export async function renderAdoptionRequest(root: HTMLElement, params: RoutePara
       h(
         "div",
         {},
-        h("p", { class: "adoption-head__pet" }, `${pet.name} · ${pet.shelter.name}`),
+        h("p", { class: "adoption-head__pet" }, `${pet.name} · `, shelterName(pet.shelter.name, pet.shelter.logoUrl)),
         visit ? h("p", { class: "muted" }, `Visitaste a ${pet.name} el ${DAY.format(new Date(visit.startsAt))}.`) : null,
       ),
     );

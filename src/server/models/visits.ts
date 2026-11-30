@@ -105,13 +105,15 @@ export interface RequestedVisit {
   startsAt: Date;
   endsAt: Date;
   shelterName: string;
+  /** T-62 */
+  shelterLogoUrl: string | null;
   shelterAddress: string;
 }
 
 export async function selectRequestedVisit(db: Db, visitId: number): Promise<RequestedVisit | null> {
   const { rows } = await db.query<RequestedVisit>(
     `SELECT v.id, v.status, v.pet_id AS "petId", p.name AS "petName", v.slot_id AS "slotId",
-            vs.starts_at AS "startsAt", vs.ends_at AS "endsAt", s.name AS "shelterName",
+            vs.starts_at AS "startsAt", vs.ends_at AS "endsAt", s.name AS "shelterName", s.logo_path AS "shelterLogoUrl",
             s.address || ', ' || s.locality || ' (' || pv.name || ')' AS "shelterAddress"
        FROM "Visit" v
        JOIN "Pet"        p  ON p.id = v.pet_id
@@ -218,6 +220,8 @@ export interface AdopterVisit {
   photoUrl: string | null;
   shelterId: number;
   shelterName: string;
+  /** T-62 */
+  shelterLogoUrl: string | null;
   startsAt: Date;
   endsAt: Date;
   rejectionReason: string | null;
@@ -234,7 +238,7 @@ export async function selectAdopterVisits(db: Db, adopterId: number, validityMon
   const { rows } = await db.query<AdopterVisit>(
     `SELECT v.id, v.status, v.pet_id AS "petId", p.name AS "petName",
             (SELECT ph.path FROM "Pet_photo" ph WHERE ph.pet_id = p.id ORDER BY ph.position LIMIT 1) AS "photoUrl",
-            v.shelter_id AS "shelterId", s.name AS "shelterName", vs.starts_at AS "startsAt", vs.ends_at AS "endsAt",
+            v.shelter_id AS "shelterId", s.name AS "shelterName", s.logo_path AS "shelterLogoUrl", vs.starts_at AS "startsAt", vs.ends_at AS "endsAt",
             v.rejection_reason AS "rejectionReason", v.cancelled_by AS "cancelledBy", v.void_reason AS "voidReason",
             CASE WHEN v.status = 'COMPLETED' THEN ${adoptionDeadlineSql("vs", "$2")} END AS "adoptionDeadline",
             CASE WHEN v.status = 'PENDING' THEN ${respondBySql("v", "$3")} END AS "respondBy"
@@ -253,14 +257,16 @@ export async function selectAdopterVisits(db: Db, adopterId: number, validityMon
 export interface ShelterQuotaRow {
   shelterId: number;
   shelterName: string;
+  /** T-62 */
+  shelterLogoUrl: string | null;
   /** When each visit that still counts stops counting, soonest first. */
   countsUntil: Date[];
   noShow: boolean;
 }
 
 export async function selectAdopterQuotas(db: Db, adopterId: number, windowMonths: number): Promise<ShelterQuotaRow[]> {
-  const { rows } = await db.query<{ shelterId: number; shelterName: string; countsUntil: string[]; noShow: boolean }>(
-    `SELECT v.shelter_id AS "shelterId", s.name AS "shelterName",
+  const { rows } = await db.query<{ shelterId: number; shelterName: string; shelterLogoUrl: string | null; countsUntil: string[]; noShow: boolean }>(
+    `SELECT v.shelter_id AS "shelterId", s.name AS "shelterName", s.logo_path AS "shelterLogoUrl",
             coalesce(array_agg(vs.starts_at + make_interval(months => $2) ORDER BY vs.starts_at)
                        FILTER (WHERE v.status IN ('CONFIRMED', 'COMPLETED')
                                  AND vs.starts_at > now() - make_interval(months => $2)), '{}') AS "countsUntil",
@@ -269,7 +275,7 @@ export async function selectAdopterQuotas(db: Db, adopterId: number, windowMonth
        JOIN "Visit_slot" vs ON vs.id = v.slot_id
        JOIN "Shelter"    s  ON s.user_id = v.shelter_id
       WHERE v.adopter_id = $1
-      GROUP BY v.shelter_id, s.name
+      GROUP BY v.shelter_id, s.name, s.logo_path
       ORDER BY s.name, v.shelter_id`,
     [adopterId, windowMonths],
   );

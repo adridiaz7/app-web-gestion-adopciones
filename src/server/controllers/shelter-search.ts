@@ -26,9 +26,8 @@ const idParamsSchema = z.object({
     .max(Number.MAX_SAFE_INTEGER, { error: INVALID_SHELTER }),
 });
 
-/** CU-13 · GET /api/shelters: only with a session (RN-187). */
+/** CU-13 · GET /api/shelters: public (RN-187, T-63); with a session, the adopter's blocks apply (RN-77). */
 export const getShelters: RequestHandler = async (req, res) => {
-  if (!req.user) throw new UnauthorizedError();
   const filters = filtersSchema.parse(req.query);
   const body: SheltersResponse = { shelters: await searchShelters(req.user, filters) };
   res.json(body);

@@ -71,7 +71,7 @@ describe("T-15 CU-11 GET /api/pets/:id", () => {
         { id: expect.any(Number), url: "/uploads/1.png", position: 1 },
         { id: expect.any(Number), url: "/uploads/2.png", position: 2 },
       ],
-      shelter: { id: shelter.id, name: "Huellas", locality: "Donostia", provinceName: "Valencia/València" },
+      shelter: { id: shelter.id, name: "Huellas", logoUrl: null, locality: "Donostia", provinceName: "Valencia/València" },
     });
   });
 

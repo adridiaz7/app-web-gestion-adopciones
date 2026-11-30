@@ -332,6 +332,8 @@ export async function cancelVisitByShelter(shelterId: number, visitId: number): 
 export interface ShelterQuota {
   shelterId: number;
   shelterName: string;
+  /** T-62 */
+  shelterLogoUrl: string | null;
   used: number;
   limit: number;
   /** RN-90: months of the moving window. */
@@ -358,6 +360,7 @@ export async function listAdopterVisits(adopterId: number): Promise<{ visits: Ad
   const quotas = quotaRows.map((row) => ({
     shelterId: row.shelterId,
     shelterName: row.shelterName,
+    shelterLogoUrl: row.shelterLogoUrl,
     used: row.countsUntil.length,
     limit: rules.visitQuotaPerShelter,
     windowMonths: rules.visitQuotaWindowMonths,

@@ -69,6 +69,7 @@ describe("T-22 CU-23 POST /api/adopter/visits", () => {
       startsAt: startsAt.toISOString(),
       endsAt: new Date(startsAt.getTime() + HOUR).toISOString(),
       shelterName: "Huellas",
+      shelterLogoUrl: null,
       shelterAddress: expect.stringContaining("Calle Falsa 1"),
     });
     expect(await visitRows()).toEqual([{ adopter_id: adopter.id, pet_id: petId, slot_id: slotId, status: "PENDING" }]);

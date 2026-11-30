@@ -112,8 +112,8 @@
     },
     "tests/integration/adoption-lists.test.ts": {
       "feature": "T-32 Cancelar una adopcion, registrar la entrega y una devolucion",
-      "sha256": "b5889a0873edf76fc3d3d88f6f7262f85db6ed001b223659cea184749bc578a8",
-      "lockedAt": "2026-11-26T15:00:22.767Z"
+      "sha256": "d5ad1480ccf3d33b3dc5b3ecd28cd214fcd7854957d676806e75daf5ab3559bd",
+      "lockedAt": "2026-11-30T12:04:28.352Z"
     },
     "tests/integration/adoption-reminders.test.ts": {
       "feature": "T-33 Recordatorios de adopciones y entregas pendientes",
@@ -137,8 +137,8 @@
     },
     "tests/integration/chat.test.ts": {
       "feature": "T-51 Aviso de bloqueo neutro para el adoptante en el chat",
-      "sha256": "4e5694429071166515b286f52d7affa6b2107deaf38bcc524eac4420f39aa5d4",
-      "lockedAt": "2026-11-26T23:22:16.217Z"
+      "sha256": "e55940ad70026c4121269f269e40480ce0e28ad7f65f7d7cdbbadce1bb29f8b2",
+      "lockedAt": "2026-11-30T12:04:28.352Z"
     },
     "tests/integration/db-transaction.test.ts": {
       "feature": "T-02 Base de datos",
@@ -162,8 +162,8 @@
     },
     "tests/integration/gallery.test.ts": {
       "feature": "T-14 Galería con filtros",
-      "sha256": "99eb2fc4b396fbc3bb0a740e781f8a86b6a802e65e3465f72be38ffd93884fef",
-      "lockedAt": "2026-11-26T08:56:25.084Z"
+      "sha256": "e0c4a1376e0680ecb02020e34cb3ad06ce90ecd9a9ecfa6d5e3f131dad8ac0d8",
+      "lockedAt": "2026-11-30T12:04:28.352Z"
     },
     "tests/integration/health.test.ts": {
       "feature": "T-01 Esqueleto",
@@ -222,8 +222,8 @@
     },
     "tests/integration/pet-profile.test.ts": {
       "feature": "T-15 Ficha de la mascota",
-      "sha256": "c7631905b6c3f96a591b716c278ad780b0b09d72c7b591746f4fdd2dfe266a7e",
-      "lockedAt": "2026-11-26T08:56:25.230Z"
+      "sha256": "2333bc1201ed58e4566174e597f88cf5cbad264c088a51c1fae2cac24f7e7b63",
+      "lockedAt": "2026-11-30T12:04:28.352Z"
     },
     "tests/integration/pet-unlisting.test.ts": {
       "feature": "T-27 Dar de baja y reactivar una mascota",
@@ -239,6 +239,11 @@
       "feature": "T-09 Frontend base y pantallas de acceso",
       "sha256": "baf4e912cf3302ad1e6a29bd03660d6de27653b77dfe04d39c3d3eaf6539b1b9",
       "lockedAt": "2026-11-26T08:56:24.191Z"
+    },
+    "tests/integration/public-shelters.test.ts": {
+      "feature": "T-63 El visitante ve las protectoras; filtros en una barra",
+      "sha256": "a81c70143c07bf1737a7aeaf6d2473938cd46a3ef6ce86e0766e9271166a8213",
+      "lockedAt": "2026-11-30T14:53:09.285Z"
     },
     "tests/integration/recurring-slots.test.ts": {
       "feature": "T-21 Turnos recurrentes",
@@ -275,6 +280,11 @@
       "sha256": "90a5721990dd2f0c27554d96fdbba099ba4b0e4bdcd0f4f765814e28ebb1e714",
       "lockedAt": "2026-11-29T00:21:48.103Z"
     },
+    "tests/integration/shelter-logo.test.ts": {
+      "feature": "T-62 Logo de la protectora junto a su nombre",
+      "sha256": "0ae0dea303e0fb88a89b9d6d4f63233981f5707759eb18524d3fe00042b0be77",
+      "lockedAt": "2026-11-30T12:34:04.845Z"
+    },
     "tests/integration/shelter-pets.test.ts": {
       "feature": "T-12 Alta, edición y listado de mascotas",
       "sha256": "8aee9b43b4a58b28cd6140b8b3273b8dc040b68a4673f6e94196bb09c070457f",
@@ -287,8 +297,8 @@
     },
     "tests/integration/shelter-search.test.ts": {
       "feature": "T-16 Buscar protectoras y ver su perfil",
-      "sha256": "e68b56601719f5df186b08d20cfa682857a258e304bb788d45e414676732e17a",
-      "lockedAt": "2026-11-26T08:56:25.380Z"
+      "sha256": "e3b30054d6564ec1dffa961a924f353ea8dd27bcd1e611b6fde8cf80ad85a3a5",
+      "lockedAt": "2026-11-30T12:33:58.623Z"
     },
     "tests/integration/spa-static.test.ts": {
       "feature": "T-09 Frontend base y pantallas de acceso",
@@ -317,8 +327,8 @@
     },
     "tests/integration/visit-lists.test.ts": {
       "feature": "T-24 Mis visitas y bandeja de solicitudes",
-      "sha256": "67cf8bf4a91e7ad1fb0edb0de0539bf89c6598a53554e5fe91bb7be1dcf5f336",
-      "lockedAt": "2026-11-29T23:25:51.609Z"
+      "sha256": "c4a81d3db9e360c9f340490cce1aa9824fc772a0499b167d4fb71d7279cfb2cd",
+      "lockedAt": "2026-11-30T12:04:28.352Z"
     },
     "tests/integration/visit-reminders.test.ts": {
       "feature": "T-26 Reprogramar una visita y recordatorio",
@@ -332,8 +342,8 @@
     },
     "tests/integration/visit-requests.test.ts": {
       "feature": "T-22 Solicitar una visita",
-      "sha256": "26a2ed8195559c479bf18bf5729d0712e5027b80bd91b38a33048e211037f656",
-      "lockedAt": "2026-11-26T15:00:21.517Z"
+      "sha256": "9390b3be852688e60c018edbbb29d7a916f0c556244c2aefbfc4483aa202d647",
+      "lockedAt": "2026-11-30T12:04:28.352Z"
     },
     "tests/integration/visit-reschedule.test.ts": {
       "feature": "T-26 Reprogramar una visita y recordatorio",
@@ -417,8 +427,13 @@
     },
     "tests/unit/client-process-status.test.ts": {
       "feature": "T-47 componente de estado del proceso",
-      "sha256": "bdf902620f3027c24015b214b85c34869bd604aa59649220dc1043e3e614ce58",
-      "lockedAt": "2026-11-30T00:18:02.076Z"
+      "sha256": "c264c733bb627c8ae68daf9fdca470cd113b2026d895a812c4a4d91ccee441f3",
+      "lockedAt": "2026-11-30T12:11:28.050Z"
+    },
+    "tests/unit/client-province-combobox.test.ts": {
+      "feature": "T-63 El visitante ve las protectoras; filtros en una barra",
+      "sha256": "d7d0c5b54dea5bfa751d2949148d937989f90ba3d53be2adc424475293b911fe",
+      "lockedAt": "2026-11-30T14:53:09.285Z"
     },
     "tests/unit/client-router.test.ts": {
       "feature": "T-09 Frontend base y pantallas de acceso",
@@ -489,6 +504,54 @@
       "action": "relock",
       "file": "tests/unit/client-process-status.test.ts",
       "reason": "T-47: la insignia de una visita realizada fuera de plazo pasa de 'Caducada' a 'Fuera de plazo' (solo esa cadena). Aprobado por el responsable el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:04:28.352Z",
+      "action": "relock",
+      "file": "tests/integration/adoption-lists.test.ts",
+      "reason": "T-62: añadir el campo del logo de la protectora (shelterLogoUrl/logoUrl: null) a las respuestas esperadas; aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:04:28.352Z",
+      "action": "relock",
+      "file": "tests/integration/chat.test.ts",
+      "reason": "T-62: añadir el campo del logo de la protectora (shelterLogoUrl/logoUrl: null) a las respuestas esperadas; aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:04:28.352Z",
+      "action": "relock",
+      "file": "tests/integration/gallery.test.ts",
+      "reason": "T-62: añadir el campo del logo de la protectora (shelterLogoUrl/logoUrl: null) a las respuestas esperadas; aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:04:28.352Z",
+      "action": "relock",
+      "file": "tests/integration/pet-profile.test.ts",
+      "reason": "T-62: añadir el campo del logo de la protectora (shelterLogoUrl/logoUrl: null) a las respuestas esperadas; aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:04:28.352Z",
+      "action": "relock",
+      "file": "tests/integration/visit-lists.test.ts",
+      "reason": "T-62: añadir el campo del logo de la protectora (shelterLogoUrl/logoUrl: null) a las respuestas esperadas; aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:04:28.352Z",
+      "action": "relock",
+      "file": "tests/integration/visit-requests.test.ts",
+      "reason": "T-62: añadir el campo del logo de la protectora (shelterLogoUrl/logoUrl: null) a las respuestas esperadas; aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:11:28.050Z",
+      "action": "relock",
+      "file": "tests/unit/client-process-status.test.ts",
+      "reason": "T-62: añadir shelterLogoUrl: null a los datos de prueba (solo tipos); aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-11-30T12:33:58.623Z",
+      "action": "relock",
+      "file": "tests/integration/shelter-search.test.ts",
+      "reason": "T-63: RN-187 ampliada, el visitante ve las tarjetas de protectoras; el test pasa de exigir 401 a comprobar las tarjetas. Aprobado por el responsable (Adrián) el 30/11/2026"
     }
   ]
 }

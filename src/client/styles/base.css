@@ -543,8 +543,9 @@ a.card:focus-visible {
 
 /* Logged-in area: sidebar layout */
 .app-layout {
+  --sidebar-width: 260px;
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
 }
 
@@ -3815,4 +3816,325 @@ html {
   font-size: 13px;
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
+}
+
+/* 30/11 · The sidebar stays in view while the page scrolls (every role). */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* 30/11 · Landing at full width (docs/ux-ui/landing.png): the mark and the account buttons sit near
+   the edges, the hero runs almost edge to edge and the content uses a wide column. The header stays on top. */
+.public-page__header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  max-width: none;
+  padding-inline: var(--space-8);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.public-page__main {
+  max-width: none;
+  padding-inline: var(--space-4);
+}
+
+.public-page__main > :not(.public-hero, dialog) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.public-page__main > .public-hero {
+  margin-top: var(--space-4);
+  padding-inline: var(--space-12);
+}
+
+.public-hero__title {
+  max-width: 20ch;
+}
+
+.public-hero__lead {
+  max-width: 56ch;
+}
+
+/* The closing band lines up with the gallery column (it is a card, so it keeps its own padding). */
+.public-page__main > .public-cta {
+  max-width: calc(1440px - 2 * var(--space-4));
+  padding-inline: var(--space-10);
+}
+
+/* The sidebar column keeps its colour below the sticky sidebar on long pages. */
+.app-layout {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-alt) calc(var(--sidebar-width) - 1px),
+    var(--color-border) calc(var(--sidebar-width) - 1px) var(--sidebar-width),
+    var(--color-bg) var(--sidebar-width)
+  );
+}
+
+/* 30/11 · The shelter's logo beside its name, everywhere it is named. */
+.shelter-avatar--small {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  font-size: 10px;
+}
+
+.shelter-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.shelter-name__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The logo replaces the initials circle in the adopter's chat, at the same size. */
+.chat-list .shelter-avatar--small,
+.chat-thread__header .shelter-avatar--small {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+
+.pet-card__place,
+.swipe-card__shelter,
+.quota-card__shelter,
+.adoption-head__pet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+}
+
+.swipe-card__shelter,
+.quota-card__shelter {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .public-page__main > .public-hero {
+    padding-inline: var(--space-6);
+  }
+
+  .public-page__header {
+    padding-inline: var(--space-4);
+  }
+}
+
+/* 30/11 · Filters in one rounded bar (docs/ux-ui/landing.png): each part has a small label above its
+   control and a thin divider between parts. "Más filtros" opens a panel under the bar. */
+.search-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.search-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-bar__segment {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-5);
+}
+
+.search-bar__segment + .search-bar__segment,
+.search-bar__segment + .search-bar__more {
+  border-left: 1px solid var(--color-border);
+}
+
+.search-bar__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.search-bar__segment .chips {
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.search-bar__select,
+.search-bar__text,
+.combobox__input {
+  min-width: 140px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.search-bar__select {
+  padding-right: var(--space-6);
+  cursor: pointer;
+}
+
+.search-bar__select:focus-visible,
+.combobox__input:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.search-bar__more {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+}
+
+.search-bar__more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.search-bar__more-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.search-bar__more-toggle:hover,
+.search-bar__more[open] .search-bar__more-toggle {
+  background: var(--color-primary-soft);
+}
+
+.search-bar__more-toggle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.search-bar__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 420px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.search-bar__panel .search-bar__segment {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+}
+
+.search-bar__panel .search-bar__select {
+  width: 100%;
+}
+
+/* Province box that filters while typing. */
+.combobox {
+  position: relative;
+}
+
+.combobox__list {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: calc(var(--space-3) * -1);
+  z-index: 16;
+  width: max(100%, 240px);
+  max-height: 280px;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+.combobox__option,
+.combobox__empty {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+.combobox__option {
+  cursor: pointer;
+}
+
+.combobox__option:hover,
+.combobox__option--active {
+  background: var(--color-primary-soft);
+}
+
+.combobox__option[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.combobox__empty {
+  color: var(--color-text-muted);
+}
+
+/* T-63 · Landing tabs (buttons with role="tab"): the same look as the link tabs. */
+button.tabs__tab {
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-primary-border);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.tabs__tab:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.public-gallery__tabs {
+  margin-top: var(--space-4);
 }

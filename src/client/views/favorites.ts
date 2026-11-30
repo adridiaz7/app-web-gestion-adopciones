@@ -7,6 +7,7 @@ import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
@@ -35,7 +36,7 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement,
     h("h2", { class: "pet-card__name" }, pet.name),
     h("p", { class: "muted" }, pet.breedName),
     h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
-    h("p", { class: "pet-card__place" }, `${pet.provinceName} · ${pet.shelterName}`),
+    h("p", { class: "pet-card__place" }, shelterName(pet.shelterName, pet.shelterLogoUrl), h("span", {}, ` · ${pet.provinceName}`)),
   );
   const top = status === "AVAILABLE" ? h("a", { class: "pet-card__link", href: `/mascotas/${String(pet.id)}` }, photo, body) : h("div", {}, photo, body);
   // Flow 4: a positive action next to the one that removes.

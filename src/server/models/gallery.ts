@@ -48,13 +48,15 @@ export interface GalleryPet {
   /** The main photo (RN-51), or null without photos. */
   photoUrl: string | null;
   shelterName: string;
+  /** T-62: the shelter's logo, or null. */
+  shelterLogoUrl: string | null;
   provinceName: string;
 }
 
 /** Columns of a pet card (GalleryPet). */
 export const PET_CARD_COLUMNS = `p.id, p.name, sc.name AS "speciesName", br.name AS "breedName",
             to_char(p.birth_date, 'YYYY-MM-DD') AS "birthDate", p.sex, p.size,
-            ph.path AS "photoUrl", s.name AS "shelterName", pv.name AS "provinceName"`;
+            ph.path AS "photoUrl", s.name AS "shelterName", s.logo_path AS "shelterLogoUrl", pv.name AS "provinceName"`;
 
 /** Joins of a pet card, with the aliases used by visiblePetCondition. */
 export const PET_CARD_FROM = `
@@ -117,7 +119,7 @@ export interface PetProfile {
   specialNeeds: string | null;
   /** In order; the first is the main one (RN-51). */
   photos: { id: number; url: string; position: number }[];
-  shelter: { id: number; name: string; locality: string; provinceName: string };
+  shelter: { id: number; name: string; logoUrl: string | null; locality: string; provinceName: string };
 }
 
 /** CU-11: a pet's profile, or null when it is not visible to this viewer (ERD §6). */
@@ -132,7 +134,7 @@ export async function selectVisiblePet(db: Db, adopterId: number | null, petId: 
             p.vaccinated, p.dewormed, p.sterilized, p.microchipped, p.special_needs AS "specialNeeds",
             coalesce((SELECT json_agg(json_build_object('id', ph.id, 'url', ph.path, 'position', ph.position) ORDER BY ph.position)
                         FROM "Pet_photo" ph WHERE ph.pet_id = p.id), '[]'::json) AS photos,
-            json_build_object('id', s.user_id, 'name', s.name, 'locality', s.locality, 'provinceName', pv.name) AS shelter
+            json_build_object('id', s.user_id, 'name', s.name, 'logoUrl', s.logo_path, 'locality', s.locality, 'provinceName', pv.name) AS shelter
        FROM "Pet" p
        JOIN "Shelter"  s  ON s.user_id = p.shelter_id
        JOIN "App_user" su ON su.id = s.user_id

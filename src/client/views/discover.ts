@@ -8,6 +8,7 @@ import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
 import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
+import { shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
@@ -44,7 +45,7 @@ function swipeCard(pet: GalleryPet): HTMLElement {
     h(
       "div",
       { class: "swipe-card__info" },
-      h("p", { class: "overline" }, pet.shelterName),
+      h("p", { class: "swipe-card__shelter" }, shelterName(pet.shelterName, pet.shelterLogoUrl)),
       h("h2", { class: "swipe-card__name" }, pet.name),
       h("p", { class: "muted" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
       h("a", { class: "button button--primary button--small", href: `/mascotas/${String(pet.id)}` }, "Ver ficha"),

@@ -8,6 +8,7 @@ import { madridDate, madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 import { icon } from "./icons.js";
 import { notice } from "./notice.js";
+import { shelterName } from "./shelter-avatar.js";
 
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
@@ -77,7 +78,7 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
       "div",
       { class: "visit-request__head" },
       photo ? h("img", { class: "visit-request__thumb", src: photo.url, alt: "" }) : null,
-      h("div", {}, h("h2", { class: "modal__title", id: titleId }, `Solicitar visita a ${pet.name}`), h("p", { class: "muted" }, pet.shelter.name)),
+      h("div", {}, h("h2", { class: "modal__title", id: titleId }, `Solicitar visita a ${pet.name}`), h("p", { class: "muted" }, shelterName(pet.shelter.name, pet.shelter.logoUrl))),
     ),
     body,
   );
@@ -185,7 +186,7 @@ function openSlotDialog(visit: AdopterVisit, options: SlotDialogOptions, onDone:
     { class: "card dialog visit-request" },
     h("p", { class: "overline" }, options.title),
     h("h2", {}, visit.petName),
-    h("p", { class: "muted" }, `${visit.shelterName} · ${options.when} el ${DAY.format(new Date(visit.startsAt))} a las ${madridTime(visit.startsAt)}`),
+    h("p", { class: "muted" }, shelterName(visit.shelterName, visit.shelterLogoUrl), ` · ${options.when} el ${DAY.format(new Date(visit.startsAt))} a las ${madridTime(visit.startsAt)}`),
     body,
   );
   close.addEventListener("click", () => dialog.close());

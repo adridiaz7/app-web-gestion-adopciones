@@ -89,6 +89,7 @@ describe("T-14 CU-09 GET /api/pets", () => {
       size: "MEDIUM",
       photoUrl: "/uploads/a.png",
       shelterName: "Huellas",
+      shelterLogoUrl: null,
       provinceName: "Valencia/València",
     });
   });

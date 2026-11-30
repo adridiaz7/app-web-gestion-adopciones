@@ -107,9 +107,12 @@ describe("T-16 CU-13 GET /api/shelters", () => {
     expect(await search()).toEqual([expect.objectContaining({ name: "Bloqueante", availablePets: 0 })]);
   });
 
-  it("RN-187: a visitor without a session cannot search shelters", async () => {
+  it("RN-187: a visitor without a session sees the shelter cards", async () => {
+    const shelter = await createShelter({ name: "Huellas" });
+    await createPet({ shelterId: shelter.id });
     const res = await request(createApp()).get("/api/shelters");
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(200);
+    expect(res.body.shelters).toEqual([expect.objectContaining({ id: shelter.id, name: "Huellas", availablePets: 1 })]);
   });
 
   it("CU-13: rejects malformed filters with 400", async () => {

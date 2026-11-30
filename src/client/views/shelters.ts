@@ -9,6 +9,9 @@ import { favoriteButton } from "../components/favorite-button.js";
 import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { provinceCombobox } from "../components/province-combobox.js";
+import { searchSegment } from "../components/search-bar.js";
+import { shelterAvatar } from "../components/shelter-avatar.js";
 import { h, mount } from "../dom.js";
 import { navigate, type RouteParams } from "../router.js";
 import { exploreTabs, petCard } from "./gallery.js";
@@ -20,24 +23,9 @@ async function loggedIn(): Promise<SessionUser | null> {
   return user;
 }
 
-/** Initials for the avatar when the shelter has no logo ("Huellas de Valencia" → "HV"). */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((word) => /^\p{Lu}/u.test(word))
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("") || name.slice(0, 1).toUpperCase();
-}
-
 /** Flow 2: logos and initials share one oat frame of a fixed size. */
-function avatar(name: string, logoUrl: string | null, size: "" | "--large" = ""): HTMLElement {
-  return h(
-    "span",
-    { class: `shelter-avatar shelter-avatar${size}`, "aria-hidden": "true" },
-    logoUrl ? h("img", { class: "shelter-avatar__logo", src: logoUrl, alt: "" }) : initials(name),
-  );
-}
+const avatar = (name: string, logoUrl: string | null, size: "" | "--large" = ""): HTMLElement =>
+  shelterAvatar(name, logoUrl, size === "--large" ? "large" : "medium");
 
 /** Flow 2: "Validada" carries a shield and says what it means. */
 function validatedBadge(): HTMLElement {
@@ -50,8 +38,9 @@ function validatedBadge(): HTMLElement {
   );
 }
 
-function shelterCard(shelter: ShelterCard): HTMLElement {
-  return h(
+/** With a session the card opens the shelter's page; without one, `onOpen` invites to sign up (RN-187, T-63). */
+function shelterCard(shelter: ShelterCard, onOpen: ((shelter: ShelterCard) => void) | null = null): HTMLElement {
+  const card = h(
     "a",
     { class: "card shelter-card", href: `/protectoras/${String(shelter.id)}` },
     avatar(shelter.name, shelter.logoUrl),
@@ -70,17 +59,27 @@ function shelterCard(shelter: ShelterCard): HTMLElement {
       ),
     ),
   );
+  if (onOpen) {
+    card.addEventListener("click", (event) => {
+      event.preventDefault();
+      onOpen(shelter);
+    });
+  }
+  return card;
 }
 
-function searchContent(provinces: ProvincesResponse): Node[] {
-  const name = h("input", { type: "search", name: "name", class: "filter-search", placeholder: "Buscar protectora por nombre", "aria-label": "Nombre", maxlength: "100" });
-  const province = h(
-    "select",
-    { name: "provinceId", class: "filter-select", "aria-label": "Provincia" },
-    h("option", { value: "" }, "Provincia: todas"),
-    ...provinces.provinces.map((p) => h("option", { value: String(p.id) }, p.name)),
+/** CU-13: the search bar and the shelter cards. Visitors pass `onOpen` (RN-187, T-63). */
+export function shelterSearchContent(provinces: ProvincesResponse, onOpen: ((shelter: ShelterCard) => void) | null = null): Node[] {
+  // 30/11 · The same rounded bar as the gallery, with the province box that filters while typing.
+  const name = h("input", { type: "search", name: "name", class: "search-bar__text", placeholder: "Cualquier protectora", maxlength: "100" });
+  const province = provinceCombobox("provinceId", provinces.provinces);
+  const provinceValue = (): string => String(new FormData(form).get("provinceId") ?? "");
+  const form = h(
+    "form",
+    { class: "search-bar", role: "search", "aria-label": "Buscar protectoras" },
+    searchSegment("Nombre", name),
+    searchSegment("Provincia", province.root, province.input),
   );
-  const form = h("form", { class: "filter-bar", role: "search" }, name, province);
   const count = h("p", { class: "muted" }, "");
   const results = h("div", { class: "shelter-grid" });
 
@@ -88,11 +87,11 @@ function searchContent(provinces: ProvincesResponse): Node[] {
   const load = async (): Promise<void> => {
     const mine = ++request;
     try {
-      const { shelters } = await searchShelters(name.value.trim(), province.value);
+      const { shelters } = await searchShelters(name.value.trim(), provinceValue());
       if (mine !== request) return;
       count.textContent = shelters.length === 1 ? "1 protectora" : `${String(shelters.length)} protectoras`;
       results.replaceChildren(
-        ...(shelters.length === 0 ? [notice("info", "No hay protectoras que cumplan los filtros.", "Prueba con otro nombre o provincia.")] : shelters.map(shelterCard)),
+        ...(shelters.length === 0 ? [notice("info", "No hay protectoras que cumplan los filtros.", "Prueba con otro nombre o provincia.")] : shelters.map((shelter) => shelterCard(shelter, onOpen))),
       );
     } catch (error) {
       if (mine !== request) return;
@@ -106,13 +105,15 @@ function searchContent(provinces: ProvincesResponse): Node[] {
     clearTimeout(typing);
     typing = setTimeout(() => void load(), 300);
   });
-  province.addEventListener("change", () => void load());
+  form.addEventListener("change", (event) => {
+    if (event.target !== name) void load();
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     void load();
   });
   void load();
-  return [form, count, results];
+  return [h("div", { class: "search-bar-row" }, form), count, results];
 }
 
 /** CU-13 · /protectoras: search for shelters (RN-69). */
@@ -122,7 +123,7 @@ export async function renderShelterSearch(root: HTMLElement): Promise<void> {
 
   let content: Node[];
   try {
-    content = searchContent(await getProvinces());
+    content = shelterSearchContent(await getProvinces());
   } catch (error) {
     content = [notice("error", error instanceof ApiError ? error.message : "No se han podido cargar las protectoras.")];
   }

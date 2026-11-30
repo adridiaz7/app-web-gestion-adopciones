@@ -7,6 +7,7 @@ import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
 import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
+import { shelterAvatar } from "../components/shelter-avatar.js";
 import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
@@ -26,12 +27,16 @@ const initials = (name: string): string =>
     .map((word) => word.charAt(0).toUpperCase())
     .join("");
 
-function conversationLink(conversation: ConversationSummary, current: boolean): HTMLElement {
+/** 30/11: the adopter talks to shelters, so their logo stands for them; a shelter sees the adopter's initials. */
+const otherAvatar = (name: string, logoUrl: string | null, adopter: boolean): HTMLElement =>
+  adopter ? shelterAvatar(name, logoUrl, "small") : h("span", { class: "avatar", "aria-hidden": "true" }, initials(name));
+
+function conversationLink(conversation: ConversationSummary, current: boolean, adopter: boolean): HTMLElement {
   const when = conversation.lastMessageAt ? SHORT_DAY.format(new Date(conversation.lastMessageAt)) : "";
   return h(
     "a",
     { class: `chat-list__item${current ? " chat-list__item--current" : ""}`, href: `/mensajes?c=${String(conversation.id)}`, "aria-current": current ? "page" : undefined },
-    h("span", { class: "avatar", "aria-hidden": "true" }, initials(conversation.otherName)),
+    otherAvatar(conversation.otherName, conversation.shelterLogoUrl, adopter),
     h(
       "span",
       { class: "chat-list__text" },
@@ -67,7 +72,7 @@ function messageBubble(message: ChatMessage): HTMLElement {
  * CU-33: one open conversation. It polls for new messages while it is on the page. The form
  * is hidden when nobody can write (RN-136, RN-13), and the fixed notice is shown (RN-198).
  */
-function conversationPanel(id: number, first: ConversationMessagesResponse): HTMLElement {
+function conversationPanel(id: number, first: ConversationMessagesResponse, adopter: boolean): HTMLElement {
   // Flow 4: new messages are announced; an empty conversation suggests how to start.
   const starter = (): HTMLElement =>
     h(
@@ -96,7 +101,7 @@ function conversationPanel(id: number, first: ConversationMessagesResponse): HTM
   const panel = h(
     "section",
     { class: "chat-thread" },
-    h("header", { class: "chat-thread__header" }, h("span", { class: "avatar", "aria-hidden": "true" }, initials(first.conversation.otherName)), h("strong", {}, first.conversation.otherName)),
+    h("header", { class: "chat-thread__header" }, otherAvatar(first.conversation.otherName, first.conversation.shelterLogoUrl, adopter), h("strong", {}, first.conversation.otherName)),
     first.conversation.notice ? notice("warning", first.conversation.notice) : null,
     list,
     message,
@@ -183,7 +188,7 @@ export async function renderMessages(root: HTMLElement): Promise<void> {
       { class: "chat-list", "aria-label": "Conversaciones" },
       ...(conversations.length === 0
         ? [h("p", { class: "muted chat-list__empty" }, "Sin conversaciones")]
-        : conversations.map((conversation) => conversationLink(conversation, conversation.id === selected))),
+        : conversations.map((conversation) => conversationLink(conversation, conversation.id === selected, user.role === "ADOPTER"))),
     );
     // G4: with no conversation yet, the thread side says how one opens; otherwise, to pick one.
     let right: Node = h(
@@ -210,7 +215,7 @@ export async function renderMessages(root: HTMLElement): Promise<void> {
     );
     if (selected) {
       try {
-        right = conversationPanel(selected, await getMessages(selected));
+        right = conversationPanel(selected, await getMessages(selected), user.role === "ADOPTER");
       } catch (error) {
         right = h("div", { class: "chat-thread chat-thread--empty" }, notice("error", errorText(error, "No se ha podido abrir la conversación.")));
       }

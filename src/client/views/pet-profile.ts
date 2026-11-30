@@ -15,6 +15,7 @@ import { favoriteButton } from "../components/favorite-button.js";
 import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
+import { shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
 import { myVisitsLink, processBlock } from "../components/process-status.js";
 import { visitRequestButton } from "../components/visit-request.js";
@@ -186,7 +187,7 @@ function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: 
         h(
           "p",
           { class: "profile__shelter" },
-          h("a", { href: `/protectoras/${String(pet.shelter.id)}` }, pet.shelter.name),
+          shelterName(pet.shelter.name, pet.shelter.logoUrl, `/protectoras/${String(pet.shelter.id)}`),
           h("span", { class: "badge badge--sky badge--icon" }, icon("shield", 14), "Validada"),
         ),
         h("h1", { class: "display" }, pet.name),
