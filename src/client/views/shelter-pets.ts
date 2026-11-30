@@ -1,18 +1,20 @@
-import type { BreedsResponse, PetDataRequest, PetStatus, ShelterPet, UnlistPetRequest, UnlistReason } from "../../shared/api.js";
+import type { BreedsResponse, PetDataRequest, PetStatus, ShelterPet, ShelterPetListItem, UnlistPetRequest, UnlistReason } from "../../shared/api.js";
 import { currentUser, type SessionUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { ageLabel } from "../age.js";
 import { createPet, getBreeds, getMyPet, listMyPets, reactivatePet, unlistPet, updatePet } from "../api/pets.js";
 import { appLayout } from "../components/app-layout.js";
 import { confirmDialog } from "../components/dialog.js";
-import { checked, field, onSubmit, selectField, submitButton, textValue } from "../components/form.js";
+import { checked, field, onSubmit, submitButton, textValue } from "../components/form.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
+import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
 import { petPhotosSection } from "../components/pet-photos.js";
 import { petThumb } from "../components/pet-thumb.js";
 import { validationNotice } from "../components/validation-notice.js";
+import { pluralEs } from "../plural.js";
 import { navigate, type RouteParams } from "../router.js";
 import { pendingRequestsLabel } from "../shelter-status.js";
 import { statusBadge } from "../components/status-badge.js";
@@ -30,7 +32,7 @@ const UNLIST_REASONS: Record<UnlistReason, string> = {
   TRANSFERRED: "Traslado",
   TREATMENT: "Tratamiento",
   FOSTER: "Acogida",
-  ERROR: "Error",
+  ERROR: "Ficha creada por error",
   OTHER: "Otro",
   REMOVED_BY_ADMIN: "Retirada por el administrador",
 };
@@ -44,7 +46,8 @@ const statusText = (pet: ShelterPet): string =>
  */
 function petStatusSection(pet: ShelterPet, onChange: () => void): HTMLElement {
   const message = h("div", {});
-  const section = h("section", { class: "card pet-status" }, h("h2", {}, "Estado de la ficha"));
+  // Flow 7: a quiet zone at the end of the page.
+  const section = h("section", { class: "card pet-status" }, h("h2", { class: "pet-status__title" }, pet.status === "UNLISTED" ? "Reactivar la ficha" : "Retirar la ficha"));
   const fail = (error: unknown, fallback: string): void => {
     message.replaceChildren(notice("error", error instanceof ApiError ? error.message : fallback));
   };
@@ -57,7 +60,7 @@ function petStatusSection(pet: ShelterPet, onChange: () => void): HTMLElement {
       h("option", { value: "" }, "Elige el motivo"),
       ...reasons.map((reason) => h("option", { value: reason }, UNLIST_REASONS[reason])),
     );
-    const button = h("button", { type: "submit", class: "button button--secondary" }, "Dar de baja");
+    const button = h("button", { type: "submit", class: "button button--danger" }, "Dar de baja");
     const form = h("form", { class: "pet-status__form" }, h("label", { class: "field" }, "Motivo de la baja", select), button);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -83,7 +86,8 @@ function petStatusSection(pet: ShelterPet, onChange: () => void): HTMLElement {
       form,
     );
   } else if (pet.status === "UNLISTED" && pet.unlistReason !== "REMOVED_BY_ADMIN") {
-    const button = h("button", { type: "button", class: "button button--primary" }, "Reactivar");
+    // One orange per screen: "Guardar cambios" already has it.
+    const button = h("button", { type: "button", class: "button button--secondary" }, "Reactivar");
     button.addEventListener("click", () => {
       button.disabled = true;
       reactivatePet(pet.id).then(onChange, (error: unknown) => {
@@ -120,8 +124,17 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
   if (!user) return;
 
   let content: Node;
+  let summary: Node | null = null;
   try {
-    const { pets } = await listMyPets();
+    const { pets: all } = await listMyPets();
+    // Flow 7: first what needs attention: adoption requests, then pets without photos.
+    const weight = (pet: ShelterPetListItem): number => (pet.pendingAdoptions > 0 ? 0 : pet.status === "AVAILABLE" && !pet.photoUrl ? 1 : 2);
+    const pets = [...all].sort((a, b) => weight(a) - weight(b));
+    const available = all.filter((pet) => pet.status === "AVAILABLE").length;
+    summary =
+      all.length > 0
+        ? h("p", { class: "gallery-count" }, `${String(all.length)} ${all.length === 1 ? "mascota" : "mascotas"} · ${String(available)} ${available === 1 ? "disponible" : "disponibles"}`)
+        : null;
     content =
       pets.length === 0
         ? emptyState({
@@ -141,9 +154,17 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
                 "article",
                 { class: "card pet-row pet-row--thumb" },
                 petThumb(pet.photoUrl),
-                h("a", { class: "pet-row__name", href: `/protectora/mascotas/${String(pet.id)}` }, pet.name),
-                h("span", { class: "muted" }, `${pet.speciesName} · ${pet.breedName} · ${ageLabel(pet.birthDate)}`),
-                requests ? h("a", { href: `/protectora/mascotas/${String(pet.id)}/candidatos` }, requests) : h("span", {}),
+                h(
+                  "div",
+                  {},
+                  h("a", { class: "pet-row__name", href: `/protectora/mascotas/${String(pet.id)}` }, pet.name),
+                  h("p", { class: "muted pet-row__meta" }, `${pet.speciesName} · ${ageLabel(pet.birthDate)}`),
+                ),
+                requests
+                  ? h("a", { class: "pet-row__requests", href: `/protectora/mascotas/${String(pet.id)}/candidatos` }, requests)
+                  : pet.status === "AVAILABLE" && !pet.photoUrl
+                    ? h("span", { class: "badge badge--warning badge--icon" }, icon("alert", 14), "Sin fotos: añade al menos una")
+                    : h("span", {}),
                 statusBadge("pet", pet.status, statusText(pet)),
               );
             }),
@@ -155,7 +176,6 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
   mount(
     root,
     appLayout(user, navFor(user.role), [
-      h("p", { class: "overline" }, "Protectora"),
       h(
         "div",
         { class: "page-title" },
@@ -164,6 +184,7 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
       ),
       // RN-22
       ...validationNotice(user),
+      ...(summary ? [summary] : []),
       content,
     ]),
   );
@@ -190,63 +211,128 @@ function checkbox(name: string, label: string, isChecked: boolean): HTMLElement 
 }
 
 function petForm(catalogue: BreedsResponse, pet: ShelterPet | null, save: (data: PetDataRequest) => Promise<void>): HTMLFormElement {
-  const breedChoices = catalogue.species.flatMap((species) =>
-    species.breeds.map((breed) => ({ value: String(breed.id), label: `${species.name} · ${breed.name}` })),
+  // Flow 7: species as radios and the breed filtered by species, with "Mestizo / Desconocida" first.
+  const currentSpecies = pet ? catalogue.species.find((s) => s.breeds.some((b) => b.id === pet.breedId)) : catalogue.species[0];
+  const speciesGroup = radioGroup(
+    "speciesId",
+    "Especie",
+    catalogue.species.map((s) => [String(s.id), s.name]),
+    currentSpecies ? String(currentSpecies.id) : undefined,
   );
-  const breed = selectField("breedId", "Especie y raza", breedChoices);
-  const breedSelect = breed.querySelector("select");
-  if (breedSelect && pet) breedSelect.value = String(pet.breedId);
+  const breedSelect = h("select", { id: "field-breedId", name: "breedId", required: true, "aria-describedby": "field-breedId-error" });
+  const breed = h(
+    "div",
+    { class: "field", "data-field": "breedId" },
+    h("div", { class: "field__label-row" }, h("label", { for: "field-breedId" }, "Raza")),
+    breedSelect,
+    h("p", { class: "field__error", id: "field-breedId-error" }),
+  );
+  const fillBreeds = (speciesId: string): void => {
+    const species = catalogue.species.find((s) => String(s.id) === speciesId);
+    const breeds = [...(species?.breeds ?? [])].sort((a, b) => Number(b.name.startsWith("Mestizo")) - Number(a.name.startsWith("Mestizo")));
+    const keep = breedSelect.value;
+    breedSelect.replaceChildren(h("option", { value: "" }, "Elige una raza"), ...breeds.map((b) => h("option", { value: String(b.id) }, b.name)));
+    if (breeds.some((b) => String(b.id) === keep)) breedSelect.value = keep;
+  };
+  fillBreeds(currentSpecies ? String(currentSpecies.id) : "");
+  if (pet) breedSelect.value = String(pet.breedId);
+  speciesGroup.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLInputElement) fillBreeds(event.target.value);
+  });
 
   const getsAlong = (speciesId: number) => pet?.getsAlongWith.find((g) => g.speciesId === speciesId);
-  const description = h("textarea", { name: "description", rows: "5", maxlength: "3000" });
+  const description = h("textarea", { id: "field-description", name: "description", rows: "6", maxlength: "3000", "aria-describedby": "field-description-hint" });
   description.value = pet?.description ?? "";
-  const specialNeeds = h("textarea", { name: "specialNeeds", rows: "2", maxlength: "1000" });
+  const counter = h("span", { class: "field__counter" }, "");
+  const count = (): void => {
+    counter.textContent = `${String(description.value.length)} / 3000`;
+  };
+  description.addEventListener("input", count);
+  count();
+  const specialNeeds = h("textarea", { id: "field-specialNeeds", name: "specialNeeds", rows: "2", maxlength: "1000" });
   specialNeeds.value = pet?.specialNeeds ?? "";
+  const today = new Date();
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  const todayValue = `${String(today.getFullYear())}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+
+  const group = (legend: string, ...children: Node[]): HTMLElement =>
+    h("fieldset", { class: "form__group" }, h("legend", { class: "form__legend" }, legend), ...children);
+
+  const saveButton = submitButton(pet ? "Guardar cambios" : "Dar de alta", "Guardando…");
+  saveButton.classList.remove("button--block");
+  // Flow 7: "Cambios guardados" next to the button, announced.
+  const result = h("span", { class: "form__result", "aria-live": "polite" });
 
   const form = h(
     "form",
     { class: "form card pet-form" },
-    h("div", { class: "form__row" }, field({ name: "name", label: "Nombre", value: pet?.name }), breed),
-    h(
-      "div",
-      { class: "field", "data-field": "description" },
-      h("label", {}, "Descripción", description),
-      h("p", { class: "field__error" }),
+    h("p", { class: "form__note" }, "Todos los campos son obligatorios, salvo los marcados como opcionales."),
+    group(
+      "Quién es",
+      field({ name: "name", label: "Nombre", value: pet?.name }),
+      speciesGroup,
+      breed,
+      field({
+        name: "birthDate",
+        label: "Fecha de nacimiento aproximada",
+        type: "date",
+        value: pet?.birthDate,
+        max: { value: todayValue, message: "La fecha de nacimiento no puede ser posterior a hoy." },
+      }),
+      radioGroup("sex", "Sexo", [["MALE", "Macho"], ["FEMALE", "Hembra"]], pet?.sex),
+      radioGroup("size", "Tamaño", [["SMALL", "Pequeño"], ["MEDIUM", "Mediano"], ["LARGE", "Grande"]], pet?.size),
     ),
-    field({ name: "birthDate", label: "Fecha de nacimiento aproximada", type: "date", value: pet?.birthDate }),
-    radioGroup("sex", "Sexo", [["MALE", "Macho"], ["FEMALE", "Hembra"]], pet?.sex),
-    radioGroup("size", "Tamaño", [["SMALL", "Pequeño"], ["MEDIUM", "Mediano"], ["LARGE", "Grande"]], pet?.size),
-    radioGroup("activityLevel", "Nivel de actividad", [["LOW", "Bajo"], ["MEDIUM", "Medio"], ["HIGH", "Alto"]], pet?.activityLevel),
-    radioGroup("goodWithChildren", "Convivencia con niños", [["YES", "Sí"], ["NO", "No"], ["UNKNOWN", "No se sabe"]], pet?.goodWithChildren ?? "UNKNOWN"),
-    ...catalogue.species.map((species) => {
-      const current = getsAlong(species.id);
-      return radioGroup(
-        `getsAlong-${String(species.id)}`,
-        `Convivencia con ${species.name.toLowerCase()}s`,
-        [["YES", "Sí"], ["NO", "No"], ["UNKNOWN", "No se sabe"]],
-        current ? (current.getsAlong ? "YES" : "NO") : "UNKNOWN",
-      );
-    }),
-    h(
-      "fieldset",
-      { class: "field" },
-      h("legend", {}, "Salud"),
-      checkbox("vaccinated", "Vacunada", pet?.vaccinated ?? false),
-      checkbox("dewormed", "Desparasitada", pet?.dewormed ?? false),
-      checkbox("sterilized", "Esterilizada", pet?.sterilized ?? false),
-      checkbox("microchipped", "Con microchip", pet?.microchipped ?? false),
+    group(
+      "Su historia",
+      h(
+        "div",
+        { class: "field", "data-field": "description" },
+        h("div", { class: "field__label-row" }, h("label", { for: "field-description" }, "Descripción"), counter),
+        description,
+        h("p", { class: "field__hint", id: "field-description-hint" }, "Cuéntales cómo es en el día a día: qué le gusta, cómo se lleva con la gente, qué necesita…"),
+        h("p", { class: "field__error" }),
+      ),
+      radioGroup("activityLevel", "Nivel de actividad", [["LOW", "Bajo"], ["MEDIUM", "Medio"], ["HIGH", "Alto"]], pet?.activityLevel),
     ),
-    h(
-      "div",
-      { class: "field", "data-field": "specialNeeds" },
-      h("label", {}, "Necesidades especiales (opcional)", specialNeeds),
-      h("p", { class: "field__error" }),
+    group(
+      "Convivencia",
+      radioGroup("goodWithChildren", "Con niños", [["YES", "Sí"], ["NO", "No"], ["UNKNOWN", "No se sabe"]], pet?.goodWithChildren ?? "UNKNOWN"),
+      ...catalogue.species.map((species) => {
+        const current = getsAlong(species.id);
+        return radioGroup(
+          `getsAlong-${String(species.id)}`,
+          `Con ${pluralEs(species.name.toLowerCase())}`,
+          [["YES", "Sí"], ["NO", "No"], ["UNKNOWN", "No se sabe"]],
+          current ? (current.getsAlong ? "YES" : "NO") : "UNKNOWN",
+        );
+      }),
     ),
-    submitButton(pet ? "Guardar cambios" : "Dar de alta"),
+    group(
+      "Salud",
+      // Flow 7: neutral wording, whatever the sex.
+      h(
+        "div",
+        { class: "checkbox-grid" },
+        checkbox("vaccinated", "Vacunación al día", pet?.vaccinated ?? false),
+        checkbox("dewormed", "Desparasitación", pet?.dewormed ?? false),
+        checkbox("sterilized", "Esterilización", pet?.sterilized ?? false),
+        checkbox("microchipped", "Microchip", pet?.microchipped ?? false),
+      ),
+      h(
+        "div",
+        { class: "field", "data-field": "specialNeeds" },
+        h("label", { for: "field-specialNeeds" }, "Necesidades especiales (opcional)"),
+        specialNeeds,
+        h("p", { class: "field__error" }),
+      ),
+    ),
+    pet ? h("p", { class: "form__note" }, "Las fotos se guardan al momento. Los datos, al pulsar «Guardar cambios».") : null,
+    h("div", { class: "form__submit-row" }, saveButton, result),
   );
 
   onSubmit(form, async () => {
     const radio = (name: string) => textValue(form, name);
+    result.textContent = "";
     await save({
       name: textValue(form, "name"),
       breedId: Number(textValue(form, "breedId")) || 0,
@@ -266,8 +352,18 @@ function petForm(catalogue: BreedsResponse, pet: ShelterPet | null, save: (data:
       microchipped: checked(form, "microchipped"),
       specialNeeds: textValue(form, "specialNeeds") || null,
     });
+    if (pet) result.replaceChildren(icon("check", 16), "Cambios guardados");
   });
   return form;
+}
+
+/** Shown once on the new pet's page, after "Dar de alta" (flow 7). */
+let createdFlash = false;
+
+/** RN-49: how long the pet has been waiting for a home. */
+function waitingText(createdAt: string): string {
+  const days = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 86_400_000));
+  return days === 0 ? "Dada de alta hoy" : days === 1 ? "Lleva 1 día esperando hogar" : `Lleva ${String(days)} días esperando hogar`;
 }
 
 /** CU-15 · /protectora/mascotas/nueva and CU-16 · /protectora/mascotas/:id */
@@ -276,40 +372,67 @@ export async function renderPetForm(root: HTMLElement, params: RouteParams): Pro
   if (!user) return;
 
   const petId = params["id"] ? Number(params["id"]) : null;
+  let title = petId ? "Editar mascota" : "Dar de alta una mascota";
   let body: Node[];
   try {
-    const [catalogue, pet] = await Promise.all([getBreeds(), petId ? getMyPet(petId).then((r) => r.pet) : Promise.resolve(null)]);
+    const [catalogue, pet, list] = await Promise.all([
+      getBreeds(),
+      petId ? getMyPet(petId).then((r) => r.pet) : Promise.resolve(null),
+      petId ? listMyPets().then((r) => r.pets, () => []) : Promise.resolve([]),
+    ]);
     const form = petForm(catalogue, pet, async (data) => {
       if (pet) {
         await updatePet(pet.id, data);
-        form.querySelector(".form-result")?.remove();
-        const saved = notice("success", "Cambios guardados");
-        saved.classList.add("form-result");
-        form.prepend(saved);
       } else {
         const created = await createPet(data);
+        createdFlash = true;
         navigate(`/protectora/mascotas/${String(created.pet.id)}`, { replace: true });
       }
     });
-    body = pet
-      ? [
-          h("p", { class: "muted" }, `Estado: ${statusText(pet)} · Alta: ${new Date(pet.createdAt).toLocaleDateString("es-ES")}`),
-          // CU-28: compare the candidates and decide.
-          h("a", { class: "button button--secondary", href: `/protectora/mascotas/${String(pet.id)}/candidatos` }, "Ver solicitudes de adopción"),
-          petStatusSection(pet, () => void renderPetForm(root, params)),
-          petPhotosSection(pet.id),
-          form,
-        ]
-      : [form];
+    if (pet) {
+      title = pet.name;
+      const item = list.find((p) => p.id === pet.id);
+      const requests = item?.pendingAdoptions ?? 0;
+      const photos = petPhotosSection(pet.id);
+      const welcome = createdFlash ? notice("success", "Ya está. Ahora añade sus fotos", "Sin fotos, los adoptantes no la verán con su mejor cara en la galería.") : null;
+      createdFlash = false;
+      body = [
+        // Flow 7: the header says who it is, its status and how long it has been waiting (RN-49).
+        h(
+          "div",
+          { class: "pet-edit-head" },
+          item?.photoUrl ? h("img", { class: "pet-edit-head__photo", src: item.photoUrl, alt: "" }) : null,
+          h(
+            "div",
+            {},
+            h("p", { class: "pet-edit-head__status" }, statusBadge("pet", pet.status, statusText(pet)), h("span", { class: "muted" }, waitingText(pet.createdAt))),
+            h(
+              "p",
+              { class: "pet-edit-head__links" },
+              pet.status === "AVAILABLE" ? h("a", { href: `/mascotas/${String(pet.id)}` }, "Ver cómo la ven los adoptantes") : null,
+              h("a", { href: `/protectora/mascotas/${String(pet.id)}/candidatos` }, `Solicitudes de adopción (${String(requests)})`),
+            ),
+          ),
+        ),
+        ...(welcome ? [welcome] : []),
+        photos,
+        form,
+        petStatusSection(pet, () => void renderPetForm(root, params)),
+      ];
+      if (welcome) queueMicrotask(() => photos.querySelector<HTMLElement>("input, button, label")?.focus());
+    } else {
+      body = [notice("info", "Primero sus datos, después sus fotos", "Al darla de alta podrás añadir sus fotos en la misma ficha."), form];
+    }
   } catch (error) {
     body = [notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar la mascota.")];
   }
 
+  document.title = `${title} · Lagun`;
   mount(
     root,
     appLayout(user, navFor(user.role), [
       h("a", { class: "back-link", href: "/protectora/mascotas" }, "← Mis mascotas"),
-      h("h1", { class: "display" }, petId ? "Editar mascota" : "Dar de alta una mascota"),
+      h("h1", { class: "display" }, title),
       ...body,
     ]),
   );

@@ -20,7 +20,7 @@ export interface EmptyStateOptions {
 }
 
 /** G4: a simple drawing in the system's colours: the icon on an apricot blob, with a paw and two dots. */
-function illustrationArt(name: IconName): SVGElement {
+export function illustrationArt(name: IconName): SVGElement {
   return svg(
     "svg",
     { class: "empty-state__art", viewBox: "0 0 120 120", width: "112", height: "112", "aria-hidden": "true", focusable: "false" },

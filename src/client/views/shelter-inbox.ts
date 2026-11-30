@@ -7,6 +7,8 @@ import { appLayout } from "../components/app-layout.js";
 import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
+import { icon, type IconName } from "../components/icons.js";
+import { statusBadge } from "../components/status-badge.js";
 import { notice } from "../components/notice.js";
 import { petThumb } from "../components/pet-thumb.js";
 import { cancelVisitDialog, noShowDialog, rejectVisitDialog } from "../components/visit-dialogs.js";
@@ -15,6 +17,7 @@ import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short" });
+const DATE = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
 const DATE_TIME = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "medium", timeStyle: "short" });
 
 const errorText = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
@@ -29,16 +32,46 @@ const CANCEL_REASONS = [
 /** A success notice to show once the inbox has been drawn again after an action. */
 let flash: HTMLElement | null = null;
 
-function inboxRow(visit: InboxVisit, actions: HTMLElement, note: string): HTMLElement {
+/** Flow 6: under this many hours left to answer, the deadline badge turns to warning. */
+const URGENT_HOURS = 6;
+
+/** Flow 6: the time left as words ("Quedan 5 h"), in warning under URGENT_HOURS; the exact time in the title. */
+function deadlineBadge(iso: string, now = Date.now()): HTMLElement {
+  const hours = Math.floor((new Date(iso).getTime() - now) / 3_600_000);
+  const text = hours < 1 ? "Queda menos de 1 h" : hours < 48 ? `Quedan ${String(hours)} h` : `Quedan ${String(Math.floor(hours / 24))} días`;
+  return h(
+    "span",
+    { class: `badge badge--icon ${hours < URGENT_HOURS ? "badge--warning" : "badge--neutral"}`, title: `Responde antes del ${DATE_TIME.format(new Date(iso))}` },
+    icon("clock", 14),
+    text,
+  );
+}
+
+/** Flow 6: one sentence says who, which pet and when; then the adopter's profile and the chat. */
+function inboxRow(visit: InboxVisit, actions: HTMLElement, note: Node | string, verb = "quiere conocer a"): HTMLElement {
+  const when = `${DAY.format(new Date(visit.startsAt))}, ${madridTime(visit.startsAt)}–${madridTime(visit.endsAt)}`;
   return h(
     "article",
-    { class: "card visit-row visit-row--inbox" },
-    h("div", {}, h("strong", {}, visit.petName), h("p", {}, h("a", { href: `/protectora/adoptantes/${String(visit.adopterId)}` }, visit.adopterName))),
-    h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
-    h("span", { class: "muted" }, note),
+    { class: "card inbox-row" },
+    h(
+      "div",
+      { class: "inbox-row__main" },
+      h("p", { class: "inbox-row__sentence" }, h("strong", {}, visit.adopterName), ` ${verb} `, h("strong", {}, visit.petName)),
+      h("p", { class: "muted" }, when),
+      h(
+        "p",
+        { class: "inbox-row__links" },
+        h("a", { href: `/protectora/adoptantes/${String(visit.adopterId)}` }, "Ver perfil"),
+        h("a", { href: "/mensajes" }, "Abrir chat"),
+      ),
+    ),
+    typeof note === "string" ? h("span", { class: "muted" }, note) : note,
     actions,
   );
 }
+
+const sectionTitle = (iconName: IconName, text: string, count: number): HTMLElement =>
+  h("h2", { class: "inbox-section" }, icon(iconName, 20), text, h("span", { class: "section-title__count" }, ` (${String(count)})`));
 
 /** CU-22 · /protectora/solicitudes: requests waiting for an answer and upcoming confirmed visits. */
 export async function renderShelterInbox(root: HTMLElement): Promise<void> {
@@ -52,7 +85,8 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
     return;
   }
 
-  const message = h("div", {}, flash);
+  // Flow 6: the result of an action is announced, and stays in view.
+  const message = h("div", { "aria-live": "polite" }, flash);
   flash = null;
   const reload = (): void => void renderShelterInbox(root);
   /** Reloads the inbox and shows `success` at the top of the new one. */
@@ -62,6 +96,11 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
   };
   const fail = (error: unknown): void => {
     message.replaceChildren(notice("error", errorText(error, "No se ha podido guardar.")));
+  };
+  const confirmButton = (label: string, onClick: () => void): HTMLButtonElement => {
+    const b = h("button", { type: "button", class: "button button--small button--secondary button--icon", "aria-label": label }, icon("check", 16), "Confirmar visita");
+    b.addEventListener("click", onClick);
+    return b;
   };
   const button = (label: string, primary: boolean, onClick: () => void): HTMLButtonElement => {
     const b = h("button", { type: "button", class: `button button--small ${primary ? "button--primary" : "button--secondary"}` }, label);
@@ -106,7 +145,7 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
       const actions =
         adoption.status === "APPROVED"
           ? [
-              button("Registrar entrega", true, () => {
+              button("Registrar entrega", false, () => {
                 void confirmDialog({
                   title: `¿${adoption.petName} se ha ido ya con ${adoption.adopterName}?`,
                   body: "Registraremos la entrega y la adopción quedará completada.",
@@ -157,7 +196,12 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
         "article",
         { class: "card visit-row visit-row--inbox" },
         h("div", {}, h("strong", {}, adoption.petName), h("p", {}, h("a", { href: `/protectora/adoptantes/${String(adoption.adopterId)}` }, adoption.adopterName))),
-        h("span", { class: "muted" }, adoption.status === "APPROVED" ? "Aprobada, pendiente de entrega" : `Entregada el ${DATE_TIME.format(new Date(adoption.deliveredAt ?? ""))}`),
+        h(
+          "span",
+          { class: "inbox-adoption__state" },
+          statusBadge("adoption", adoption.status, adoption.status === "APPROVED" ? "Aprobada" : "Completada"),
+          h("span", { class: "muted" }, adoption.status === "APPROVED" ? "Pendiente de entrega" : `Entregada el ${DATE.format(new Date(adoption.deliveredAt ?? ""))}`),
+        ),
         h("span", { class: "slot-card__actions" }, ...actions),
       );
     };
@@ -168,8 +212,9 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
         h(
           "span",
           { class: "slot-card__actions" },
-          button("Confirmar", true, () => {
-            confirmVisit(visit.id).then(reload, fail);
+          // Flow 6: no orange in every row; the button names what it confirms.
+          confirmButton(`Confirmar visita de ${visit.adopterName}`, () => {
+            confirmVisit(visit.id).then(reloadWith(notice("success", `Visita confirmada. Hemos avisado a ${visit.adopterName}.`)), fail);
           }),
           button("Rechazar", false, () => {
             void rejectVisitDialog(visit).then((reason) => {
@@ -177,7 +222,7 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
             });
           }),
         ),
-        visit.respondBy ? `Responde antes del ${DATE_TIME.format(new Date(visit.respondBy))}` : "",
+        visit.respondBy ? deadlineBadge(visit.respondBy) : "",
       );
     // CU-25, RN-100: the shelter can cancel a confirmed visit at any time.
     const upcomingRow = (visit: InboxVisit): HTMLElement =>
@@ -192,7 +237,8 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
             });
           }),
         ),
-        "Confirmada",
+        statusBadge("visit", "CONFIRMED", "Confirmada"),
+        "visitará a",
       );
     // G4: with nothing at all, one warm empty state instead of five notices.
     const nothing = [pending, pendingByPet, attendance, upcoming, adoptions].every((list) => list.length === 0);
@@ -208,24 +254,32 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
           }),
         ]
       : [
+          // Flow 6: what is waiting, in one line.
+          h(
+            "p",
+            { class: "inbox-summary" },
+            `Tienes ${String(pending.length)} ${pending.length === 1 ? "visita" : "visitas"} por responder · `,
+            `${String(pendingByPet.length)} ${pendingByPet.length === 1 ? "adopción" : "adopciones"} por decidir · `,
+            `${String(attendance.length)} ${attendance.length === 1 ? "ausencia" : "ausencias"} por marcar`,
+          ),
           message,
-          h("h2", { class: "overline" }, "Solicitudes pendientes"),
+          sectionTitle("calendar", "Visitas por responder", pending.length),
           pending.length === 0
             ? emptyState({ compact: true, illustration: "inbox", title: "Nada por responder", text: "Cuando un adoptante pida una visita, la verás aquí." })
             : h("div", { class: "visit-list" }, ...pending.map(pendingRow)),
-          h("h2", { class: "overline" }, "Adopciones por decidir"),
+          sectionTitle("document", "Adopciones por decidir", pendingByPet.length),
           pendingByPet.length === 0
             ? emptyState({ compact: true, illustration: "document", title: "Ninguna adopción por decidir", text: "Las solicitudes de adopción llegan después de una visita realizada." })
             : h("div", { class: "visit-list" }, ...pendingByPet.map(decideRow)),
-          h("h2", { class: "overline" }, "Ausencias por marcar"),
+          sectionTitle("clock", "Ausencias por marcar", attendance.length),
           attendance.length === 0
             ? emptyState({ compact: true, illustration: "clock", title: "Ninguna ausencia por marcar", text: "Aquí salen las visitas confirmadas que ya han terminado, mientras puedas marcarlas." })
             : h("div", { class: "visit-list" }, ...attendance.map(attendanceRow)),
-          h("h2", { class: "overline" }, "Próximas visitas confirmadas"),
+          sectionTitle("calendar", "Próximas visitas", upcoming.length),
           upcoming.length === 0
             ? emptyState({ compact: true, illustration: "calendar", title: "Sin visitas próximas", text: "Las visitas que confirmes aparecerán aquí." })
             : h("div", { class: "visit-list" }, ...upcoming.map(upcomingRow)),
-          h("h2", { class: "overline" }, "Adopciones aprobadas y entregadas"),
+          sectionTitle("heart", "Adopciones aprobadas y entregadas", adoptions.length),
           adoptions.length === 0
             ? emptyState({ compact: true, illustration: "heart", title: "Aún no hay adopciones aprobadas", text: "Cuando elijas a un adoptante, registrarás aquí la entrega." })
             : h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow)),
@@ -237,9 +291,8 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
   mount(
     root,
     appLayout(user, navFor(user.role), [
-      h("p", { class: "overline" }, "Protectora"),
       h("h1", { class: "display" }, "Solicitudes"),
-      h("p", { class: "muted" }, "Responde a las solicitudes de visita antes de que caduquen. Las horas son de Madrid."),
+      h("p", { class: "page-lead" }, "Aquí tienes lo que espera tu respuesta, lo más urgente primero."),
       ...content,
     ]),
   );

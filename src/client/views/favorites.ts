@@ -1,7 +1,7 @@
 import type { FavoritePet, GalleryPet, PetStatus } from "../../shared/api.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
-import { listDiscards, listFavorites, recoverDiscard, removeFavorite } from "../api/favorites.js";
+import { addFavorite, listDiscards, listFavorites, recoverDiscard, removeFavorite } from "../api/favorites.js";
 import { ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
@@ -23,7 +23,7 @@ const SIZE_LABELS: Record<GalleryPet["size"], string> = { SMALL: "Pequeño", MED
 const SEX_LABELS: Record<GalleryPet["sex"], string> = { MALE: "Macho", FEMALE: "Hembra" };
 
 /** A card with an action button below; only available pets link to their profile (RN-188, CU-11). */
-function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement, process: HTMLElement | null = null): HTMLElement {
+function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement, process: HTMLElement | null = null, positive = false): HTMLElement {
   const photo = pet.photoUrl
     ? h("img", { class: "pet-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, loading: "lazy" })
     : petPlaceholder("pet-card__photo pet-card__photo--empty");
@@ -38,7 +38,9 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement,
     h("p", { class: "pet-card__place" }, `${pet.provinceName} · ${pet.shelterName}`),
   );
   const top = status === "AVAILABLE" ? h("a", { class: "pet-card__link", href: `/mascotas/${String(pet.id)}` }, photo, body) : h("div", {}, photo, body);
-  return h("article", { class: "card pet-card" }, top, h("div", { class: "pet-card__actions" }, action));
+  // Flow 4: a positive action next to the one that removes.
+  const open = positive && status === "AVAILABLE" ? h("a", { class: "button button--secondary button--small", href: `/mascotas/${String(pet.id)}` }, "Ver ficha") : null;
+  return h("article", { class: "card pet-card" }, top, h("div", { class: "pet-card__actions" }, open, action));
 }
 
 /**
@@ -68,8 +70,25 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
 
   const favoriteGrid = h("div", { class: "pet-grid" });
   const discardGrid = h("div", { class: "pet-grid" });
+  const favoriteCount = h("p", { class: "gallery-count" });
+  const discardCount = h("span", { class: "section-title__count" });
+
+  // Flow 4: removing a favourite can be undone right away.
+  const undoFor = (pet: FavoritePet, index: number): void => {
+    const undo = h("button", { type: "button", class: "button button--secondary button--small" }, "Deshacer");
+    undo.addEventListener("click", () => {
+      undo.disabled = true;
+      addFavorite(pet.id).then(() => {
+        favorites = [...favorites.slice(0, index), pet, ...favorites.slice(index)];
+        message.replaceChildren();
+        drawFavorites();
+      }, fail);
+    });
+    message.replaceChildren(h("div", { class: "undo-bar", role: "status" }, h("span", {}, `Has quitado a ${pet.name} de tus favoritas.`), undo));
+  };
 
   const drawFavorites = (): void => {
+    favoriteCount.textContent = favorites.length === 1 ? "1 favorita" : `${String(favorites.length)} favoritas`;
     favoriteGrid.replaceChildren(
       ...(favorites.length === 0
         ? [
@@ -85,17 +104,20 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
             const remove = h("button", { type: "button", class: "button button--secondary button--small" }, "Quitar de favoritos");
             remove.addEventListener("click", () => {
               remove.disabled = true;
+              const index = favorites.findIndex((f) => f.id === pet.id);
               removeFavorite(pet.id).then(() => {
                 favorites = favorites.filter((f) => f.id !== pet.id);
                 drawFavorites();
+                undoFor(pet, index);
               }, fail);
             });
-            return listCard(pet, pet.status, remove, minis.get(pet.id) ?? null);
+            return listCard(pet, pet.status, remove, minis.get(pet.id) ?? null, true);
           })),
     );
   };
 
   const drawDiscards = (): void => {
+    discardCount.textContent = ` (${String(discards.length)})`;
     discardGrid.replaceChildren(
       ...(discards.length === 0
         ? [h("p", { class: "muted" }, "No tienes mascotas descartadas.")]
@@ -116,11 +138,17 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
   drawFavorites();
   drawDiscards();
   return [
+    favoriteCount,
     message,
     favoriteGrid,
-    h("h2", { class: "section-title" }, "Descartadas"),
-    h("p", { class: "muted" }, "Si recuperas una mascota, puede volver a aparecer en el modo descubrir."),
-    discardGrid,
+    // Flow 4: the discarded pets stay folded away.
+    h(
+      "details",
+      { class: "discards" },
+      h("summary", { class: "discards__toggle" }, h("span", { class: "discards__title" }, "Descartadas"), discardCount),
+      h("p", { class: "muted" }, "Si recuperas una mascota, puede volver a aparecer en el modo descubrir."),
+      discardGrid,
+    ),
   ];
 }
 
@@ -156,7 +184,7 @@ export async function renderFavorites(root: HTMLElement): Promise<void> {
     root,
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Favoritos"),
-      h("p", { class: "muted" }, "Las mascotas que has guardado."),
+      h("p", { class: "page-lead" }, "Las mascotas que has guardado para no perderlas de vista."),
       ...content,
     ]),
   );

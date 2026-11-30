@@ -255,6 +255,11 @@
       "sha256": "5a961a07028992cc809d8ec35a77e489e48e3d9d4b7e6b07282ddd6320d46f6d",
       "lockedAt": "2026-11-26T08:56:23.600Z"
     },
+    "tests/integration/rules.test.ts": {
+      "feature": "T-61 Plazos de la configuración para la interfaz",
+      "sha256": "6e9c213cbb8e9db594bc9fa0fdf4ca77590e363f9b12b94279461b7958f781d1",
+      "lockedAt": "2026-11-30T09:12:57.315Z"
+    },
     "tests/integration/seed-demo-data.test.ts": {
       "feature": "T-57 Datos de la demo coherentes",
       "sha256": "3b088c4d004c7469d15450bc3e3a20186053a568fbee544246a0407424e7074e",
@@ -375,6 +380,11 @@
       "sha256": "df8a555a2956c5d1ea4f38df42ac17e0d10660a3234629b2439fe206a22611fc",
       "lockedAt": "2026-11-26T08:56:24.191Z"
     },
+    "tests/unit/client-audit-text.test.ts": {
+      "feature": "T-47 fase 3 pulido: fecha de notificaciones, auditoría en palabras y plural de especies",
+      "sha256": "7f3554835c085ea806d5ccabfba7fc2b2be3af781497cb39e1d35c5e615b8968",
+      "lockedAt": "2026-11-30T11:00:17.971Z"
+    },
     "tests/unit/client-block-notice.test.ts": {
       "feature": "T-16 Buscar protectoras y ver su perfil",
       "sha256": "4e53fac77b741ac85481da7dc645ca2d9c18bad553a5c2c417df3eacc0451986",
@@ -395,6 +405,16 @@
       "sha256": "d54a59c2f0aef6aed6f251cb1f2cd817e19c949cc8de81547b68a70143fd093e",
       "lockedAt": "2026-11-26T08:56:26.114Z"
     },
+    "tests/unit/client-notification-when.test.ts": {
+      "feature": "T-47 fase 3 pulido: fecha de notificaciones, auditoría en palabras y plural de especies",
+      "sha256": "aa324dd94ba7379db7e1cbd9c5ccd7ab931778173117433a754c81694d3cbc75",
+      "lockedAt": "2026-11-30T11:00:17.971Z"
+    },
+    "tests/unit/client-plural.test.ts": {
+      "feature": "T-47 fase 3 pulido: fecha de notificaciones, auditoría en palabras y plural de especies",
+      "sha256": "38918cb43bba55549e344adc35c690a03aa20e9bb278434ce3c8172511b0994e",
+      "lockedAt": "2026-11-30T11:00:17.971Z"
+    },
     "tests/unit/client-process-status.test.ts": {
       "feature": "T-47 componente de estado del proceso",
       "sha256": "bdf902620f3027c24015b214b85c34869bd604aa59649220dc1043e3e614ce58",
@@ -404,6 +424,11 @@
       "feature": "T-09 Frontend base y pantallas de acceso",
       "sha256": "08a57cc5daef3db474bb987ecede6e75b88a3400685f297c2ba34f4f91dc12d1",
       "lockedAt": "2026-11-26T08:56:24.191Z"
+    },
+    "tests/unit/client-rules.test.ts": {
+      "feature": "T-61 Plazos de la configuración para la interfaz",
+      "sha256": "210a7a01c00bf235e6f2941584875fad28a6e1f8d74f33c449f9cddde3cf7c59",
+      "lockedAt": "2026-11-30T09:12:57.315Z"
     },
     "tests/unit/client-shelter-inbox.test.ts": {
       "feature": "T-58 Bandeja de la protectora completa",

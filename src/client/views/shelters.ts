@@ -1,9 +1,12 @@
 import type { ProvincesResponse, ShelterCard, ShelterPageResponse } from "../../shared/api.js";
 import { currentUser, getProvinces, type SessionUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
+import { listFavorites } from "../api/favorites.js";
 import { getShelterPage, searchShelters } from "../api/shelters.js";
 import { blockNoticeText } from "../block-notice.js";
 import { appLayout } from "../components/app-layout.js";
+import { favoriteButton } from "../components/favorite-button.js";
+import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
@@ -27,10 +30,24 @@ function initials(name: string): string {
     .join("") || name.slice(0, 1).toUpperCase();
 }
 
+/** Flow 2: logos and initials share one oat frame of a fixed size. */
 function avatar(name: string, logoUrl: string | null, size: "" | "--large" = ""): HTMLElement {
-  return logoUrl
-    ? h("img", { class: `shelter-avatar shelter-avatar${size}`, src: logoUrl, alt: "" })
-    : h("span", { class: `shelter-avatar shelter-avatar${size}`, "aria-hidden": "true" }, initials(name));
+  return h(
+    "span",
+    { class: `shelter-avatar shelter-avatar${size}`, "aria-hidden": "true" },
+    logoUrl ? h("img", { class: "shelter-avatar__logo", src: logoUrl, alt: "" }) : initials(name),
+  );
+}
+
+/** Flow 2: "Validada" carries a shield and says what it means. */
+function validatedBadge(): HTMLElement {
+  return h(
+    "span",
+    { class: "badge badge--sky badge--icon", title: "El equipo de Lagun ha comprobado el CIF y los datos de esta protectora." },
+    icon("shield", 14),
+    "Validada",
+    h("span", { class: "visually-hidden" }, ": el equipo de Lagun ha comprobado el CIF y los datos de esta protectora"),
+  );
 }
 
 function shelterCard(shelter: ShelterCard): HTMLElement {
@@ -44,7 +61,13 @@ function shelterCard(shelter: ShelterCard): HTMLElement {
       h("h2", { class: "pet-card__name" }, shelter.name),
       h("p", { class: "muted" }, `${shelter.locality} (${shelter.provinceName})`),
       shelter.description ? h("p", { class: "shelter-card__description" }, shelter.description) : null,
-      h("p", { class: "muted" }, shelter.availablePets === 1 ? "1 mascota disponible" : `${String(shelter.availablePets)} mascotas disponibles`),
+      // Flow 2: the most useful figure, as a badge.
+      h(
+        "span",
+        { class: "badge badge--icon shelter-card__count" },
+        icon("paw", 14),
+        shelter.availablePets === 1 ? "1 mascota disponible" : `${String(shelter.availablePets)} mascotas disponibles`,
+      ),
     ),
   );
 }
@@ -104,12 +127,12 @@ export async function renderShelterSearch(root: HTMLElement): Promise<void> {
     content = [notice("error", error instanceof ApiError ? error.message : "No se han podido cargar las protectoras.")];
   }
 
+  document.title = "Protectoras · Lagun";
   mount(
     root,
     appLayout(user, navFor(user.role), [
-      h("p", { class: "overline" }, "Explorar"),
       h("h1", { class: "display" }, "Protectoras"),
-      h("p", { class: "muted" }, "Busca protectoras por nombre o provincia y conoce a sus mascotas."),
+      h("p", { class: "page-lead" }, "Busca protectoras por nombre o provincia y conoce a sus mascotas."),
       exploreTabs("shelters", user.role),
       ...content,
     ]),
@@ -120,7 +143,14 @@ function contactRow(label: string, value: string | null): HTMLElement | null {
   return value ? h("div", { class: "facts__item" }, h("dt", {}, label), h("dd", {}, value)) : null;
 }
 
-function profileContent({ shelter, block, pets }: ShelterPageResponse): Node[] {
+function profileContent({ shelter, block, pets }: ShelterPageResponse, favorites: Set<number> | null): Node[] {
+  // RN-73: adopters get the heart on each card, as in the gallery.
+  const message = h("div", {});
+  const card = (pet: ShelterPageResponse["pets"][number]): HTMLElement => {
+    const base = petCard(pet, null, false);
+    if (!favorites) return base;
+    return h("div", { class: "pet-card-wrap" }, base, favoriteButton(pet.id, favorites.has(pet.id), (text) => message.replaceChildren(notice("error", text))));
+  };
   return [
     h(
       "section",
@@ -131,13 +161,11 @@ function profileContent({ shelter, block, pets }: ShelterPageResponse): Node[] {
         {},
         h("h1", { class: "display" }, shelter.name),
         h("p", { class: "muted" }, `${shelter.locality} (${shelter.provinceName})`),
-        h("span", { class: "badge badge--sky" }, "Validada"),
+        validatedBadge(),
       ),
     ),
     // RN-149: neutral notice while the shelter restricts this adopter's access.
     block ? notice("warning", "Acceso restringido", blockNoticeText(shelter.name, block.endsAt)) : null,
-    // CU-36: report this shelter to the administrator.
-    h("a", { class: "button button--secondary button--small", href: `/incidencias/nueva?usuario=${String(shelter.id)}` }, "Abrir una incidencia sobre esta protectora"),
     h(
       "div",
       { class: "shelter-info" },
@@ -162,11 +190,18 @@ function profileContent({ shelter, block, pets }: ShelterPageResponse): Node[] {
       : h(
           "section",
           {},
-          h("h2", {}, `Mascotas disponibles (${String(pets.length)})`),
+          h("h2", { class: "section-title" }, "Mascotas disponibles ", h("span", { class: "section-title__count" }, `(${String(pets.length)})`)),
+          message,
           pets.length === 0
             ? notice("info", "Esta protectora no tiene mascotas disponibles ahora mismo.")
-            : h("div", { class: "pet-grid" }, ...pets.map((pet) => petCard(pet, null))),
+            : h("div", { class: "pet-grid" }, ...pets.map(card)),
         ),
+    // CU-36: report this shelter to the administrator; a quiet link at the foot (flow 2).
+    h(
+      "p",
+      { class: "page-foot" },
+      h("a", { class: "page-foot__link", href: `/incidencias/nueva?usuario=${String(shelter.id)}` }, "Abrir una incidencia sobre esta protectora"),
+    ),
   ].filter((node): node is HTMLElement => node !== null);
 }
 
@@ -177,7 +212,11 @@ export async function renderShelterProfile(root: HTMLElement, params: RouteParam
 
   let content: Node[];
   try {
-    content = profileContent(await getShelterPage(Number(params["id"])));
+    const favorites =
+      user.role === "ADOPTER" ? listFavorites().then(({ favorites: list }) => new Set(list.map((f) => f.id)), () => new Set<number>()) : null;
+    const [page, favoriteIds] = await Promise.all([getShelterPage(Number(params["id"])), favorites]);
+    document.title = `${page.shelter.name} · Lagun`;
+    content = profileContent(page, favoriteIds);
   } catch (error) {
     content = [notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar la protectora.")];
   }

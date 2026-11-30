@@ -2,6 +2,7 @@ import type { AuditLogEntry, StatsResponse } from "../../shared/api.js";
 import { getStats, listAuditLog } from "../api/admin.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
+import { actionText, detailsText } from "../audit-text.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
@@ -57,9 +58,9 @@ function entryRow(entry: AuditLogEntry): HTMLElement {
     {},
     h("td", {}, dateTime.format(new Date(entry.createdAt))),
     h("td", {}, who, entry.actor ? h("span", { class: "muted" }, ` ${entry.actor.email}`) : ""),
-    h("td", {}, entry.action),
+    h("td", {}, actionText(entry.action)),
     h("td", {}, what),
-    h("td", {}, h("code", {}, JSON.stringify(entry.details))),
+    h("td", { class: "activity-details" }, detailsText(entry.details)),
   );
 }
 

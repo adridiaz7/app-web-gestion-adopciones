@@ -8,6 +8,7 @@ import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
+import { pluralEs } from "../plural.js";
 import { navigate } from "../router.js";
 
 type Choice = [value: string, label: string];
@@ -55,7 +56,7 @@ function ageSelect(name: string, label: string, value: number | null): HTMLEleme
     h(
       "select",
       { name, class: "filter-select" },
-      h("option", { value: "" }, "Sin límite"),
+      h("option", { value: "" }, "Cualquiera"),
       ...AGE_CHOICES.map(([months, text]) => h("option", { value: months, selected: value === Number(months) }, text)),
     ),
   );
@@ -91,16 +92,31 @@ function preferencesForm(catalogue: BreedsResponse, prefs: Preferences | null): 
   // "Solo se muestran las razas de las especies elegidas": rebuilt when the species change.
   const breedSlot = h("div", {});
   let chosenBreeds = (current?.breedIds ?? []).map(String);
+  // Flow 5: breeds grouped by species ("Mestizo / Desconocida" first) and folded unless some are chosen.
+  const breedDetails = h(
+    "details",
+    { class: "breed-picker", open: chosenBreeds.length > 0 },
+    h("summary", { class: "more-filters__toggle" }, "Elegir razas concretas (opcional)"),
+    breedSlot,
+  );
   const drawBreeds = (): void => {
     const wanted = [...species.querySelectorAll<HTMLInputElement>('input[name="speciesIds"]:checked')].map((i) => i.value);
     const visible = catalogue.species.filter((s) => wanted.length === 0 || wanted.includes(String(s.id)));
+    const mestizoFirst = (list: { id: number; name: string }[]) =>
+      [...list].sort((a, b) => Number(b.name.startsWith("Mestizo")) - Number(a.name.startsWith("Mestizo")));
     const choices: Choice[] = visible.flatMap((s) => s.breeds.map((b): Choice => [String(b.id), b.name]));
     chosenBreeds = chosenBreeds.filter((id) => choices.some(([value]) => value === id));
-    const group = chipGroup("breedIds", choices, chosenBreeds);
-    group.addEventListener("change", () => {
-      chosenBreeds = [...group.querySelectorAll<HTMLInputElement>('input[name="breedIds"]:checked')].map((i) => i.value);
+    const groups = visible.map((s) => {
+      const group = chipGroup("breedIds", mestizoFirst(s.breeds).map((b): Choice => [String(b.id), b.name]), chosenBreeds);
+      // One "Me da igual" for every group: the chips of each species are the breeds alone.
+      group.querySelector("label.chip")?.remove();
+      return h("div", { class: "breed-group" }, h("p", { class: "breed-group__title" }, pluralEs(s.name)), group);
     });
-    breedSlot.replaceChildren(group);
+    const slot = h("div", {}, ...groups);
+    slot.addEventListener("change", () => {
+      chosenBreeds = [...slot.querySelectorAll<HTMLInputElement>('input[name="breedIds"]:checked')].map((i) => i.value);
+    });
+    breedSlot.replaceChildren(h("p", { class: "muted" }, "Sin ninguna marcada, te enseñamos todas las razas."), slot);
   };
   species.addEventListener("change", drawBreeds);
   drawBreeds();
@@ -112,7 +128,7 @@ function preferencesForm(catalogue: BreedsResponse, prefs: Preferences | null): 
     { class: "preferences", novalidate: true },
     h("p", { class: "muted" }, "Todas las preguntas son opcionales y admiten varias respuestas."),
     question("Especie", null, species),
-    question("Raza", "Solo se muestran las razas de las especies elegidas.", breedSlot),
+    question("Raza", "Solo se muestran las razas de las especies elegidas.", breedDetails),
     question("Tamaño", null, chipGroup("sizes", SIZES, current?.sizes ?? [])),
     question("Sexo", null, chipGroup("sexes", SEXES, current?.sexes ?? [])),
     question(
@@ -124,11 +140,16 @@ function preferencesForm(catalogue: BreedsResponse, prefs: Preferences | null): 
     question(
       "Convivencia con niños",
       null,
+      // Flow 5: the same chip control as the other questions.
       h(
-        "label",
-        { class: "checkbox" },
-        h("input", { type: "checkbox", name: "needsGoodWithChildren", checked: current?.needsGoodWithChildren ?? false }),
-        " Necesito que se lleve bien con niños",
+        "div",
+        { class: "chips" },
+        h(
+          "label",
+          { class: "chip" },
+          h("input", { type: "checkbox", class: "chip__input", name: "needsGoodWithChildren", checked: current?.needsGoodWithChildren ?? false }),
+          h("span", {}, "Necesito que se lleve bien con niños"),
+        ),
       ),
     ),
     question(
@@ -143,10 +164,20 @@ function preferencesForm(catalogue: BreedsResponse, prefs: Preferences | null): 
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const data = readForm(form);
+    // Flow 5: the same age check as in the gallery.
+    if (data.minAgeMonths !== null && data.maxAgeMonths !== null && data.minAgeMonths > data.maxAgeMonths) {
+      result.replaceChildren(notice("warning", "La edad mínima es mayor que la máxima", "Cambia una de las dos antes de guardar."));
+      return;
+    }
     submit.disabled = true;
-    savePreferences(readForm(form))
+    savePreferences(data)
       .then(
-        () => result.replaceChildren(notice("success", "Preferencias guardadas")),
+        () =>
+          result.replaceChildren(
+            notice("success", "Preferencias guardadas"),
+            h("a", { class: "button button--secondary", href: "/descubrir" }, "Ver mascotas en Descubrir"),
+          ),
         (error: unknown) => result.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se han podido guardar las preferencias.")),
       )
       .finally(() => (submit.disabled = false));

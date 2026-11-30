@@ -3,6 +3,7 @@ import { ApiError } from "../api/client.js";
 import { deletePetPhoto, listPetPhotos, reorderPetPhotos, uploadPetPhoto } from "../api/pets.js";
 import { h } from "../dom.js";
 import { confirmDialog } from "./dialog.js";
+import { icon } from "./icons.js";
 import { notice } from "./notice.js";
 
 /**
@@ -44,14 +45,13 @@ export function petPhotosSection(petId: number): HTMLElement {
     };
 
     const items = photos.map((photo, index) => {
-      const makeMain = h("button", { type: "button", class: "button button--small", disabled: index === 0 }, "Principal");
-      const left = h("button", { type: "button", class: "button button--small", disabled: index === 0, "aria-label": "Mover antes" }, "←");
-      const right = h(
-        "button",
-        { type: "button", class: "button button--small", disabled: index === photos.length - 1, "aria-label": "Mover después" },
-        "→",
-      );
-      const remove = h("button", { type: "button", class: "button button--small" }, "Eliminar");
+      // Flow 7: small icon buttons with their names, and "Hacer principal" only where it makes sense.
+      const iconButton = (name: Parameters<typeof icon>[0], label: string, disabled = false): HTMLButtonElement =>
+        h("button", { type: "button", class: "photo-action", "aria-label": label, title: label, disabled }, icon(name, 18));
+      const makeMain = h("button", { type: "button", class: "button button--secondary button--small button--icon" }, icon("star", 16), "Hacer principal");
+      const left = iconButton("arrowLeft", "Mover antes", index === 0);
+      const right = iconButton("arrowRight", "Mover después", index === photos.length - 1);
+      const remove = iconButton("trash", "Eliminar foto");
 
       makeMain.addEventListener("click", () => void run(() => reorderPetPhotos(petId, move(index, 0))));
       left.addEventListener("click", () => void run(() => reorderPetPhotos(petId, move(index, index - 1))));
@@ -70,10 +70,11 @@ export function petPhotosSection(petId: number): HTMLElement {
 
       return h(
         "li",
-        { class: "pet-photos__item" },
-        h("img", { src: photo.url, alt: `Foto ${String(photo.position)}`, loading: "lazy" }),
-        index === 0 ? h("span", { class: "badge badge--sky" }, "Principal") : null,
-        h("div", { class: "pet-photos__actions" }, left, right, makeMain, remove),
+        { class: `pet-photos__item${index === 0 ? " pet-photos__item--main" : ""}` },
+        h("img", { src: photo.url, alt: index === 0 ? "Foto principal" : `Foto ${String(index + 1)} de ${String(photos.length)}`, loading: "lazy" }),
+        // The main photo is marked in a neutral tone, not in the colour of "Disponible".
+        index === 0 ? h("span", { class: "badge badge--neutral badge--icon" }, icon("star", 14), "Principal · sale en la galería") : null,
+        h("div", { class: "pet-photos__actions" }, index === 0 ? null : makeMain, left, right, remove),
       );
     });
 
@@ -84,7 +85,7 @@ export function petPhotosSection(petId: number): HTMLElement {
         h("h2", {}, "Fotos"),
         addButton,
       ),
-      h("p", { class: "muted" }, `Hasta ${String(maxPhotos)} fotos JPEG, PNG o WebP. La primera es la principal.`),
+      h("p", { class: "muted" }, `${String(photos.length)} de ${String(maxPhotos)} fotos · JPEG, PNG o WebP. La principal es la que sale en la galería.`),
       ...(message ? [message] : []),
       photos.length === 0 ? h("p", { class: "muted" }, "Todavía no hay fotos.") : h("ul", { class: "pet-photos__list" }, ...items),
       input,

@@ -1,4 +1,7 @@
+import { listShelters, getStats } from "../api/admin.js";
 import { currentUser } from "../api/auth.js";
+import { listIncidents } from "../api/incidents.js";
+import { icon, type IconName } from "../components/icons.js";
 import { listMyAdoptions } from "../api/adoptions.js";
 import { getPreferences } from "../api/preferences.js";
 import { listMyVisits } from "../api/visits.js";
@@ -26,7 +29,7 @@ export async function renderHome(root: HTMLElement): Promise<void> {
   }
 
   if (user.role !== "ADOPTER") {
-    mount(root, appLayout(user, navFor(user.role), [h("h1", { class: "display" }, "Hola de nuevo"), notice("info", "Has iniciado sesión", `Estás dentro con ${user.email}.`)]));
+    mount(root, appLayout(user, navFor(user.role), [h("h1", { class: "display" }, "Hola de nuevo"), h("p", { class: "page-lead" }, "Esto es lo que espera a la administración."), ...(await adminInbox())]));
     return;
   }
 
@@ -40,6 +43,39 @@ export async function renderHome(root: HTMLElement): Promise<void> {
       ...(await questionnaireOffer(summary.hasPrimary)),
     ]),
   );
+}
+
+/** Flow 8: the admin's start page is an inbox, built from the APIs that already exist. */
+async function adminInbox(): Promise<Node[]> {
+  try {
+    const [{ shelters }, { incidents }, review, { stats }] = await Promise.all([
+      listShelters("PENDING"),
+      listIncidents("OPEN"),
+      listIncidents("IN_REVIEW"),
+      getStats(),
+    ]);
+    const tile = (iconName: IconName, count: number, one: string, many: string, href: string, action: string): HTMLElement =>
+      h(
+        "article",
+        { class: "card admin-tile" },
+        h("span", { class: "admin-tile__icon" }, icon(iconName, 22)),
+        h("p", { class: "admin-tile__count" }, String(count)),
+        h("p", { class: "admin-tile__label" }, count === 1 ? one : many),
+        h("a", { class: "button button--secondary button--small", href }, action),
+      );
+    return [
+      h(
+        "div",
+        { class: "admin-tiles" },
+        tile("shield", shelters.length, "protectora por validar", "protectoras por validar", "/admin/protectoras", "Revisar protectoras"),
+        tile("alert", incidents.length, "incidencia abierta", "incidencias abiertas", "/admin/incidencias", "Ver incidencias"),
+        tile("clock", review.incidents.length, "incidencia en revisión", "incidencias en revisión", "/admin/incidencias?estado=IN_REVIEW", "Seguir revisando"),
+        tile("document", stats.adoptions.approved, "adopción aprobada sin entregar", "adopciones aprobadas sin entregar", "/admin/actividad", "Ver la actividad"),
+      ),
+    ];
+  } catch {
+    return [notice("error", "No hemos podido cargar lo pendiente", "Vuelve a intentarlo en un momento.")];
+  }
 }
 
 /** T-47 (pulido-t47.md, flow 4 · Inicio): what is under way, grouped by who has to move next. */

@@ -290,8 +290,9 @@ a.card:focus-visible {
   height: 64px;
   margin-bottom: var(--space-3);
   border-radius: var(--radius-full);
+  border: 1px solid var(--color-primary-border);
   background: var(--color-primary-soft);
-  font-size: 24px;
+  color: var(--color-text);
 }
 
 .auth-card__title {
@@ -332,7 +333,7 @@ a.card:focus-visible {
 
 .form__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -359,6 +360,8 @@ a.card:focus-visible {
 
 .field input:not([type="checkbox"], [type="radio"]),
 .field select {
+  box-sizing: border-box;
+  width: 100%;
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid var(--color-border-strong);
@@ -370,12 +373,12 @@ a.card:focus-visible {
 }
 
 .field__hint {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .field__error {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--error-800);
 }
 
@@ -434,7 +437,7 @@ a.card:focus-visible {
   height: 44px;
   border-radius: var(--radius-md);
   background: var(--color-primary-soft);
-  font-size: 20px;
+  color: var(--color-text);
 }
 
 .choice__body {
@@ -917,23 +920,334 @@ textarea {
   color: var(--color-text-muted);
 }
 
-/* Public pages (visitor without a session, RN-187) */
+/* Public pages (visitor without a session, RN-187). Header and content share one column,
+   so the mark and the content line up on the left (pulido-t47.md, flow 1). */
+.public-page__header,
+.public-page__main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: var(--space-10);
+}
+
 .public-page__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-6) var(--space-10);
+  gap: var(--space-4);
+  padding-block: var(--space-6);
 }
 
 .public-page__actions {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
 }
 
+.public-page__shelter-link {
+  margin-right: var(--space-4);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 4px;
+}
+
+.public-page__shelter-link:hover {
+  text-decoration-color: currentColor;
+}
+
 .public-page__main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--space-10) var(--space-10);
+  padding-bottom: var(--space-14);
+}
+
+/* Hero: what Lagun is, in the display voice, with three real pets beside it. */
+.public-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-12) var(--space-12) var(--space-10);
+  border: 1px solid var(--color-primary-soft);
+  border-radius: var(--radius-2xl);
+  background: var(--color-primary-soft);
+}
+
+.public-hero__title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.public-hero__lead {
+  max-width: 44ch;
+  margin: var(--space-4) 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.public-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-steps__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.public-steps__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.public-steps__title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.public-steps__text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Three overlapping portraits, framed in white like photos on the table. */
+.public-hero__photos {
+  position: relative;
+  min-height: 360px;
+}
+
+.public-hero__photo {
+  position: absolute;
+  object-fit: cover;
+  border: 6px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+}
+
+.public-hero__photo--1 {
+  top: 0;
+  left: 12%;
+  width: 220px;
+  height: 220px;
+}
+
+.public-hero__photo--2 {
+  right: 0;
+  top: 36%;
+  width: 168px;
+  height: 168px;
+}
+
+.public-hero__photo--3 {
+  bottom: 0;
+  left: 0;
+  width: 136px;
+  height: 136px;
+}
+
+/* The gallery under the hero: its title and the count share a line. */
+.public-gallery {
+  margin-top: var(--space-12);
+}
+
+.public-gallery__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.public-gallery__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.gallery-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.filter-bar--public {
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filter-chips {
+  margin-top: 0;
+}
+
+.filter-chips .chip {
+  font-size: 14px;
+}
+
+.more-filters {
+  display: contents;
+}
+
+.more-filters__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 4px;
+}
+
+.more-filters__toggle:hover {
+  text-decoration-color: currentColor;
+}
+
+.more-filters__toggle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.more-filters__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-basis: 100%;
+}
+
+/* The closing invitation (mockup landing.png). */
+.public-cta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-12);
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.public-cta__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.public-cta__text {
+  flex: 1;
+}
+
+.public-cta__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.public-cta__text p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.public-cta__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+/* RN-187: the invitation with the pet in view. */
+.signup-dialog {
+  max-width: 420px;
+  text-align: center;
+}
+
+.signup-dialog__media {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-4);
+}
+
+.signup-dialog__photo {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border: 4px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+}
+
+.signup-dialog__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.signup-dialog__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.signup-dialog__later {
+  margin-top: var(--space-4);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .public-hero {
+    grid-template-columns: 1fr;
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .public-hero__photos {
+    display: none;
+  }
+
+  .public-hero__title {
+    font-size: 40px;
+  }
+
+  .public-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .public-cta {
+    flex-wrap: wrap;
+  }
 }
 
 .dialog {
@@ -1077,8 +1391,62 @@ textarea {
 
 /* Visit request (CU-23) */
 .visit-request {
-  max-width: 520px;
-  width: 100%;
+  max-width: 560px;
+  width: calc(100% - var(--space-8));
+}
+
+/* Flow 3: a ✕ to close, the pet in view, and the facts as a short list. */
+.modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  background: var(--color-surface-alt);
+}
+
+.modal__close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.visit-request__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-right: var(--space-10);
+}
+
+.visit-request__head .modal__title,
+.visit-request__head p {
+  margin: 0;
+}
+
+.visit-request__thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.visit-request__facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-5);
+  color: var(--color-text);
 }
 
 .visit-request__form {
@@ -1093,15 +1461,29 @@ textarea {
   gap: var(--space-3);
   border: none;
   padding: 0;
-  margin: 0;
+  margin: var(--space-2) 0 0;
   max-height: 50vh;
   overflow-y: auto;
 }
 
+/* Only the first letter goes up ("Lunes, 30 de noviembre", never "30 De Noviembre"). */
 .visit-slots__date {
   font-weight: 600;
-  text-transform: capitalize;
   margin-bottom: var(--space-1);
+}
+
+.visit-slots__date::first-letter {
+  text-transform: uppercase;
+}
+
+.visit-slots legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.visit-slot input {
+  accent-color: var(--color-primary-border);
 }
 
 .visit-slot {
@@ -1149,6 +1531,9 @@ textarea {
 
 .profile__description {
   white-space: pre-line;
+  font-size: 16px; /* Body large (flow 3) */
+  line-height: 1.6;
+  max-width: 70ch;
 }
 
 .profile-photo {
@@ -1220,6 +1605,60 @@ textarea {
   top: var(--space-6);
 }
 
+/* Flow 3: the actions form one column of the same width, with their icons. */
+.profile__side .button,
+.profile__side .visit-request__trigger,
+.profile__side .adoption-action {
+  width: 100%;
+}
+
+.profile__side .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.profile__side > .button,
+.profile__side > .visit-request__trigger,
+.profile__side > .adoption-action,
+.profile__side > .favorite-button {
+  margin-top: var(--space-3);
+}
+
+.profile__shelter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 600;
+}
+
+.profile__shelter a {
+  color: var(--color-text);
+  text-underline-offset: 3px;
+}
+
+.profile__shelter .badge {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.profile__note .icon {
+  flex: none;
+  margin-top: 1px;
+}
+
 /* Tabs (G1, T-47 point 1): one definition, the active tab underlined in apricot. */
 .tabs {
   display: flex;
@@ -1276,18 +1715,28 @@ textarea {
   margin: var(--space-1) 0 0;
 }
 
+/* Flow 2: one oat frame for every logo, and for the initials when there is none. */
 .shelter-avatar {
   display: grid;
   flex: none;
   place-items: center;
+  box-sizing: border-box;
   width: 64px;
   height: 64px;
-  border: 1px solid var(--color-primary-border);
+  padding: var(--space-1);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface-alt);
   font-size: 20px;
   font-weight: 600;
-  object-fit: cover;
+}
+
+.shelter-avatar__logo {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  object-fit: contain;
 }
 
 .shelter-avatar--large {
@@ -1429,7 +1878,13 @@ textarea {
   flex-direction: column;
   gap: var(--space-4);
   margin-top: var(--space-6);
-  outline: none;
+  border-radius: var(--radius-2xl);
+}
+
+/* Flow 2: the area that takes the arrow keys shows when it has the focus. */
+.discover:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
 }
 
 .discover__stage {
@@ -1456,10 +1911,18 @@ textarea {
   cursor: pointer;
 }
 
+/* Apricot stays for "Ver ficha" (one orange per screen): the round buttons warm up to the soft tint. */
+.discover__action {
+  display: grid;
+  place-items: center;
+  color: var(--color-text);
+}
+
 .discover__action:hover,
 .discover__action:focus-visible {
   border-style: solid;
-  background: var(--color-primary);
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
 }
 
 .swipe-card {
@@ -1471,7 +1934,96 @@ textarea {
   touch-action: pan-y;
   user-select: none;
   cursor: grab;
-  transition: transform 0.15s ease-out;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease-out;
+}
+
+.swipe-card--dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.swipe-card--out-left {
+  transform: translateX(-140%) rotate(-14deg) !important;
+  opacity: 0;
+}
+
+.swipe-card--out-right {
+  transform: translateX(140%) rotate(14deg) !important;
+  opacity: 0;
+}
+
+/* The stack: two cards behind the current one, a little smaller and turned. */
+.swipe-stack {
+  position: relative;
+  display: grid;
+  width: min(340px, 100%);
+}
+
+.swipe-stack > * {
+  grid-area: 1 / 1;
+}
+
+.swipe-stack__ghost {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-sm);
+}
+
+.swipe-stack__ghost--1 {
+  transform: translate(12px, 8px) rotate(3deg) scale(0.97);
+}
+
+.swipe-stack__ghost--2 {
+  transform: translate(-12px, 12px) rotate(-4deg) scale(0.94);
+}
+
+/* Which way the decision goes, while dragging. */
+.swipe-card__verdict {
+  position: absolute;
+  top: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+
+.swipe-card__verdict--discard {
+  right: var(--space-4);
+  border-color: var(--error-600);
+  color: var(--error-800);
+}
+
+.swipe-card__verdict--favorite {
+  left: var(--space-4);
+  border-color: var(--success-600);
+  color: var(--success-800);
+}
+
+.swipe-card[data-verdict="discard"] .swipe-card__verdict--discard,
+.swipe-card[data-verdict="favorite"] .swipe-card__verdict--favorite {
+  opacity: 1;
+}
+
+.swipe-card[data-verdict="discard"] {
+  box-shadow: 0 0 0 3px var(--error-200), var(--shadow-lg);
+}
+
+.swipe-card[data-verdict="favorite"] {
+  box-shadow: 0 0 0 3px var(--success-200), var(--shadow-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-card,
+  .swipe-card__verdict {
+    transition: none;
+  }
 }
 
 .swipe-card__photo {
@@ -1535,15 +2087,29 @@ textarea {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  font-size: 20px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  color: var(--color-text);
   cursor: pointer;
 }
 
+/* One orange per screen (flow 3): a favourite is a filled heart, not an apricot button. */
 .favorite-heart[aria-pressed="true"],
 .favorite-button[aria-pressed="true"] {
   border-color: var(--color-primary-border);
-  background: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.favorite-heart[aria-pressed="true"] svg,
+.favorite-button[aria-pressed="true"] svg {
+  fill: var(--color-primary-border);
+  stroke: var(--color-text);
+}
+
+.favorite-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .favorite-button {
@@ -1811,9 +2377,9 @@ textarea {
   text-decoration: none;
 }
 
+/* Flow 4: the open conversation is a tint, without the side stripe. */
 .chat-list__item--current {
   background: var(--color-primary-soft);
-  box-shadow: inset 3px 0 0 var(--color-primary-border);
 }
 
 .chat-list__text {
@@ -1939,6 +2505,50 @@ textarea {
 
 .chat-thread__form input[type="text"] {
   flex: 1;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.chat-thread__attach {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.chat-thread__attach:hover {
+  background: var(--color-surface-alt);
+}
+
+.chat-thread__form:has(#chat-photo:focus-visible) .chat-thread__attach {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.chat-thread__starter {
+  margin: auto;
+  max-width: 40ch;
+  text-align: center;
+}
+
+.chat-thread__starter p {
+  margin: 0;
+}
+
+.chat-thread__starter-title {
+  font-weight: 600;
 }
 
 /* CU-27: adoption request form */
@@ -2090,10 +2700,12 @@ textarea {
 }
 
 .catalogue-item,
+/* Flow 8: in one row (.form makes it a column otherwise). */
 .catalogue-form {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-2);
 }
 
@@ -2330,4 +2942,877 @@ strong {
 
 .process-mini {
   justify-self: start;
+}
+
+.more-filters__toggle::-webkit-details-marker {
+  display: none;
+}
+
+/* Pulido T-47, flow 1 · access screens */
+html {
+  scrollbar-gutter: stable; /* the card does not jump between pages with and without a scrollbar */
+}
+
+.form__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form__group + .form__group {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.form__legend {
+  float: left; /* a normal child of the group, not drawn on its border */
+  width: 100%;
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--color-text);
+}
+
+.form__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.form__aside {
+  margin: calc(var(--space-2) * -1) 0 0;
+  text-align: right;
+}
+
+.field__password {
+  position: relative;
+}
+
+.field__password input {
+  padding-right: 88px !important;
+}
+
+.field__reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.field__reveal:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.field__error-mark {
+  font-weight: 700;
+}
+
+.auth-card__alt--quiet {
+  margin-top: 0;
+}
+
+.checklist {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+}
+
+.checklist__title {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+.checklist__items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist__items li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.checklist__mark {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.check-email__art {
+  display: flex;
+  justify-content: center;
+}
+
+.email-pill {
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.check-email__help {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.check-email__help-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.check-email__help .muted {
+  margin: var(--space-1) 0 0;
+}
+
+/* Pulido T-47, flow 2 · gallery with a session */
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.page-head > h1 {
+  margin: 0;
+}
+
+.page-lead {
+  max-width: 65ch;
+  margin: var(--space-2) 0 0;
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+
+.filter-select {
+  width: 208px;
+  max-width: 100%;
+}
+
+.filter-clear {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.filter-clear:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Pulido T-47, flow 2 · shelters */
+.badge--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.shelter-card__count {
+  align-self: flex-start;
+  margin-top: var(--space-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.shelter-card__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-title__count {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.page-foot {
+  margin: var(--space-10) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.page-foot__link {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-underline-offset: 3px;
+}
+
+.page-foot__link:hover {
+  color: var(--color-text);
+}
+
+/* Pulido T-47, flow 3 · adoption request */
+.adoption-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
+}
+
+.adoption-head__photo {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.adoption-head p {
+  margin: 0;
+}
+
+.adoption-head__pet {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.adoption-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(240px, 320px);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+@media (max-width: 1100px) {
+  .adoption-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adoption-form__title {
+  margin: var(--space-2) 0 0;
+  font-size: 22px;
+}
+
+.household-summary {
+  margin: 0;
+}
+
+.household-review__toggle {
+  display: inline-flex;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.household-review[open] > .household-review__toggle {
+  margin-bottom: var(--space-4);
+}
+
+.household-fields {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.field--short input {
+  max-width: 120px;
+}
+
+.form__submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.what-next {
+  position: sticky;
+  top: var(--space-6);
+}
+
+.what-next__title {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+}
+
+.what-next__steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.what-next__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Flow 5 (also here): one style for labels and radio legends, more room between radios. */
+.radio-group > legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.radio-group__options {
+  gap: var(--space-3) var(--space-6);
+}
+
+/* Pulido T-47, flow 4 · visits */
+.section-title--small {
+  margin-top: var(--space-8);
+  font-size: 18px;
+}
+
+.quota-list .quota-card {
+  padding: var(--space-4) var(--space-5);
+  box-shadow: none;
+}
+
+.quota-list .quota-card p {
+  margin: 0;
+}
+
+/* Pulido T-47, flow 4 · favourites */
+.pet-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.undo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.discards {
+  margin-top: var(--space-10);
+}
+
+.discards__toggle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.discards__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.discards[open] .discards__toggle {
+  margin-bottom: var(--space-2);
+}
+
+/* Pulido T-47, flow 6 · shelter inbox */
+.inbox-summary {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  font-weight: 600;
+}
+
+.inbox-section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: 20px;
+}
+
+.inbox-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.inbox-row p {
+  margin: 0;
+}
+
+.inbox-row__sentence {
+  font-size: 16px;
+}
+
+.inbox-row__links {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-1) !important;
+  font-size: 14px;
+}
+
+.inbox-adoption__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.button--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Pulido T-47, flow 6 · candidates side by side */
+.candidate-list {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+}
+
+.candidate__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+
+.candidate__contact,
+.candidate__visit {
+  margin: 0;
+}
+
+.candidate__visit {
+  font-weight: 600;
+}
+
+.candidate__subtitle {
+  margin: var(--space-3) 0 0;
+  font-size: 16px;
+}
+
+.candidate__links {
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+}
+
+.candidate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.candidate__reject {
+  color: var(--color-text-muted);
+}
+
+/* Pulido T-47, flow 6 · adopter profile */
+.adopter-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  align-items: start;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.adopter-layout__main,
+.adopter-layout__side {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.adopter-layout__side > .button {
+  justify-self: start;
+}
+
+.adopter-layout__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.adopter-noshows {
+  justify-self: start;
+  margin: 0;
+}
+
+.adopter-visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.adopter-visit .badge {
+  justify-self: end;
+}
+
+.adopter-trouble {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.adopter-trouble__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 960px) {
+  .adopter-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pulido T-47, flow 7 · my pets and the pet form */
+.pet-row--thumb {
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+}
+
+.pet-row__meta {
+  margin: var(--space-1) 0 0;
+}
+
+.pet-row__requests {
+  font-weight: 600;
+}
+
+.pet-edit-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
+}
+
+.pet-edit-head p {
+  margin: 0;
+}
+
+.pet-edit-head__photo {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.pet-edit-head__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pet-edit-head__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-2) !important;
+}
+
+/* The status, photos and form cards share one width. */
+.pet-form,
+.pet-status,
+.pet-photos {
+  max-width: 760px;
+}
+
+.pet-status {
+  margin-top: var(--space-10);
+  box-shadow: none;
+}
+
+.pet-status__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+.field__counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.form__result {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+  color: var(--success-800);
+}
+
+.pet-form textarea,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+/* Pulido T-47, flow 7 · photos: the main one bigger and in the gallery's 4:3 */
+.pet-photos__list {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.pet-photos__item img {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+}
+
+.pet-photos__item--main {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.pet-photos__item--main img {
+  border-radius: var(--radius-md);
+}
+
+.pet-photos__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.photo-action {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.photo-action:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.photo-action:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+}
+
+/* Pulido T-47, flow 7 · slots */
+.slot-publish {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+.slot-publish__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.slot-publish .chips {
+  margin-top: 0;
+}
+
+.slot-form__field input {
+  min-width: 140px;
+}
+
+.slot-form__field input[type="number"] {
+  min-width: 0;
+  width: 96px;
+}
+
+.slot-form__weekdays {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip--day {
+  justify-content: center;
+  min-width: 44px;
+  padding-inline: var(--space-3);
+}
+
+.chip--day:has(.chip__input:checked)::before {
+  content: none;
+}
+
+.slot-preview {
+  margin: 0;
+  font-weight: 600;
+}
+
+.slot-day__title {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 18px;
+}
+
+.slot-card__past {
+  font-size: 13px;
+}
+
+.slot-card__empty {
+  margin: var(--space-2) 0 0;
+}
+
+.slot-card__visits {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot-card__visit {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.slot-history {
+  margin-top: var(--space-10);
+}
+
+/* Pulido T-47, flow 5 · profile */
+.profile-form {
+  max-width: 760px;
+}
+
+.profile-form__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.profile-form__title--gap {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.household-state {
+  display: inline-flex;
+  margin: 0;
+}
+
+/* Pulido T-47, flow 5 · preferences */
+.breed-picker > .chips,
+.breed-picker > div {
+  margin-top: var(--space-3);
+}
+
+.breed-group + .breed-group {
+  margin-top: var(--space-4);
+}
+
+.breed-group__title {
+  margin: var(--space-3) 0 0;
+  font-weight: 600;
+}
+
+.question > legend {
+  margin-bottom: var(--space-2);
+}
+
+.incident-form {
+  max-width: 760px;
+}
+
+/* Pulido T-47, flow 8 · the admin's inbox */
+.admin-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.admin-tile {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.admin-tile p {
+  margin: 0;
+}
+
+.admin-tile__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.admin-tile__count {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.admin-tile__label {
+  color: var(--color-text-muted);
+}
+
+.admin-tile .button {
+  margin-top: var(--space-3);
+}
+
+.activity-details {
+  max-width: 40ch;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }

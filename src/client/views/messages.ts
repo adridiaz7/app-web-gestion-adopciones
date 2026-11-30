@@ -5,6 +5,7 @@ import { ApiError } from "../api/client.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
+import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
 import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
@@ -50,7 +51,8 @@ function messageBubble(message: ChatMessage): HTMLElement {
   return h(
     "div",
     { class: `chat-message${message.mine ? " chat-message--mine" : ""}` },
-    message.mine ? null : h("p", { class: "chat-message__sender" }, message.senderName),
+    // Flow 6: between two people the other's name is already in the header; it is only read aloud.
+    message.mine ? null : h("span", { class: "visually-hidden" }, `${message.senderName}: `),
     message.photoUrl ? h("img", { class: "chat-message__photo", src: message.photoUrl, alt: "Foto enviada en el chat" }) : null,
     message.body ? h("p", { class: "chat-message__body" }, message.body) : null,
     h(
@@ -66,13 +68,26 @@ function messageBubble(message: ChatMessage): HTMLElement {
  * is hidden when nobody can write (RN-136, RN-13), and the fixed notice is shown (RN-198).
  */
 function conversationPanel(id: number, first: ConversationMessagesResponse): HTMLElement {
-  const list = h("div", { class: "chat-thread__messages" }, ...first.messages.map(messageBubble));
+  // Flow 4: new messages are announced; an empty conversation suggests how to start.
+  const starter = (): HTMLElement =>
+    h(
+      "div",
+      { class: "chat-thread__starter" },
+      h("p", { class: "chat-thread__starter-title" }, "Todavía no hay mensajes"),
+      h("p", { class: "muted" }, "Pregunta lo que quieras antes de la visita: su carácter, sus rutinas o cómo es la protectora."),
+    );
+  const list = h(
+    "div",
+    { class: "chat-thread__messages", role: "log", "aria-live": "polite", "aria-label": "Mensajes" },
+    ...(first.messages.length === 0 ? [starter()] : first.messages.map(messageBubble)),
+  );
   let lastId = first.messages.at(-1)?.id ?? 0;
   const message = h("div", {});
 
   const append = (messages: ChatMessage[]): void => {
     const fresh = messages.filter((m) => m.id > lastId);
     if (fresh.length === 0) return;
+    list.querySelector(".chat-thread__starter")?.remove();
     list.append(...fresh.map(messageBubble));
     lastId = fresh.at(-1)?.id ?? lastId;
     list.scrollTop = list.scrollHeight;
@@ -94,7 +109,7 @@ function conversationPanel(id: number, first: ConversationMessagesResponse): HTM
     const form = h(
       "form",
       { class: "chat-thread__form" },
-      h("label", { class: "button button--secondary", for: "chat-photo", title: "Enviar una foto" }, "Foto"),
+      h("label", { class: "chat-thread__attach", for: "chat-photo", title: "Enviar una foto" }, icon("clip", 20), h("span", { class: "visually-hidden" }, "Enviar una foto")),
       photo,
       text,
       send,
@@ -209,7 +224,11 @@ export async function renderMessages(root: HTMLElement): Promise<void> {
     root,
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Mensajes"),
-      h("p", { class: "muted" }, user.role === "ADOPTER" ? "Una conversación por protectora." : "Una conversación por adoptante."),
+      h(
+        "p",
+        { class: "page-lead" },
+        user.role === "ADOPTER" ? "Habla con las protectoras de las mascotas que te interesan." : "Los adoptantes te escriben tras pedir una visita.",
+      ),
       content,
     ]),
   );

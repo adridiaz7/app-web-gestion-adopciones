@@ -8,10 +8,21 @@ import { notice } from "./notice.js";
 
 const WHEN = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-function noteForm(initial: string, label: string, save: (text: string) => Promise<void>): HTMLFormElement {
-  const area = h("textarea", { name: "body", rows: "3", maxlength: "5000", "aria-label": "Nota" });
+let noteFields = 0;
+
+/** Flow 6: a visible label, and the button with its natural width. */
+function noteForm(initial: string, label: string, save: (text: string) => Promise<void>, fieldLabel = "Nota"): HTMLFormElement {
+  const id = `note-body-${String(++noteFields)}`;
+  const area = h("textarea", { id, name: "body", rows: "3", maxlength: "5000" });
   area.value = initial;
-  const form = h("form", { class: "form" }, h("div", { class: "field", "data-field": "body" }, area, h("p", { class: "field__error" })), submitButton(label));
+  const button = submitButton(label, "Guardando…");
+  button.classList.remove("button--block");
+  const form = h(
+    "form",
+    { class: "form note-form" },
+    h("div", { class: "field", "data-field": "body" }, h("label", { for: id }, fieldLabel), area, h("p", { class: "field__error" })),
+    h("div", {}, button),
+  );
   onSubmit(form, () => save(textValue(form, "body")));
   return form;
 }
@@ -69,8 +80,9 @@ export function adopterNotesSection(adopterId: number): HTMLElement {
       h("h2", {}, "Notas internas"),
       h("p", { class: "muted" }, "Solo las ve tu protectora. El adoptante nunca las ve."),
       message ?? "",
-      noteForm("", "Añadir nota", (text) => addNote(adopterId, text).then(() => reload("Nota añadida."))),
+      // Flow 6: the notes already written come first, the new one below.
       notes.length === 0 ? h("p", { class: "muted" }, "Todavía no has escrito ninguna nota.") : h("ul", { class: "note-list" }, ...items),
+      noteForm("", "Añadir nota", (text) => addNote(adopterId, text).then(() => reload("Nota añadida.")), "Añade una nota para el equipo"),
     );
   };
 

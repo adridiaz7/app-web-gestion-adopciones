@@ -1,8 +1,12 @@
 import type { AdopterVisit, AvailableSlot, AvailableSlotsResponse, PetProfile, VisitRequestResponse } from "../../shared/api.js";
 import { ApiError } from "../api/client.js";
+import { getRules } from "../api/rules.js";
+import { getShelterPage } from "../api/shelters.js";
 import { getAvailableSlots, getReplacementSlots, replaceVisit, requestVisit, rescheduleVisit } from "../api/visits.js";
 import { h } from "../dom.js";
 import { madridDate, madridTime } from "../madrid-time.js";
+import { navigate } from "../router.js";
+import { icon } from "./icons.js";
 import { notice } from "./notice.js";
 
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
@@ -40,23 +44,50 @@ function slotChoices(slots: AvailableSlot[]): HTMLElement {
   );
 }
 
+/** Flow 3: what the adopter should know before choosing, with the figures from the configuration (T-61). */
+async function visitFacts(pet: PetProfile): Promise<HTMLElement> {
+  const [rules, page] = await Promise.all([getRules().catch(() => null), getShelterPage(pet.shelter.id).catch(() => null)]);
+  const adopt = pet.sex === "FEMALE" ? "adoptarla" : "adoptarle";
+  const items = [
+    `Visitar a ${pet.name} es el primer paso para poder ${adopt}.`,
+    page ? `La visita es en la protectora: ${page.shelter.address}, ${page.shelter.locality}.` : null,
+    rules
+      ? `Solo ves turnos con al menos ${String(rules.visitMinNoticeHours)} h de antelación. La protectora tiene ${String(rules.visitResponseDeadlineHours)} h para responder; si no lo hace, la solicitud caduca.`
+      : "Solo ves turnos con la antelación mínima y plazas libres. Si la protectora no responde a tiempo, la solicitud caduca.",
+  ];
+  return h("ul", { class: "visit-request__facts" }, ...items.filter((item): item is string => item !== null).map((item) => h("li", {}, item)));
+}
+
 /**
  * CU-23 · "Solicitar visita" on a pet's profile: a button that opens a dialog with the slots
  * available for that pet (RN-194) and sends the request.
  */
 export function visitRequestButton(pet: PetProfile): HTMLElement {
-  const open = h("button", { type: "button", class: "button button--primary" }, "Solicitar visita");
+  const open = h("button", { type: "button", class: "button button--primary" }, icon("calendar", 18), "Solicitar visita");
   const body = h("div", { class: "visit-request__body" });
   const close = h("button", { type: "button", class: "button button--secondary" }, "Cancelar");
+  const closeX = h("button", { type: "button", class: "modal__close", "aria-label": "Cerrar" }, icon("close", 20));
+  const [photo] = pet.photos;
+  const titleId = `visit-request-title-${String(pet.id)}`;
   const dialog = h(
     "dialog",
-    { class: "card dialog visit-request" },
-    h("p", { class: "overline" }, "Solicitar visita"),
-    h("h2", {}, pet.name),
-    h("p", { class: "muted" }, pet.shelter.name),
+    { class: "modal visit-request", "aria-labelledby": titleId },
+    closeX,
+    h(
+      "div",
+      { class: "visit-request__head" },
+      photo ? h("img", { class: "visit-request__thumb", src: photo.url, alt: "" }) : null,
+      h("div", {}, h("h2", { class: "modal__title", id: titleId }, `Solicitar visita a ${pet.name}`), h("p", { class: "muted" }, pet.shelter.name)),
+    ),
     body,
   );
   close.addEventListener("click", () => dialog.close());
+  closeX.addEventListener("click", () => dialog.close());
+  // After a request the profile is drawn again, so its status block shows the new visit (flow 3).
+  let sent = false;
+  dialog.addEventListener("close", () => {
+    if (sent) navigate(location.pathname, { replace: true });
+  });
 
   const showSlots = (slots: AvailableSlot[]): void => {
     if (slots.length === 0) {
@@ -68,11 +99,13 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
     }
     const message = h("div", {});
     const send = h("button", { type: "submit", class: "button button--primary" }, "Enviar solicitud");
+    const facts = h("div", {});
+    void visitFacts(pet).then((list) => facts.replaceChildren(list));
     const form = h(
       "form",
       { class: "visit-request__form" },
+      facts,
       slotChoices(slots),
-      notice("info", "Solo aparecen los turnos con la antelación mínima y plazas libres.", "La protectora tiene un plazo para responder; si no lo hace, la solicitud caduca."),
       message,
       h("div", { class: "dialog__actions" }, close, send),
     );
@@ -83,16 +116,24 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
       send.disabled = true;
       requestVisit({ petId: pet.id, slotId: Number(checked.value) }).then(
         ({ visit }) => {
-          const done = h("button", { type: "button", class: "button button--primary" }, "Entendido");
-          done.addEventListener("click", () => dialog.close());
+          sent = true;
+          const day = DAY.format(new Date(visit.startsAt));
           body.replaceChildren(
-            notice(
-              "success",
-              "Solicitud enviada",
-              `${DAY.format(new Date(visit.startsAt))}, de ${madridTime(visit.startsAt)} a ${madridTime(visit.endsAt)}, en ${visit.shelterAddress}. ` +
-                "Te avisaremos cuando la protectora responda. Ya puedes escribirle por el chat.",
+            notice("success", "Solicitud enviada"),
+            h(
+              "ul",
+              { class: "visit-request__facts" },
+              h("li", {}, `${day.charAt(0).toUpperCase()}${day.slice(1)}, de ${madridTime(visit.startsAt)} a ${madridTime(visit.endsAt)}.`),
+              h("li", {}, `En ${visit.shelterAddress}.`),
+              h("li", {}, "Te avisaremos cuando la protectora responda."),
+              h("li", {}, "Ya puedes escribirle por el chat."),
             ),
-            h("div", { class: "dialog__actions" }, done),
+            h(
+              "div",
+              { class: "dialog__actions" },
+              h("a", { class: "button button--secondary", href: "/mensajes" }, "Ir al chat"),
+              h("a", { class: "button button--primary", href: "/visitas" }, "Ver mis visitas"),
+            ),
           );
         },
         (error: unknown) => {
@@ -102,6 +143,8 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
       );
     });
     body.replaceChildren(form);
+    // Flow 3: the focus starts on the first slot, not on the whole dialog.
+    form.querySelector<HTMLInputElement>('input[name="slot"]')?.focus();
   };
 
   open.addEventListener("click", () => {

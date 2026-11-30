@@ -12,6 +12,7 @@ import { appLayout } from "../components/app-layout.js";
 import { authPage } from "../components/auth-layout.js";
 import { confirmDialog } from "../components/dialog.js";
 import { favoriteButton } from "../components/favorite-button.js";
+import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
@@ -42,7 +43,10 @@ function photoGallery(pet: PetProfile): HTMLElement {
   const [first] = pet.photos;
   if (!first) return petPlaceholder("profile-photo profile-photo--empty", { label: "Sin foto" });
 
-  const main = h("img", { class: "profile-photo", src: first.url, alt: `Foto de ${pet.name}` });
+  // Flow 3: the alternative text says which photo it is.
+  const altFor = (index: number): string =>
+    pet.photos.length > 1 ? `Foto ${String(index + 1)} de ${String(pet.photos.length)} de ${pet.name}` : `Foto de ${pet.name}`;
+  const main = h("img", { class: "profile-photo", src: first.url, alt: altFor(0) });
   const thumbs = pet.photos.map((photo, index) => {
     const thumb = h(
       "button",
@@ -51,6 +55,7 @@ function photoGallery(pet: PetProfile): HTMLElement {
     );
     thumb.addEventListener("click", () => {
       main.src = photo.url;
+      main.alt = altFor(index);
       thumbs.forEach((other) => other.setAttribute("aria-pressed", other === thumb ? "true" : "false"));
     });
     return thumb;
@@ -65,14 +70,23 @@ type Eligibility = AdoptionEligibilityResponse["eligibility"];
  * disabled button with the reason below. Without an answer (`null`), the server checks on submit.
  */
 function adoptionAction(pet: PetProfile, eligibility: Eligibility | null): HTMLElement {
-  if (!eligibility || eligibility.canRequest) {
-    return h("a", { class: "button button--secondary", href: `/mascotas/${String(pet.id)}/adoptar` }, "Solicitar adopción");
+  // Flow 3: when the check itself failed, the button is not offered as if nothing happened.
+  if (!eligibility) {
+    return h(
+      "div",
+      { class: "adoption-action" },
+      h("button", { type: "button", class: "button button--secondary", disabled: true, "aria-describedby": "adoption-reason" }, icon("document", 18), "Solicitar adopción"),
+      h("p", { class: "field__hint", id: "adoption-reason" }, "No hemos podido comprobar si ya puedes solicitar su adopción. Recarga la página en un momento."),
+    );
+  }
+  if (eligibility.canRequest) {
+    return h("a", { class: "button button--secondary", href: `/mascotas/${String(pet.id)}/adoptar` }, icon("document", 18), "Solicitar adopción");
   }
   const link = eligibility.reason ? adoptionNoticeLink(eligibility.reason) : null;
   return h(
     "div",
     { class: "adoption-action" },
-    h("button", { type: "button", class: "button button--secondary", disabled: true, "aria-describedby": "adoption-reason" }, "Solicitar adopción"),
+    h("button", { type: "button", class: "button button--secondary", disabled: true, "aria-describedby": "adoption-reason" }, icon("document", 18), "Solicitar adopción"),
     h(
       "p",
       { class: "field__hint", id: "adoption-reason" },
@@ -89,7 +103,7 @@ function processAction(pet: PetProfile, status: ProcessStatus): HTMLElement | nu
     case "REQUEST_VISIT":
       return visitRequestButton(pet);
     case "REQUEST_ADOPTION":
-      return h("a", { class: "button button--primary", href: `/mascotas/${String(pet.id)}/adoptar` }, "Solicitar adopción");
+      return h("a", { class: "button button--primary", href: `/mascotas/${String(pet.id)}/adoptar` }, icon("document", 18), "Solicitar adopción");
     case "CHAT":
       return h("a", { class: "button button--secondary", href: "/mensajes" }, "Ir al chat");
     case "MY_VISITS":
@@ -168,7 +182,13 @@ function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: 
       h(
         "aside",
         { class: "card profile__side" },
-        h("p", { class: "overline" }, pet.shelter.name),
+        // Flow 3: the shelter is a link to its page, with its "Validada" (only validated shelters show pets, RN-22).
+        h(
+          "p",
+          { class: "profile__shelter" },
+          h("a", { href: `/protectoras/${String(pet.shelter.id)}` }, pet.shelter.name),
+          h("span", { class: "badge badge--sky badge--icon" }, icon("shield", 14), "Validada"),
+        ),
         h("h1", { class: "display" }, pet.name),
         h("p", { class: "muted" }, `${pet.breedName} · ${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
         h("p", {}, h("span", { class: "badge badge--sky" }, "Disponible"), ` ${pet.shelter.locality} (${pet.shelter.provinceName})`),
@@ -179,6 +199,14 @@ function profileContent(pet: PetProfile, favorite: boolean | null, eligibility: 
         favorite !== null && !process ? adoptionAction(pet, eligibility) : null,
         // RN-73: the same favourite as in the gallery and discover mode.
         favorite === null ? null : favoriteButton(pet.id, favorite, (text) => message.replaceChildren(notice("error", text)), true),
+        // Flow 3 (mockup 04): before the first request there is no chat yet.
+        favorite !== null && (!process || process.action === "REQUEST_VISIT")
+          ? h("p", { class: "profile__note" }, icon("chat", 16), "El chat con la protectora se abre cuando pides tu primera visita a esta protectora.")
+          : null,
+        // RN-206: only text, there is no fee field (decision of 28/11/2026).
+        favorite !== null
+          ? h("p", { class: "profile__note" }, icon("document", 16), "El contrato y la posible tasa de adopción se acuerdan con la protectora.")
+          : null,
         // CU-41: the administrator removes a pet with inappropriate content.
         isAdmin ? removeButton(pet, message) : null,
         message,
@@ -197,6 +225,7 @@ export async function renderPetProfile(root: HTMLElement, params: RouteParams): 
       authPage({
         overline: "Ficha de la mascota",
         title: "Regístrate para ver esta ficha",
+        documentTitle: "Ficha de la mascota",
         subtitle: "Las fichas de las mascotas solo se pueden ver con una cuenta.",
         back: { href: "/mascotas", label: "Volver a la galería" },
         content: [
@@ -204,7 +233,7 @@ export async function renderPetProfile(root: HTMLElement, params: RouteParams): 
             "div",
             { class: "dialog__actions" },
             h("a", { class: "button button--secondary", href: "/iniciar-sesion" }, "Iniciar sesión"),
-            h("a", { class: "button button--primary", href: "/registro" }, "Crear cuenta"),
+            h("a", { class: "button button--primary", href: "/registro/adoptante" }, "Crear cuenta de adoptante"),
           ),
         ],
       }),
@@ -233,6 +262,7 @@ export async function renderPetProfile(root: HTMLElement, params: RouteParams): 
     const restriction = eligibility?.reason === "BLOCKED" || eligibility?.reason === "NO_SHOW" ? eligibility.message : null;
     // CU-11: only available pets have a visible profile.
     const process = lists ? processStatus({ pet: { id: pet.id, name: pet.name, sex: pet.sex, status: "AVAILABLE" }, ...lists, restriction }) : null;
+    document.title = `${pet.name} · Lagun`;
     content = profileContent(pet, favorites, eligibility, process, user.role === "ADMIN");
   } catch (error) {
     content = [

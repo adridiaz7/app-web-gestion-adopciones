@@ -4,23 +4,13 @@ import { getUnreadCount, listNotifications, markAllNotificationsRead, markNotifi
 import { h } from "../dom.js";
 import { notificationIcon } from "../notification-icon.js";
 import { notificationHref } from "../notification-link.js";
+import { notificationWhen } from "../notification-when.js";
 import { icon } from "./icons.js";
 
 /** How often the counter is refreshed (specifications §5: polling, longer than the chat's). */
 const POLL_MS = 60 * 1000;
 /** How many notifications the dropdown shows; the rest are on /notificaciones. */
 const DROPDOWN_SIZE = 5;
-
-const WHEN = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-
-/** "hace 5 min", "hace 2 h", or the date for older ones. */
-export function notificationWhen(iso: string, now = Date.now()): string {
-  const minutes = Math.floor((now - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return "Ahora";
-  if (minutes < 60) return `Hace ${String(minutes)} min`;
-  if (minutes < 24 * 60) return `Hace ${String(Math.floor(minutes / 60))} h`;
-  return WHEN.format(new Date(iso));
-}
 
 /**
  * CU-34: one notification. Clicking it marks it as read and opens what it links to (RN-142),
@@ -38,9 +28,11 @@ export function notificationItem(notification: UserNotification, role: SessionUs
       { class: "notification__text" },
       h("strong", {}, notification.title),
       h("p", {}, notification.body),
-      h("p", { class: "notification__when" }, notificationWhen(notification.createdAt)),
+      h("p", { class: "notification__when" }, notificationWhen(notification.createdAt, Date.now())),
     ),
-    notification.read ? null : h("span", { class: "notification__dot", "aria-label": "Sin leer" }),
+    // Flow 4: the dot is drawn, and the words are read.
+    notification.read ? null : h("span", { class: "notification__dot", "aria-hidden": "true" }),
+    notification.read ? null : h("span", { class: "visually-hidden" }, "Sin leer"),
   );
   // The router opens the link (it handles every internal <a>).
   item.addEventListener("click", () => {
@@ -78,6 +70,27 @@ export function notificationBell(user: SessionUser): HTMLElement {
     panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
   };
+  // Flow 4: Esc and a click outside close the dropdown.
+  // Each listener removes itself once this bell has left the page.
+  const onKey = (event: KeyboardEvent): void => {
+    if (!wrapper.isConnected) {
+      document.removeEventListener("keydown", onKey);
+      return;
+    }
+    if (event.key === "Escape" && !panel.hidden) {
+      close();
+      button.focus();
+    }
+  };
+  const onClick = (event: MouseEvent): void => {
+    if (!wrapper.isConnected) {
+      document.removeEventListener("click", onClick);
+      return;
+    }
+    if (!panel.hidden && event.target instanceof Node && !wrapper.contains(event.target)) close();
+  };
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("click", onClick);
   const load = (): void => {
     list.replaceChildren(h("p", { class: "muted bell__empty" }, "Cargando…"));
     listNotifications().then(

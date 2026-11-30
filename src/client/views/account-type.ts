@@ -1,13 +1,14 @@
 import { authPage } from "../components/auth-layout.js";
 import { submitButton } from "../components/form.js";
+import { icon, type IconName } from "../components/icons.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 
-function option(value: string, icon: string, title: string, text: string, isChecked: boolean): HTMLElement {
+function option(value: string, iconName: IconName, title: string, text: string, isChecked: boolean): HTMLElement {
   return h(
     "label",
     { class: "choice" },
-    h("span", { class: "choice__icon", "aria-hidden": "true" }, icon),
+    h("span", { class: "choice__icon" }, icon(iconName, 24)),
     h("span", { class: "choice__body" }, h("span", { class: "choice__title" }, title), h("span", { class: "choice__text" }, text)),
     h("input", { type: "radio", name: "accountType", value, checked: isChecked }),
   );
@@ -22,10 +23,10 @@ export function renderAccountType(root: HTMLElement): void {
       "fieldset",
       { class: "choices" },
       h("legend", { class: "visually-hidden" }, "Tipo de cuenta"),
-      option("adoptante", "♡", "Quiero adoptar", "Busca mascotas compatibles, visítalas y solicita su adopción.", true),
-      option("protectora", "⌂", "Soy una protectora", "Publica tus mascotas y gestiona visitas y adopciones.", false),
+      option("adoptante", "heart", "Quiero adoptar", "Busca mascotas compatibles, visítalas y solicita su adopción.", true),
+      option("protectora", "home", "Soy una protectora", "Publica tus mascotas y gestiona visitas y adopciones.", false),
     ),
-    submitButton("Continuar →"),
+    submitButton("Continuar"),
   );
 
   form.addEventListener("submit", (event) => {
@@ -38,7 +39,8 @@ export function renderAccountType(root: HTMLElement): void {
     root,
     authPage({
       overline: "Crear cuenta",
-      title: "¿Cómo vas a usar la plataforma?",
+      title: "¿Cómo vas a usar Lagun?",
+      documentTitle: "Crear cuenta",
       subtitle: "Elige el tipo de cuenta.",
       back: { href: "/", label: "Volver a la web" },
       content: [

@@ -8,6 +8,7 @@ import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
 import { notice } from "../components/notice.js";
+import { petPlaceholder } from "../components/pet-placeholder.js";
 import { openReplaceDialog, openRescheduleDialog } from "../components/visit-request.js";
 import { h, mount, queryParam } from "../dom.js";
 import { madridTime } from "../madrid-time.js";
@@ -100,7 +101,8 @@ function quotaCard(quota: ShelterQuota): HTMLElement {
   const bars = Array.from({ length: quota.limit }, (_, index) =>
     h("span", { class: `quota-card__bar${index < quota.used ? " quota-card__bar--used" : ""}` }),
   );
-  const next = quota.nextPlaceAt ? ` · próxima plaza libre el ${DATE.format(new Date(quota.nextPlaceAt))}` : "";
+  // Flow 4: the next free place only matters when the quota is full.
+  const next = quota.nextPlaceAt && quota.used >= quota.limit ? ` · próxima plaza libre el ${DATE.format(new Date(quota.nextPlaceAt))}` : "";
   return h(
     "article",
     { class: "card quota-card" },
@@ -175,8 +177,19 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
       });
       side.append(reschedule, cancel);
     } else {
-      side.append(h("span", { class: "muted" }, "Ya no se puede cancelar ni reprogramar"));
+      // Flow 4: a way out when it is too late to cancel.
+      side.append(
+        h(
+          "span",
+          { class: "muted" },
+          "Ya no se puede cancelar ni reprogramar. Si no puedes ir, ",
+          h("a", { href: "/mensajes" }, "escribe a la protectora"),
+          ".",
+        ),
+      );
     }
+    // Flow 4 (mockup 08): the chat with the shelter, one click away.
+    side.append(h("a", { class: "button button--secondary button--small", href: "/mensajes" }, "Chat"));
   } else if (process.length > 0) {
     side.append(...process);
   } else {
@@ -201,7 +214,7 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
     { class: "card visit-row" },
     visit.photoUrl
       ? h("img", { class: "visit-row__photo", src: visit.photoUrl, alt: "" })
-      : h("div", { class: "visit-row__photo visit-row__photo--empty", "aria-hidden": "true" }, "🐾"),
+      : petPlaceholder("visit-row__photo pet-card__photo--empty"),
     h("div", {}, h("a", { href: `/mascotas/${String(visit.petId)}` }, h("strong", {}, visit.petName)), h("p", { class: "muted" }, visit.shelterName)),
     h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
     statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
@@ -289,7 +302,6 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
       h("a", { class: "tabs__tab", href, "aria-current": current ? "page" : undefined }, `${label} (${String(count)})`);
     content = [
       h("nav", { class: "tabs", "aria-label": "Visitas" }, tab("Próximas", upcoming.length, "/visitas", !history), tab("Historial", past.length, "/visitas?pestana=historial", history)),
-      quotas.length > 0 ? h("div", { class: "quota-list" }, ...quotas.map(quotaCard)) : null,
       message,
       shown.length === 0
         ? history
@@ -306,8 +318,11 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
               action: { label: "Explorar mascotas", href: "/mascotas" },
             })
         : h("div", { class: "visit-list" }, ...shown.map((visit) => visitRow(visit, { onCancel, onReschedule, onReplace, replaceIsPrimary: primaryVisitId === null }, sideFor(visit)))),
-      adoptions.length > 0 ? h("h2", { class: "overline" }, "Mis adopciones") : null,
+      // Flow 4: adoptions get a real section title (mockup 10), and the quota goes below, more compact.
+      adoptions.length > 0 ? h("h2", { class: "section-title" }, "Mis adopciones") : null,
       adoptions.length > 0 ? adoptionList(adoptions, onCancelAdoption) : null,
+      quotas.length > 0 ? h("h2", { class: "section-title section-title--small" }, "Tus visitas por protectora") : null,
+      quotas.length > 0 ? h("div", { class: "quota-list" }, ...quotas.map(quotaCard)) : null,
     ].filter((node): node is HTMLElement => node !== null);
   } catch (error) {
     content = [notice("error", error instanceof ApiError ? error.message : "No se han podido cargar tus visitas.")];
@@ -317,7 +332,7 @@ export async function renderVisits(root: HTMLElement): Promise<void> {
     root,
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Visitas"),
-      h("p", { class: "muted" }, "Tus solicitudes de visita y las visitas que ya has hecho. Las horas son de Madrid."),
+      h("p", { class: "page-lead" }, "Tus solicitudes de visita y las visitas que ya has hecho. Las horas son de Madrid."),
       ...content,
     ]),
   );

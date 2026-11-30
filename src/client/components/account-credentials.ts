@@ -3,6 +3,13 @@ import { h } from "../dom.js";
 import { field, onSubmit, submitButton, textValue } from "./form.js";
 import { notice } from "./notice.js";
 
+/** Flow 5: one orange per screen ("Guardar cambios"); these go secondary, with their natural width. */
+const secondary = (button: HTMLButtonElement): HTMLButtonElement => {
+  button.classList.remove("button--primary", "button--block");
+  button.classList.add("button--secondary");
+  return button;
+};
+
 function showResult(form: HTMLFormElement, text: string): void {
   form.querySelector(".form-saved")?.remove();
   const saved = notice("success", text);
@@ -17,8 +24,8 @@ export function credentialsSection(email: string): HTMLElement {
     { class: "form" },
     h("h3", {}, "Cambiar la contraseña"),
     field({ name: "currentPassword", label: "Contraseña actual", type: "password", autocomplete: "current-password" }),
-    field({ name: "newPassword", label: "Contraseña nueva", type: "password", autocomplete: "new-password", hint: "Entre 12 y 256 caracteres." }),
-    submitButton("Cambiar la contraseña"),
+    field({ name: "newPassword", label: "Contraseña nueva", type: "password", autocomplete: "new-password", hint: "Al menos 12 caracteres. Puedes usar una frase fácil de recordar." }),
+    secondary(submitButton("Cambiar la contraseña", "Cambiando…")),
   );
   onSubmit(passwordForm, async () => {
     await changePassword({ currentPassword: textValue(passwordForm, "currentPassword"), newPassword: textValue(passwordForm, "newPassword") });
@@ -32,7 +39,7 @@ export function credentialsSection(email: string): HTMLElement {
     h("h3", {}, "Cambiar el email"),
     h("p", { class: "muted" }, `Ahora entras con ${email}. Te enviaremos un enlace al email nuevo para confirmarlo, y avisaremos del cambio a este.`),
     field({ name: "newEmail", label: "Email nuevo", type: "email", autocomplete: "email" }),
-    submitButton("Enviar el enlace"),
+    secondary(submitButton("Enviar el enlace")),
   );
   onSubmit(emailForm, async () => {
     const { message } = await changeEmail({ newEmail: textValue(emailForm, "newEmail") });

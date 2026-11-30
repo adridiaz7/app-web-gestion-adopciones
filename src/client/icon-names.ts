@@ -16,4 +16,13 @@ export type IconName =
   | "shield"
   | "alert"
   | "activity"
-  | "search";
+  | "search"
+  | "key"
+  | "mail"
+  | "close"
+  | "clip"
+  | "check"
+  | "trash"
+  | "arrowLeft"
+  | "arrowRight"
+  | "star";

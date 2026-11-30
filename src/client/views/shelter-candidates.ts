@@ -25,7 +25,8 @@ export function householdList(household: Household): HTMLElement {
     ["Niños", yesNo(household.hasChildren)],
     ["Otras mascotas", household.hasOtherPets && household.otherPetsDescription ? `Sí: ${household.otherPetsDescription}` : yesNo(household.hasOtherPets)],
     ["Experiencia previa", yesNo(household.hasPetExperience)],
-    ["Horas sola al día", household.hoursAlonePerDay === null ? "—" : String(household.hoursAlonePerDay)],
+    // Neutral wording: this list does not know the pet's sex (flow 6 asked for agreement).
+    ["Horas al día sin compañía", household.hoursAlonePerDay === null ? "—" : String(household.hoursAlonePerDay)],
   ];
   return h("dl", { class: "candidate__data" }, ...rows.flatMap(([label, value]) => [h("dt", {}, label), h("dd", {}, value)]));
 }
@@ -39,9 +40,10 @@ const REJECT_REASONS = [
 
 /** `otherCandidates`: the pet's other pending requests (RN-124: they become not selected). */
 function candidateCard(candidate: Candidate, petName: string, otherCandidates: number, onDone: () => void): HTMLElement {
-  const message = h("div", {});
-  const approve = h("button", { type: "button", class: "button button--primary" }, "Aprobar");
-  const reject = h("button", { type: "button", class: "button button--secondary" }, "Rechazar");
+  const message = h("div", { "aria-live": "polite" });
+  // Flow 6: choosing is the final action, without one orange per column; rejecting stays quieter.
+  const approve = h("button", { type: "button", class: `button ${otherCandidates === 0 ? "button--primary" : "button--secondary"}` }, `Elegir a ${candidate.name}`);
+  const reject = h("button", { type: "button", class: "link-button candidate__reject" }, "Rechazar solicitud");
   const fail = (error: unknown): void => {
     approve.disabled = false;
     reject.disabled = false;
@@ -80,15 +82,34 @@ function candidateCard(candidate: Candidate, petName: string, otherCandidates: n
   return h(
     "article",
     { class: "card candidate" },
-    h("h2", {}, candidate.name),
-    h("p", { class: "muted" }, `${candidate.locality} (${candidate.provinceName}) · ${candidate.email} · ${candidate.phone}`),
-    h("p", { class: "muted" }, `Visitó a la mascota el ${DATE.format(new Date(candidate.visitedAt))} · Solicitud del ${DATE.format(new Date(candidate.requestedAt))}`),
+    h("h2", { class: "candidate__name" }, candidate.name),
+    h(
+      "p",
+      { class: "muted candidate__contact" },
+      `${candidate.locality} (${candidate.provinceName}) · `,
+      h("a", { href: `mailto:${candidate.email}` }, candidate.email),
+      " · ",
+      h("a", { href: `tel:${candidate.phone.replace(/\s+/g, "")}` }, candidate.phone),
+    ),
+    h("p", { class: "candidate__visit" }, `Visitó a ${petName} el ${DATE.format(new Date(candidate.visitedAt))} · Solicitud del ${DATE.format(new Date(candidate.requestedAt))}`),
     householdList(candidate.household),
-    h("h3", {}, "Respuestas"),
-    h("p", {}, h("strong", {}, "Por qué quiere adoptar: "), candidate.answers.reason ?? "Sin respuesta"),
-    h("p", {}, h("strong", {}, "Puede hacerse cargo de los gastos: "), yesNo(candidate.answers.canAffordCosts)),
+    h("h3", { class: "candidate__subtitle" }, "Lo que nos cuenta"),
+    h(
+      "dl",
+      { class: "candidate__data" },
+      h("dt", {}, "Por qué quiere adoptar"),
+      h("dd", {}, candidate.answers.reason ?? "Sin respuesta"),
+      h("dt", {}, "Puede hacerse cargo de los gastos"),
+      h("dd", {}, yesNo(candidate.answers.canAffordCosts)),
+    ),
+    h(
+      "p",
+      { class: "candidate__links" },
+      h("a", { href: `/protectora/adoptantes/${String(candidate.adopterId)}` }, "Ver perfil y notas"),
+      h("a", { href: "/mensajes" }, "Abrir chat"),
+    ),
     message,
-    h("div", { class: "candidate__actions" }, reject, approve),
+    h("div", { class: "candidate__actions" }, approve, reject),
   );
 }
 
@@ -110,6 +131,7 @@ export async function renderShelterCandidates(root: HTMLElement, params: RoutePa
   try {
     const { pet, candidates } = await listCandidates(petId);
     title = `Candidatos para ${pet.name}`;
+    document.title = `${title} · Lagun`;
     body =
       candidates.length === 0
         ? [notice("info", `${pet.name} no tiene solicitudes de adopción pendientes.`)]
@@ -123,7 +145,7 @@ export async function renderShelterCandidates(root: HTMLElement, params: RoutePa
     appLayout(user, navFor(user.role), [
       h("a", { class: "back-link", href: `/protectora/mascotas/${String(petId)}` }, "← Volver a la mascota"),
       h("h1", { class: "display" }, title),
-      h("p", { class: "muted" }, "Compara las solicitudes pendientes con los datos de cada hogar y elige el mejor."),
+      h("p", { class: "page-lead" }, "Compara las solicitudes con los datos de cada hogar y elige a la familia que mejor encaja."),
       ...body,
     ]),
   );

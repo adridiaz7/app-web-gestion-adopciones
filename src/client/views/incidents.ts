@@ -43,17 +43,49 @@ export async function renderNewIncident(root: HTMLElement): Promise<void> {
   const reportedId = positive(queryParam("usuario"));
   const visitId = positive(queryParam("visita"));
   const adoptionId = positive(queryParam("adopcion"));
-  const area = h("textarea", { id: "field-description", name: "description", rows: "6", maxlength: "5000" });
+  // Flow 5: the visible limit, the error tied to the field, and the button with its natural width.
+  const area = h("textarea", {
+    id: "field-description",
+    name: "description",
+    rows: "6",
+    maxlength: "5000",
+    required: true,
+    "aria-describedby": "field-description-count field-description-error",
+  });
+  const counter = h("span", { class: "field__counter", id: "field-description-count" }, "0 / 5000");
+  area.addEventListener("input", () => {
+    counter.textContent = `${String(area.value.length)} / 5000`;
+  });
+  const reasonField = selectField(
+    "reason",
+    "Motivo",
+    Object.entries(REASONS).map(([value, label]) => ({ value, label })),
+  );
+  // Flow 5: the reason comes chosen from where the incident starts ("Reclamar la ausencia").
+  const reasonSelect = reasonField.querySelector("select");
+  if (reasonSelect && visitId) reasonSelect.value = "WRONG_ATTENDANCE";
+  const send = submitButton("Enviar la incidencia", "Enviando…");
+  send.classList.remove("button--block");
+  const back = h("a", { class: "link", href: "/inicio" }, "Cancelar");
+  back.addEventListener("click", (event) => {
+    if (window.history.length > 1) {
+      event.preventDefault();
+      window.history.back();
+    }
+  });
   const form = h(
     "form",
-    { class: "form card" },
-    selectField(
-      "reason",
-      "Motivo",
-      Object.entries(REASONS).map(([value, label]) => ({ value, label })),
+    { class: "form card incident-form" },
+    reasonField,
+    h(
+      "div",
+      { class: "field", "data-field": "description" },
+      h("div", { class: "field__label-row" }, h("label", { for: "field-description" }, "Explica qué ha pasado"), counter),
+      area,
+      h("p", { class: "field__error", id: "field-description-error" }),
     ),
-    h("div", { class: "field", "data-field": "description" }, h("label", { for: "field-description" }, "Explica qué ha pasado"), area, h("p", { class: "field__error" })),
-    submitButton("Enviar la incidencia"),
+    h("p", { class: "form__note" }, "La revisa el equipo de Lagun. Te avisaremos cuando la resuelva."),
+    h("div", { class: "form__submit-row" }, send, back),
   );
   onSubmit(form, async () => {
     const reason = textValue(form, "reason");
@@ -67,7 +99,14 @@ export async function renderNewIncident(root: HTMLElement): Promise<void> {
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Abrir una incidencia"),
       h("p", { class: "muted" }, "Cuéntale al administrador el problema. La otra parte no recibe ningún aviso."),
-      reportedId ? form : notice("error", "Falta indicar a quién se refiere la incidencia."),
+      reportedId
+        ? form
+        : h(
+            "div",
+            {},
+            notice("error", "Falta indicar a quién se refiere la incidencia.", "Ábrela desde la ficha de la protectora, tu visita o el perfil del adoptante."),
+            h("a", { class: "button button--secondary", href: "/inicio" }, "Volver al inicio"),
+          ),
     ]),
   );
 }
@@ -192,7 +231,8 @@ export async function renderAdminIncidents(root: HTMLElement): Promise<void> {
       h(
         "nav",
         { class: "tabs", "aria-label": "Estado" },
-        ...TABS.map((tab) => h("a", { class: "tab", href: `/admin/incidencias?estado=${tab.status}`, "aria-current": tab.status === status ? "page" : undefined }, tab.label)),
+        // Flow 8: the system's tab class (the old "tab" had no style and the active one did not show).
+        ...TABS.map((tab) => h("a", { class: "tabs__tab", href: `/admin/incidencias?estado=${tab.status}`, "aria-current": tab.status === status ? "page" : undefined }, tab.label)),
       ),
       list,
     ]),

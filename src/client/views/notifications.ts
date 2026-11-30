@@ -39,7 +39,7 @@ export async function renderNotifications(root: HTMLElement): Promise<void> {
     root,
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Notificaciones"),
-      h("p", { class: "muted" }, "Los avisos de la plataforma. Los mensajes de las protectoras están en el chat."),
+      h("p", { class: "page-lead" }, "Lo que ha cambiado en tus visitas y adopciones. Las conversaciones están en Mensajes."),
       content,
     ]),
   );

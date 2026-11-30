@@ -1,6 +1,7 @@
 import { ApiError } from "../api/client.js";
 import { addFavorite, removeFavorite } from "../api/favorites.js";
 import { h } from "../dom.js";
+import { icon } from "./icons.js";
 
 /**
  * CU-12, RN-73: a heart that adds the pet to favourites or removes it. `onError` shows
@@ -13,7 +14,8 @@ export function favoriteButton(petId: number, isFavorite: boolean, onError: (mes
   const draw = (): void => {
     button.setAttribute("aria-pressed", favorite ? "true" : "false");
     button.setAttribute("aria-label", favorite ? "Quitar de favoritos" : "Añadir a favoritos");
-    button.textContent = withText ? `${favorite ? "♥" : "♡"} Favorito` : favorite ? "♥" : "♡";
+    // The heart is drawn in SVG and filled when the pet is a favourite (CSS on aria-pressed).
+    button.replaceChildren(icon("heart", withText ? 18 : 20), withText ? (favorite ? "En favoritos" : "Favorito") : "");
   };
 
   button.addEventListener("click", (event) => {

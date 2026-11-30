@@ -7,6 +7,7 @@ import { deleteShelterLogo, getAdopterProfile, getShelterProfile, saveAdopterPro
 import { appLayout } from "../components/app-layout.js";
 import { boolChoice, HOUSING_TENURES, HOUSING_TYPES, numberField, radios, YES_NO } from "../components/choice-fields.js";
 import { field, onSubmit, selectField, submitButton, textValue } from "../components/form.js";
+import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { rememberProfileName } from "../components/profile-card.js";
@@ -31,13 +32,39 @@ function textArea(name: string, label: string, value: string | null, maxLength: 
   return h("div", { class: "field", "data-field": name }, h("label", { for: `field-${name}` }, label), area, h("p", { class: "field__error", id: `field-${name}-error` }));
 }
 
-/** A success notice at the top of the form, replacing the previous one. */
-function showSaved(form: HTMLFormElement, text: string): void {
-  form.querySelector(".form-saved")?.remove();
-  const saved = notice("success", text);
-  saved.classList.add("form-saved");
-  form.prepend(saved);
+/** Flow 5: the save button with its natural width, and "saved" next to it, announced. */
+function saveRow(): { row: HTMLElement; result: HTMLElement } {
+  const button = submitButton("Guardar cambios", "Guardando…");
+  button.classList.remove("button--block");
+  const result = h("span", { class: "form__result", "aria-live": "polite" });
+  return { row: h("div", { class: "form__submit-row" }, button, result), result };
 }
+
+function showSaved(result: HTMLElement, text: string): void {
+  result.replaceChildren(icon("check", 16), text);
+}
+
+/** RN-117: how many household answers are missing for an adoption request. */
+function missingHousehold(x: Household): number {
+  return [x.housingType, x.hasOutdoorSpace, x.housingTenure, x.householdMembers, x.hasChildren, x.hasOtherPets, x.hasPetExperience, x.hoursAlonePerDay].filter(
+    (value) => value === null || value === undefined,
+  ).length;
+}
+
+function householdState(x: Household): HTMLElement {
+  const missing = missingHousehold(x);
+  return missing === 0
+    ? h("p", { class: "badge badge--success badge--icon household-state" }, icon("check", 14), "Hogar completo")
+    : h(
+        "p",
+        { class: "badge badge--warning badge--icon household-state" },
+        icon("alert", 14),
+        missing === 1 ? "Te falta 1 dato para poder solicitar una adopción" : `Te faltan ${String(missing)} datos para poder solicitar una adopción`,
+      );
+}
+
+const group = (legend: string, ...children: Node[]): HTMLElement =>
+  h("fieldset", { class: "form__group" }, h("legend", { class: "form__legend" }, legend), ...children);
 
 const nullableBool = (value: string): boolean | null => (value === "" ? null : value === "true");
 const nullableNumber = (value: string): number | null => (value.trim() === "" ? null : Number(value));
@@ -45,34 +72,65 @@ const nullableNumber = (value: string): number | null => (value.trim() === "" ? 
 /** CU-06, RN-25, RN-27 · the adopter's personal data and household data (optional here). */
 async function adopterForm(user: SessionUser, profile: AdopterProfile): Promise<Node[]> {
   const hh: Household = profile.household;
-  const otherPets = textArea("otherPetsDescription", "Si las hay, cuéntanos cuáles (opcional)", hh.otherPetsDescription, 500);
+  const otherPets = textArea("otherPetsDescription", "Cuéntanos cuáles (opcional)", hh.otherPetsDescription, 500);
   otherPets.dataset["field"] = "household.otherPetsDescription";
+  // Flow 5: "Cuéntanos cuáles" only after "Sí".
+  otherPets.hidden = hh.hasOtherPets !== true;
   const key = (name: string) => `household.${name}`;
+  const short = (element: HTMLElement): HTMLElement => {
+    element.classList.add("field--short");
+    return element;
+  };
+  const otherPetsChoice = radios("hasOtherPets", "¿Hay otras mascotas en casa?", YES_NO, boolChoice(hh.hasOtherPets), key("hasOtherPets"));
+  const state = h("div", {}, householdState(hh));
+  const { row, result } = saveRow();
 
   const form = h(
     "form",
-    { class: "form card" },
-    h("h2", {}, "Datos personales"),
+    { class: "form card profile-form" },
+    h("h2", { class: "profile-form__title" }, "Datos personales"),
     h("p", { class: "muted" }, `Email de acceso: ${profile.email}`),
-    field({ name: "firstName", label: "Nombre", autocomplete: "given-name", value: profile.firstName }),
-    field({ name: "lastName", label: "Apellidos", autocomplete: "family-name", value: profile.lastName }),
-    field({ name: "phone", label: "Teléfono", type: "tel", autocomplete: "tel", value: profile.phone }),
-    field({ name: "birthDate", label: "Fecha de nacimiento", type: "date", autocomplete: "bday", value: profile.birthDate }),
-    await provinceSelect(profile.provinceId),
-    field({ name: "locality", label: "Localidad", value: profile.locality }),
-    h("h2", {}, "Mi hogar"),
-    h("p", { class: "muted" }, "Estos datos son opcionales ahora, pero los necesitarás para solicitar una adopción."),
-    radios("housingType", "Tipo de vivienda", HOUSING_TYPES, hh.housingType, key("housingType")),
-    radios("hasOutdoorSpace", "¿Tiene jardín o terraza?", YES_NO, boolChoice(hh.hasOutdoorSpace), key("hasOutdoorSpace")),
-    radios("housingTenure", "La vivienda es", HOUSING_TENURES, hh.housingTenure, key("housingTenure")),
-    numberField("householdMembers", "¿Cuántas personas viven en casa?", hh.householdMembers, 1, 50, key("householdMembers")),
-    radios("hasChildren", "¿Hay niños en casa?", YES_NO, boolChoice(hh.hasChildren), key("hasChildren")),
-    radios("hasOtherPets", "¿Hay otras mascotas?", YES_NO, boolChoice(hh.hasOtherPets), key("hasOtherPets")),
-    otherPets,
-    radios("hasPetExperience", "¿Has tenido mascotas antes?", YES_NO, boolChoice(hh.hasPetExperience), key("hasPetExperience")),
-    numberField("hoursAlonePerDay", "¿Cuántas horas al día pasaría sola la mascota?", hh.hoursAlonePerDay, 0, 24, key("hoursAlonePerDay")),
-    submitButton("Guardar cambios"),
+    h("p", { class: "form__note" }, "Todos los datos personales son obligatorios."),
+    h(
+      "div",
+      { class: "form__row" },
+      field({ name: "firstName", label: "Nombre", autocomplete: "given-name", value: profile.firstName }),
+      field({ name: "lastName", label: "Apellidos", autocomplete: "family-name", value: profile.lastName }),
+    ),
+    h(
+      "div",
+      { class: "form__row" },
+      field({ name: "phone", label: "Teléfono", type: "tel", autocomplete: "tel", value: profile.phone }),
+      field({ name: "birthDate", label: "Fecha de nacimiento", type: "date", autocomplete: "bday", value: profile.birthDate }),
+    ),
+    h("div", { class: "form__row" }, await provinceSelect(profile.provinceId), field({ name: "locality", label: "Localidad", value: profile.locality })),
+    h("h2", { class: "profile-form__title profile-form__title--gap" }, "Mi hogar"),
+    // Flow 5 (RN-29, RN-207): what the household data is for, and who sees it.
+    h("p", { class: "muted" }, "Solo los verán las protectoras a las que envíes una solicitud (de visita o de adopción). Los usaremos para rellenar tu solicitud."),
+    state,
+    group(
+      "Tu casa",
+      radios("housingType", "¿En qué tipo de vivienda vives?", HOUSING_TYPES, hh.housingType, key("housingType")),
+      radios("hasOutdoorSpace", "¿Tienes jardín o terraza?", YES_NO, boolChoice(hh.hasOutdoorSpace), key("hasOutdoorSpace")),
+      radios("housingTenure", "¿La vivienda es tuya o de alquiler?", HOUSING_TENURES, hh.housingTenure, key("housingTenure")),
+    ),
+    group(
+      "Quién vive contigo",
+      short(numberField("householdMembers", "¿Cuántas personas vivís en casa?", hh.householdMembers, 1, 50, key("householdMembers"))),
+      radios("hasChildren", "¿Hay niños en casa?", YES_NO, boolChoice(hh.hasChildren), key("hasChildren")),
+      otherPetsChoice,
+      otherPets,
+    ),
+    group(
+      "Tu experiencia",
+      radios("hasPetExperience", "¿Has tenido mascotas antes?", YES_NO, boolChoice(hh.hasPetExperience), key("hasPetExperience")),
+      short(numberField("hoursAlonePerDay", "¿Cuántas horas al día pasaría sola la mascota?", hh.hoursAlonePerDay, 0, 24, key("hoursAlonePerDay"))),
+    ),
+    row,
   );
+  otherPetsChoice.addEventListener("change", () => {
+    otherPets.hidden = textValue(form, "hasOtherPets") !== "true";
+  });
 
   onSubmit(form, async () => {
     const value = (name: string) => textValue(form, name);
@@ -92,14 +150,15 @@ async function adopterForm(user: SessionUser, profile: AdopterProfile): Promise<
         householdMembers: nullableNumber(value("householdMembers")),
         hasChildren: nullableBool(value("hasChildren")),
         hasOtherPets: nullableBool(value("hasOtherPets")),
-        otherPetsDescription: value("otherPetsDescription") || null,
+        otherPetsDescription: value("hasOtherPets") === "true" ? value("otherPetsDescription") || null : null,
         hasPetExperience: nullableBool(value("hasPetExperience")),
         hoursAlonePerDay: nullableNumber(value("hoursAlonePerDay")),
       },
     };
     const { profile: saved } = await saveAdopterProfile(body);
     rememberProfileName(user.id, saved.firstName);
-    showSaved(form, "Tus datos se han guardado.");
+    state.replaceChildren(householdState(saved.household));
+    showSaved(result, "Tus datos se han guardado.");
   });
 
   return [form];
@@ -143,6 +202,7 @@ function logoSection(initial: ShelterProfile): HTMLElement {
 
 /** CU-06 · the shelter's public data. The name and the CIF are shown but not edited. */
 async function shelterForm(profile: ShelterProfile): Promise<Node[]> {
+  const shelterSave = saveRow();
   const form = h(
     "form",
     { class: "form card" },
@@ -156,7 +216,7 @@ async function shelterForm(profile: ShelterProfile): Promise<Node[]> {
     field({ name: "contactEmail", label: "Email de contacto (opcional)", type: "email", required: false, value: profile.contactEmail ?? "" }),
     field({ name: "website", label: "Web (opcional)", type: "url", required: false, hint: "Por ejemplo, https://miprotectora.org", value: profile.website ?? "" }),
     textArea("openingHours", "Horario (opcional)", profile.openingHours, 300),
-    submitButton("Guardar cambios"),
+    shelterSave.row,
   );
 
   onSubmit(form, async () => {
@@ -171,7 +231,7 @@ async function shelterForm(profile: ShelterProfile): Promise<Node[]> {
       website: value("website") || null,
       openingHours: value("openingHours") || null,
     });
-    showSaved(form, "Los datos de la protectora se han guardado.");
+    showSaved(shelterSave.result, "Los datos de la protectora se han guardado.");
   });
 
   return [logoSection(profile), form];

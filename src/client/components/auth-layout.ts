@@ -1,4 +1,5 @@
 import { h, svg } from "../dom.js";
+import { icon, type IconName } from "./icons.js";
 
 export const APP_NAME = "Lagun";
 
@@ -35,14 +36,17 @@ export interface AuthPageOptions {
   overline: string;
   title: string;
   subtitle?: string;
-  /** Large icon above the overline. */
-  icon?: string;
+  /** Large icon above the overline, from the app's own set (never an emoji). */
+  icon?: IconName;
+  /** The tab title; the card title when missing. */
+  documentTitle?: string;
   back?: { href: string; label: string };
   content: Node[];
 }
 
 /** Layout of the access screens: header, a centred card and footer (mockups docs/ux-ui/acceso). */
 export function authPage(options: AuthPageOptions): HTMLElement {
+  document.title = `${options.documentTitle ?? options.title} · ${APP_NAME}`;
   return h(
     "div",
     { class: "auth-page" },
@@ -58,18 +62,14 @@ export function authPage(options: AuthPageOptions): HTMLElement {
       h(
         "section",
         { class: "card auth-card" },
-        options.icon ? h("div", { class: "auth-card__icon", "aria-hidden": "true" }, options.icon) : null,
+        options.icon ? h("div", { class: "auth-card__icon" }, icon(options.icon, 28)) : null,
         h("p", { class: "overline" }, options.overline),
         h("h1", { class: "auth-card__title" }, options.title),
         options.subtitle ? h("p", { class: "auth-card__subtitle" }, options.subtitle) : null,
         ...options.content,
       ),
     ),
-    h(
-      "footer",
-      { class: "auth-page__footer" },
-      h("span", {}, `© ${String(new Date().getFullYear())} ${APP_NAME}`),
-      h("span", {}, "Privacidad · Términos · Ayuda"),
-    ),
+    // The legal links were removed (decision of 28/11/2026): no legal pages are created.
+    h("footer", { class: "auth-page__footer" }, h("span", {}, `© ${String(new Date().getFullYear())} ${APP_NAME}`)),
   );
 }
