@@ -75,6 +75,8 @@
   --color-surface-alt: var(--neutral-100);
   --color-border: var(--neutral-200);
   --color-border-strong: var(--neutral-500);
+  /* Dividers inside a container: a faint warm line, not a drawn one (C1). */
+  --color-divider: rgba(80, 50, 10, 0.06);
   /* Chips: softer than the fields, still enough edge to read as a button (30/11/2026). */
   --color-border-chip: var(--neutral-400);
   --color-text: var(--neutral-900);
@@ -110,4 +112,6 @@
   --shadow-sm: 0 1px 2px rgba(80,50,10,.08);
   --shadow-md: 0 10px 24px rgba(80,50,10,.10);
   --shadow-lg: 0 20px 44px rgba(80,50,10,.18);
+  /* 30/11/2026 (C1): containers without a solid border rest on this two-layer warm shadow. */
+  --shadow-card: 0 1px 2px rgba(80,50,10,.06), 0 4px 14px rgba(80,50,10,.07);
 }

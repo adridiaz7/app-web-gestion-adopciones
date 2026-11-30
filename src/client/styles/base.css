@@ -236,12 +236,14 @@ p {
 /* Cards */
 /* G2: 14 px radius, resting shadow and inner padding by default. Cards with a photo to the edge
    set padding: 0; only the cards that open something rise on hover. */
+/* C1 (30/11/2026): no solid border; the warm shadow separates the card. The border stays
+   transparent so a card that needs one (.danger-zone) only sets its colour. */
 .card {
   padding: var(--space-6);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
 }
 
 a.card:hover,
@@ -2374,7 +2376,7 @@ textarea {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-divider);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -2433,7 +2435,7 @@ textarea {
 .chat-list {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-divider);
 }
 
 .chat-list__item {
@@ -2509,7 +2511,7 @@ textarea {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .chat-thread__messages {
@@ -2570,7 +2572,7 @@ textarea {
   display: flex;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-divider);
 }
 
 .chat-thread__form input[type="text"] {
@@ -2850,9 +2852,10 @@ strong {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-8) var(--space-6);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   text-align: center;
 }
 
@@ -3510,10 +3513,10 @@ html {
   align-content: start;
   gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -4205,10 +4208,10 @@ a.inbox-tile:focus-visible {
   align-items: stretch;
   max-width: 100%;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
 }
 
 /* 30/11/2026: label and value on one line, so the bar is as tall as a chip and its padding. */
