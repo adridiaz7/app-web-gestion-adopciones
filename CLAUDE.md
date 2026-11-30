@@ -56,7 +56,7 @@ Name tests after the rule they verify, e.g. `it("RN-87: rejects a visit requeste
 
 ## Agents workflow
 
-Project subagents live in `.claude/agents/`. Both run on Opus.
+Project subagents live in `.claude/agents/`. `desarrollador` runs on Sonnet (trial since 30/11/2026; back to Opus if the owner is not happy with it) and `revisor` on Opus.
 
 **Interactive use** (the main session delegates a task):
 1. **`desarrollador`** implements one task with TDD. It never edits locked tests and does not commit.
