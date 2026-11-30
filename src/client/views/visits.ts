@@ -247,7 +247,13 @@ function visitRow(visit: AdopterVisit, { onCancel, onReschedule, onReplace, repl
       { class: "visit-row__photo-link", href: `/mascotas/${String(visit.petId)}`, tabindex: "-1", "aria-hidden": "true" },
       visit.photoUrl ? h("img", { class: "visit-row__photo", src: visit.photoUrl, alt: "" }) : petPlaceholder("visit-row__photo pet-card__photo--empty"),
     ),
-    h("div", {}, h("a", { href: `/mascotas/${String(visit.petId)}` }, h("strong", {}, visit.petName)), h("p", { class: "muted" }, shelterName(visit.shelterName, visit.shelterLogoUrl))),
+    // 30/11/2026: the pet's name and its shelter, larger, so the row reads by who and where.
+    h(
+      "div",
+      {},
+      h("a", { class: "visit-row__pet", href: `/mascotas/${String(visit.petId)}` }, visit.petName),
+      h("p", { class: "visit-row__shelter" }, shelterName(visit.shelterName, visit.shelterLogoUrl)),
+    ),
     h("div", {}, h("strong", {}, DAY.format(new Date(visit.startsAt))), h("p", { class: "muted" }, `${madridTime(visit.startsAt)} – ${madridTime(visit.endsAt)}`)),
     statusBadge("visit", visit.status, VISIT_STATUS_LABELS[visit.status]),
     side,

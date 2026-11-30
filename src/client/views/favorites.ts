@@ -32,17 +32,19 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement 
   const photo = pet.photoUrl
     ? h("img", { class: "pet-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, loading: "lazy" })
     : petPlaceholder("pet-card__photo pet-card__photo--empty");
+  // T-47: the adopter's own process with the pet, if any, says more than the pet's status. On the
+  // photo, centred at the bottom (30/11/2026), so every card's text starts at the same height.
+  const badge = process ?? (status === "AVAILABLE" ? null : statusBadge("pet", status, STATUS_LABELS[status]));
+  const media = h("div", { class: "pet-card__media" }, photo, badge ? h("span", { class: "pet-card__overlay" }, badge) : null);
   const body = h(
     "div",
     { class: "pet-card__body" },
-    // T-47: the adopter's own process with the pet, if any, says more than the pet's status.
-    process ?? (status === "AVAILABLE" ? null : statusBadge("pet", status, STATUS_LABELS[status])),
     h("h2", { class: "pet-card__name" }, pet.name),
     h("p", { class: "muted" }, pet.breedName),
     h("p", { class: "pet-card__traits" }, `${ageLabel(pet.birthDate)} · ${SEX_LABELS[pet.sex]} · ${SIZE_LABELS[pet.size]}`),
     h("p", { class: "pet-card__place" }, shelterName(pet.shelterName, pet.shelterLogoUrl), h("span", {}, ` · ${pet.provinceName}`)),
   );
-  const top = status === "AVAILABLE" ? h("a", { class: "pet-card__link", href: `/mascotas/${String(pet.id)}` }, photo, body) : h("div", {}, photo, body);
+  const top = status === "AVAILABLE" ? h("a", { class: "pet-card__link", href: `/mascotas/${String(pet.id)}` }, media, body) : h("div", {}, media, body);
   // T-47 (30/11/2026): a favourite has no button row: the card opens the profile and the heart removes it.
   return h("article", { class: "card pet-card" }, top, action ? h("div", { class: "pet-card__actions" }, action) : null, heart);
 }

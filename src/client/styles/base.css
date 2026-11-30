@@ -5086,3 +5086,64 @@ select {
 .discover__stage {
   gap: var(--space-14);
 }
+
+/*
+ * Sidebar audit (30/11/2026): the size stays (menu 16 px, icons 22 px); the rhythm and the order
+ * change: the brand leads (18 px), the profile card stands apart from the menu (48 px) and the
+ * sections breathe (8 px between them).
+ */
+.sidebar .brand__name {
+  font-size: 18px;
+}
+
+.sidebar .profile-card {
+  margin-bottom: var(--space-4);
+}
+
+.sidebar__nav {
+  gap: var(--space-2);
+}
+
+/*
+ * Favourite cards (30/11/2026): the process or status badge sits on the photo, centred at the
+ * bottom, so the name of every card starts at the same height.
+ */
+.pet-card__media {
+  position: relative;
+}
+
+/* Spans the photo edge to edge and centres the badge, so a long one keeps to one line. */
+.pet-card__overlay {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  justify-content: center;
+}
+
+.pet-card__overlay .badge {
+  max-width: 100%;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Visits (30/11/2026): the pet's name and its shelter, larger. */
+.visit-row__pet {
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.visit-row__shelter {
+  margin-top: var(--space-1);
+  font-size: 15px;
+}
+
+.visit-row__shelter .shelter-avatar--small {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
