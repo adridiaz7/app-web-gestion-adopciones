@@ -28,7 +28,7 @@ export function profileCard(user: SessionUser): HTMLElement | null {
   const greeting = h("span", { class: "profile-card__name" }, "Hola");
   const card = h(
     "a",
-    { class: "profile-card", href: "/perfil", "aria-current": window.location.pathname === "/perfil" ? "page" : undefined },
+    { class: "profile-card", href: "/perfil", "aria-current": window.location.pathname.startsWith("/perfil") ? "page" : undefined },
     initial,
     h("span", { class: "profile-card__text" }, greeting, h("span", { class: "profile-card__link" }, "Ver mi perfil")),
     h("span", { class: "profile-card__chevron", "aria-hidden": "true" }, "›"),

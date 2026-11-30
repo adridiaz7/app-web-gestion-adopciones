@@ -1809,8 +1809,76 @@ textarea {
 }
 
 /* Preferences questionnaire (CU-08) */
+/*
+ * T-47 (option A, 30/11/2026): the preferences tab. Three blocks on the left and, on the right,
+ * the ideal pet written while the adopter answers, with the save button; it stays in view.
+ */
 .preferences {
-  max-width: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 1120px;
+}
+
+.preferences__lead {
+  max-width: 65ch;
+  color: var(--color-text-muted);
+}
+
+.preferences__questions {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.pref-block__lead {
+  max-width: 60ch;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.pref-block .question:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pref-summary {
+  position: sticky;
+  top: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pref-summary__sentence {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.pref-summary__note {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.pref-summary__result {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pref-summary__result:empty {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .preferences {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pref-summary {
+    position: static;
+  }
 }
 
 .question {
@@ -1869,22 +1937,6 @@ textarea {
   outline-offset: 2px;
 }
 
-.age-range {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-top: var(--space-3);
-}
-
-.age-range__item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.preferences > .muted:last-of-type {
-  margin-top: var(--space-6);
-}
 
 .offer {
   margin-top: var(--space-6);
@@ -3943,8 +3995,22 @@ a.inbox-tile:focus-visible {
   font-weight: 600;
 }
 
+/*
+ * A fieldset draws its legend inside its top border, so the padding fell between the question and
+ * its answers. Floated, the legend joins the flow: the padding goes above and the answers sit close.
+ */
 .question > legend {
-  margin-bottom: var(--space-2);
+  float: left;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.question > legend + * {
+  clear: both;
+}
+
+.pref-block .question {
+  padding: var(--space-5) 0;
 }
 
 .incident-form {
@@ -4514,5 +4580,196 @@ select {
     select::picker-icon {
       transition: none;
     }
+  }
+}
+
+/* RN-33: "Me da igual" goes last and quieter, so the real answers lead. */
+.chip--any {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+.breed-picker__count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* RN-36 and the like: a yes-or-no question as a switch (sky when on, like a selected chip). */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  cursor: pointer;
+}
+
+.switch__input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch__track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+
+/* The knob: 16 px inside a 22 px track, so 3 px all round. */
+.switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-chip);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease-out;
+}
+
+.switch__input:checked + .switch__track {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
+}
+
+.switch__input:checked + .switch__track::after {
+  background: var(--color-accent-border);
+  transform: translateX(20px);
+}
+
+.switch__input:focus-visible + .switch__track {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * RN-205: the age as a range with two thumbs. Two native range inputs share one track; the fill
+ * runs between the thumbs' centres (thumbs of 20 px, so 10 px in from each side).
+ */
+.age-slider {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 520px;
+  margin-top: var(--space-3);
+}
+
+.age-slider__value {
+  font-weight: 600;
+}
+
+.age-slider__track {
+  position: relative;
+  height: 28px;
+}
+
+.age-slider__rail,
+.age-slider__fill {
+  position: absolute;
+  top: 50%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+}
+
+.age-slider__rail {
+  left: 10px;
+  right: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.age-slider__fill {
+  left: calc(10px + (100% - 20px) * var(--from, 0));
+  width: calc((100% - 20px) * (var(--to, 1) - var(--from, 0)));
+  border: 1px solid var(--color-accent-border);
+  background: var(--color-accent-soft);
+}
+
+.age-slider__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  pointer-events: none;
+}
+
+.age-slider__input.is-front {
+  z-index: 1;
+}
+
+.age-slider__input:focus-visible {
+  outline: none;
+}
+
+.age-slider__input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.age-slider__input::-moz-range-track {
+  background: transparent;
+}
+
+.age-slider__input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 2px solid var(--color-accent-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  appearance: none;
+  pointer-events: auto;
+}
+
+.age-slider__input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-accent-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.age-slider__input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.age-slider__input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A guide under the track (Cachorro, Joven, Adulto, Senior); four equal spans that match the stops. */
+.age-slider__stages {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 10px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.age-slider__stages span + span {
+  border-left: 1px solid var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch__track,
+  .switch__track::after {
+    transition: none;
   }
 }

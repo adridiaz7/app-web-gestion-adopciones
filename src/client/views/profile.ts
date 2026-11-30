@@ -11,6 +11,7 @@ import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { rememberProfileName } from "../components/profile-card.js";
+import { profileHeader } from "../components/profile-tabs.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 
@@ -249,9 +250,30 @@ export async function renderProfile(root: HTMLElement): Promise<void> {
     return;
   }
 
+  // T-47: the adopter's profile is in tabs; "Cuenta" holds the password, the email and deleting the account.
+  const accountTab = window.location.pathname === "/perfil/cuenta";
+  if (accountTab && user.role !== "ADOPTER") {
+    navigate("/perfil", { replace: true });
+    return;
+  }
+  if (user.role === "ADOPTER") {
+    document.title = `${accountTab ? "Cuenta" : "Mis datos"} · Mi perfil · Lagun`;
+    let content: Node[];
+    if (accountTab) content = [credentialsSection(user.email), deleteAccountSection(user.role)];
+    else {
+      try {
+        content = await adopterForm(user, (await getAdopterProfile()).profile);
+      } catch (error) {
+        content = [notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar tu perfil.")];
+      }
+    }
+    mount(root, appLayout(user, navFor(user.role), [...profileHeader(accountTab ? "account" : "data"), ...content]));
+    return;
+  }
+
   let body: Node[];
   try {
-    body = user.role === "ADOPTER" ? await adopterForm(user, (await getAdopterProfile()).profile) : await shelterForm((await getShelterProfile()).profile);
+    body = await shelterForm((await getShelterProfile()).profile);
   } catch (error) {
     body = [notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar tu perfil.")];
   }
@@ -260,7 +282,7 @@ export async function renderProfile(root: HTMLElement): Promise<void> {
     root,
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Mi perfil"),
-      user.role === "ADOPTER" ? h("p", { class: "muted" }, "Tus datos personales y los de tu hogar. ", h("a", { href: "/perfil/preferencias" }, "Editar mis preferencias")) : h("p", { class: "muted" }, "Los datos que ven los adoptantes en el perfil de tu protectora."),
+      h("p", { class: "muted" }, "Los datos que ven los adoptantes en el perfil de tu protectora."),
       ...body,
       credentialsSection(user.email),
       deleteAccountSection(user.role),

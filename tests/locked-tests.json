@@ -435,6 +435,11 @@
       "sha256": "38918cb43bba55549e344adc35c690a03aa20e9bb278434ce3c8172511b0994e",
       "lockedAt": "2026-11-30T11:00:17.971Z"
     },
+    "tests/unit/client-preferences-summary.test.ts": {
+      "feature": "T-47 Preferencias del adoptante: resumen y slider de edad",
+      "sha256": "53c4375b50b285ec37c12467525652f28f4a70b0e7ede17662249327ed4e532a",
+      "lockedAt": "2026-11-30T18:31:40.915Z"
+    },
     "tests/unit/client-process-status.test.ts": {
       "feature": "T-47 componente de estado del proceso",
       "sha256": "c264c733bb627c8ae68daf9fdca470cd113b2026d895a812c4a4d91ccee441f3",

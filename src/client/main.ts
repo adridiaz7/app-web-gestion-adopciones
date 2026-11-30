@@ -49,6 +49,7 @@ const routes: Route[] = [
   { path: "/protectoras/:id", render: renderShelterProfile },
   { path: "/perfil", render: renderProfile },
   { path: "/perfil/preferencias", render: renderPreferences },
+  { path: "/perfil/cuenta", render: renderProfile },
   { path: "/favoritos", render: renderFavorites },
   { path: "/admin/protectoras", render: renderAdminShelters },
   { path: "/admin/incidencias", render: renderAdminIncidents },

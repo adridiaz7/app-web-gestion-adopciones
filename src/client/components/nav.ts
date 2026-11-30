@@ -22,7 +22,6 @@ export function navFor(role: SessionUser["role"]): NavItem[] {
         { href: "/favoritos", label: "Favoritos" },
         { href: "/mensajes", label: "Mensajes" },
         { href: "/visitas", label: "Visitas" },
-        { href: "/perfil/preferencias", label: "Preferencias" },
       ];
   }
 }
@@ -34,7 +33,6 @@ const NAV_ICONS: Record<string, IconName> = {
   "/favoritos": "heart",
   "/mensajes": "chat",
   "/visitas": "calendar",
-  "/perfil/preferencias": "settings",
   "/protectora/solicitudes": "inbox",
   "/protectora/mascotas": "paw",
   "/protectora/turnos": "clock",
