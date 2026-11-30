@@ -6,6 +6,7 @@ import { ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
+import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
 import { shelterName } from "../components/shelter-avatar.js";
 import { petPlaceholder } from "../components/pet-placeholder.js";
@@ -23,8 +24,11 @@ const STATUS_LABELS: Record<Exclude<PetStatus, "AVAILABLE">, string> = { RESERVE
 const SIZE_LABELS: Record<GalleryPet["size"], string> = { SMALL: "Pequeño", MEDIUM: "Mediano", LARGE: "Grande" };
 const SEX_LABELS: Record<GalleryPet["sex"], string> = { MALE: "Macho", FEMALE: "Hembra" };
 
-/** A card with an action button below; only available pets link to their profile (RN-188, CU-11). */
-function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement, process: HTMLElement | null = null, positive = false): HTMLElement {
+/**
+ * A card with an action below (a discard's "Recuperar") or a heart on the photo (a favourite, the
+ * same heart as in the gallery); only available pets link to their profile (RN-188, CU-11).
+ */
+function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement | null, process: HTMLElement | null = null, heart: HTMLElement | null = null): HTMLElement {
   const photo = pet.photoUrl
     ? h("img", { class: "pet-card__photo", src: pet.photoUrl, alt: `Foto de ${pet.name}`, loading: "lazy" })
     : petPlaceholder("pet-card__photo pet-card__photo--empty");
@@ -39,9 +43,8 @@ function listCard(pet: GalleryPet, status: PetStatus, action: HTMLButtonElement,
     h("p", { class: "pet-card__place" }, shelterName(pet.shelterName, pet.shelterLogoUrl), h("span", {}, ` · ${pet.provinceName}`)),
   );
   const top = status === "AVAILABLE" ? h("a", { class: "pet-card__link", href: `/mascotas/${String(pet.id)}` }, photo, body) : h("div", {}, photo, body);
-  // Flow 4: a positive action next to the one that removes.
-  const open = positive && status === "AVAILABLE" ? h("a", { class: "button button--secondary button--small", href: `/mascotas/${String(pet.id)}` }, "Ver ficha") : null;
-  return h("article", { class: "card pet-card" }, top, h("div", { class: "pet-card__actions" }, open, action));
+  // T-47 (30/11/2026): a favourite has no button row: the card opens the profile and the heart removes it.
+  return h("article", { class: "card pet-card" }, top, action ? h("div", { class: "pet-card__actions" }, action) : null, heart);
 }
 
 /**
@@ -86,6 +89,8 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
       }, fail);
     });
     message.replaceChildren(h("div", { class: "undo-bar", role: "status" }, h("span", {}, `Has quitado a ${pet.name} de tus favoritas.`), undo));
+    // The heart that had the focus is gone: the keyboard goes on from "Deshacer".
+    undo.focus();
   };
 
   const drawFavorites = (): void => {
@@ -102,7 +107,8 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
             }),
           ]
         : favorites.map((pet) => {
-            const remove = h("button", { type: "button", class: "button button--secondary button--small" }, "Quitar de favoritos");
+            // The gallery's heart, filled: pressing it removes the favourite (and it can be undone).
+            const remove = h("button", { type: "button", class: "favorite-heart", "aria-pressed": "true", "aria-label": `Quitar a ${pet.name} de favoritos` }, icon("heart", 20));
             remove.addEventListener("click", () => {
               remove.disabled = true;
               const index = favorites.findIndex((f) => f.id === pet.id);
@@ -110,9 +116,13 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
                 favorites = favorites.filter((f) => f.id !== pet.id);
                 drawFavorites();
                 undoFor(pet, index);
-              }, fail);
+              }, (error: unknown) => {
+                // The heart can be pressed again after a failure.
+                remove.disabled = false;
+                fail(error);
+              });
             });
-            return listCard(pet, pet.status, remove, minis.get(pet.id) ?? null, true);
+            return listCard(pet, pet.status, null, minis.get(pet.id) ?? null, remove);
           })),
     );
   };

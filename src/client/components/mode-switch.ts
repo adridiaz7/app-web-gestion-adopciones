@@ -12,9 +12,9 @@ export function modeSwitch(current: "discover" | "search"): HTMLElement {
   const option = (mode: "discover" | "search", href: string, iconName: "heart" | "search", label: string): HTMLElement =>
     h(
       "a",
-      { class: "mode-switch__option", href, "aria-current": mode === current ? "page" : undefined },
-      icon(iconName, 18),
-      label,
+      // Icon only (decision of 30/11/2026): the name stays for screen readers and as a tooltip.
+      { class: "mode-switch__option", href, "aria-current": mode === current ? "page" : undefined, "aria-label": label, title: label },
+      icon(iconName, 20),
     );
   return h(
     "nav",

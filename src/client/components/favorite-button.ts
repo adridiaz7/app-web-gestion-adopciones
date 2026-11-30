@@ -26,6 +26,12 @@ export function favoriteButton(petId: number, isFavorite: boolean, onError: (mes
       .then(() => {
         favorite = !favorite;
         draw();
+        // T-47 (30/11/2026): a small beat when the pet becomes a favourite (CSS; none with reduced motion).
+        if (favorite) {
+          button.classList.remove("is-beating");
+          void button.offsetWidth;
+          button.classList.add("is-beating");
+        }
       })
       .catch((error: unknown) => onError(error instanceof ApiError ? error.message : "No se ha podido guardar el favorito."))
       .finally(() => (button.disabled = false));
