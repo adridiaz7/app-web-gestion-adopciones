@@ -410,6 +410,16 @@
       "sha256": "c43960af8badd501598cb3e41f572837efe02649ab7e40c90f537eee58819094",
       "lockedAt": "2026-11-30T16:23:28.066Z"
     },
+    "tests/unit/client-home-tiles.test.ts": {
+      "feature": "T-47 Inicio del adoptante: tablero de un vistazo",
+      "sha256": "322b89b239981c636e081efb8e50a913962337adf8ab49f9070f3acf9e08b13e",
+      "lockedAt": "2026-11-30T22:15:38.658Z"
+    },
+    "tests/unit/client-household-summary.test.ts": {
+      "feature": "T-47 perfil del adoptante: así te ven las protectoras",
+      "sha256": "37abd2b285529e5f4329062bf16d941dc516eeeefd6bb9575d74d89dd84ceb7e",
+      "lockedAt": "2026-11-30T22:45:15.496Z"
+    },
     "tests/unit/client-inbox-summary.test.ts": {
       "feature": "T-47 Pulido de los inicios (adoptante y bandeja de la protectora)",
       "sha256": "d0ff0734feb9b5fe85784d8392960d34aad31761d746388311f5a0a3ed0205f7",

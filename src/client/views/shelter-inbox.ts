@@ -7,6 +7,7 @@ import { appLayout } from "../components/app-layout.js";
 import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
+import { glanceBoard } from "../components/glance-board.js";
 import { icon, type IconName } from "../components/icons.js";
 import { statusBadge } from "../components/status-badge.js";
 import { notice } from "../components/notice.js";
@@ -83,26 +84,12 @@ const sectionId = (key: InboxKey): string => `bandeja-${key}`;
 
 /**
  * T-47 (critique of 30/11/2026, option A): what is pending at a glance. Each counter jumps to its
- * section; at zero it stays, dimmed, saying "Al día".
+ * section; at zero it stays, dimmed, saying "Al día" (the shared glanceBoard).
  */
 function inboxBoard(tiles: InboxTile[]): HTMLElement {
-  return h(
-    "ul",
-    { class: "inbox-board", "aria-label": "Lo pendiente, de un vistazo" },
-    ...tiles.map((tile) => {
-      const body = [
-        h("span", { class: "inbox-tile__head" }, icon(TILE_ICON[tile.key], 20), h("span", { class: "inbox-tile__count" }, String(tile.count))),
-        h("span", { class: "inbox-tile__label" }, tile.label),
-        h("span", { class: `inbox-tile__hint${tile.urgent ? " inbox-tile__hint--urgent" : ""}` }, tile.urgent ? icon("clock", 14) : null, tile.hint),
-      ];
-      return h(
-        "li",
-        {},
-        tile.count === 0
-          ? h("div", { class: "inbox-tile inbox-tile--done" }, ...body)
-          : h("a", { class: `inbox-tile${tile.urgent ? " inbox-tile--urgent" : ""}`, href: `#${sectionId(tile.key)}` }, ...body),
-      );
-    }),
+  return glanceBoard(
+    tiles.map((tile) => ({ icon: TILE_ICON[tile.key], count: tile.count, label: tile.label, hint: tile.hint, href: `#${sectionId(tile.key)}`, urgent: tile.urgent })),
+    "Lo pendiente, de un vistazo",
   );
 }
 

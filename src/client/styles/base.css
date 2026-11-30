@@ -39,9 +39,9 @@ textarea {
 :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"], [type="color"]), select, textarea) {
   min-height: 40px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
 }
 
@@ -376,9 +376,9 @@ a.card:focus-visible {
   width: 100%;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font: inherit;
   font-size: 15px;
@@ -638,9 +638,9 @@ textarea {
   width: 100%;
   margin-top: var(--space-1);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font: inherit;
   resize: vertical;
@@ -860,9 +860,9 @@ textarea {
 .filter-select {
   width: auto;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-full);
-  background: var(--color-surface);
+  background: var(--color-field);
   font: inherit;
   font-size: 14px;
 }
@@ -1049,39 +1049,25 @@ textarea {
   color: var(--color-text-muted);
 }
 
-/* Three overlapping portraits, framed in white like photos on the table. */
-.public-hero__photos {
-  position: relative;
-  min-height: 360px;
-}
-
-.public-hero__photo {
-  position: absolute;
-  object-fit: cover;
-  border: 6px solid var(--color-surface);
+/*
+ * 30/11/2026: the floating photos are gone. The right column keeps a place for the app's logo,
+ * which the owner is designing; until then the paw, large, in a white disc.
+ */
+.public-hero__mark {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 280px;
+  height: 280px;
   border-radius: var(--radius-full);
+  background: var(--color-surface);
   box-shadow: var(--shadow-md);
+  color: var(--color-text);
 }
 
-.public-hero__photo--1 {
-  top: 0;
-  left: 12%;
-  width: 220px;
-  height: 220px;
-}
-
-.public-hero__photo--2 {
-  right: 0;
-  top: 36%;
-  width: 168px;
-  height: 168px;
-}
-
-.public-hero__photo--3 {
-  bottom: 0;
-  left: 0;
-  width: 136px;
-  height: 136px;
+.public-hero__mark svg {
+  width: 55%;
+  height: 55%;
 }
 
 /* The gallery under the hero: its title and the count share a line. */
@@ -1156,50 +1142,41 @@ textarea {
   flex-basis: 100%;
 }
 
-/* The closing invitation (mockup landing.png). */
-.public-cta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  margin-top: var(--space-12);
-  padding: var(--space-6) var(--space-8);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+/* 30/11/2026: the page closes on a warm sentence, centred, with no buttons. */
+.public-closing {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin: var(--space-12) auto;
+  text-align: center;
 }
 
-.public-cta__icon {
-  flex: none;
+.public-closing__mark {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--color-primary-border);
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-full);
   background: var(--color-primary-soft);
   color: var(--color-text);
 }
 
-.public-cta__text {
-  flex: 1;
+.public-closing__mark svg {
+  width: 26px;
+  height: 26px;
 }
 
-.public-cta__title {
+.public-closing__quote {
+  margin: 0;
+}
+
+.public-closing__quote p {
+  max-width: 26ch;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 22px;
-}
-
-.public-cta__text p {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-muted);
-}
-
-.public-cta__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 /* RN-187: the invitation with the pet in view. */
@@ -1253,7 +1230,7 @@ textarea {
     padding: var(--space-8) var(--space-6);
   }
 
-  .public-hero__photos {
+  .public-hero__mark {
     display: none;
   }
 
@@ -1265,9 +1242,6 @@ textarea {
     grid-template-columns: 1fr;
   }
 
-  .public-cta {
-    flex-wrap: wrap;
-  }
 }
 
 .dialog {
@@ -1762,9 +1736,9 @@ textarea {
   flex: 1 1 280px;
   max-width: 440px;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-full);
-  background: var(--color-surface);
+  background: var(--color-field);
   font: inherit;
 }
 
@@ -2625,9 +2599,9 @@ textarea {
   flex: 1;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font: inherit;
   font-size: 15px;
@@ -3609,9 +3583,13 @@ a.inbox-tile:focus-visible {
   font-weight: 600;
 }
 
-/* Nothing pending: the counter stays in its place, quiet. */
+/*
+ * Nothing pending: the counter stays in its place, quiet. 30/11/2026: it read as part of the page
+ * background, so it gets a warm dashed edge ("an empty slot, nothing to do") and a faint fill.
+ */
 .inbox-tile--done {
-  background: transparent;
+  border: 1.5px dashed var(--color-border-chip);
+  background: var(--color-surface-alt);
   box-shadow: none;
 }
 
@@ -3686,43 +3664,146 @@ a.inbox-tile:focus-visible {
   align-items: start;
 }
 
+/*
+ * T-47 layout (30/11/2026): who → their words → their home → one bar of actions. Tight inside each
+ * group, generous between groups; the bar is set apart by a divider, not by another box.
+ */
+.candidate-list > .candidate {
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.candidate__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.candidate__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--color-text);
+}
+
+.candidate__who {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .candidate__name {
   margin: 0;
   font-family: var(--font-display);
   font-size: 24px;
+  line-height: 1.15;
 }
 
-.candidate__contact,
-.candidate__visit {
+.candidate__contact {
   margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-.candidate__visit {
-  font-weight: 600;
-}
-
-.candidate__subtitle {
-  margin: var(--space-3) 0 0;
-  font-size: 16px;
-}
-
-.candidate__links {
+/* The two dates that matter, each with its icon (never a run-on sentence in bold). */
+.candidate__timeline {
   display: flex;
-  gap: var(--space-4);
-  margin: var(--space-2) 0 0;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
+.candidate__timeline li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.candidate__block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.candidate__subtitle {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Their own words lead: a warm tinted block, body type one step up (Fraunces ships only at 600). */
+.candidate__quote {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+}
+
+.candidate__quote p {
+  max-width: 65ch;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* The live message slot takes no room (and no gap) until it says something. */
+.candidate > [aria-live]:empty {
+  display: none;
+}
+
+.candidate__fact--yes svg {
+  color: var(--success-600);
+}
+
+.candidate__fact--no {
+  color: var(--error-800);
+}
+
+.candidate__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+}
+
+.candidate__home,
+.candidate__pets {
+  max-width: 65ch;
+  margin: 0;
+}
+
+/* Getting to know them on the left, the decision on the right; wraps in narrow columns. */
+.candidate__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-divider);
+}
+
+.candidate__know,
 .candidate__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
+  gap: var(--space-2);
 }
 
-.candidate__reject {
-  color: var(--color-text-muted);
+.candidate__actions {
+  margin-left: auto;
 }
 
 /* Pulido T-47, flow 6 · adopter profile */
@@ -3873,9 +3954,9 @@ a.inbox-tile:focus-visible {
   box-sizing: border-box;
   width: 100%;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font: inherit;
   font-size: 15px;
@@ -4158,12 +4239,6 @@ a.inbox-tile:focus-visible {
 
 .public-hero__lead {
   max-width: 56ch;
-}
-
-/* The closing band lines up with the gallery column (it is a card, so it keeps its own padding). */
-.public-page__main > .public-cta {
-  max-width: calc(1440px - 2 * var(--space-4));
-  padding-inline: var(--space-10);
 }
 
 /* The sidebar column keeps its colour below the sticky sidebar on long pages. */
@@ -4979,14 +5054,14 @@ select {
   cursor: default;
 }
 
-.slot-days {
+.week-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-1);
   margin-bottom: var(--space-2);
 }
 
-.slot-day {
+.week-day {
   display: grid;
   justify-items: center;
   padding: var(--space-2) var(--space-1);
@@ -4999,40 +5074,40 @@ select {
   cursor: pointer;
 }
 
-.slot-day:hover:not(:disabled) {
+.week-day:hover:not(:disabled) {
   background: var(--color-surface-alt);
 }
 
 /* Never colour alone (DESIGN.md): the chosen day also gets bold text and a double edge. */
-.slot-day[aria-pressed="true"] {
+.week-day[aria-pressed="true"] {
   border-color: var(--color-accent-border);
   background: var(--color-accent-soft);
   box-shadow: inset 0 0 0 1px var(--color-accent-border);
 }
 
-.slot-day[aria-pressed="true"] .slot-day__weekday,
-.slot-day[aria-pressed="true"] .slot-day__count {
+.week-day[aria-pressed="true"] .week-day__weekday,
+.week-day[aria-pressed="true"] .week-day__count {
   color: var(--color-text);
   font-weight: 600;
 }
 
-.slot-day:disabled {
+.week-day:disabled {
   border-style: dashed;
   background: transparent;
   color: var(--color-text-muted);
   cursor: default;
 }
 
-.slot-day__weekday,
-.slot-day__count {
+.week-day__weekday,
+.week-day__count {
   font-size: 12px;
 }
 
-.slot-day__weekday {
+.week-day__weekday {
   color: var(--color-text-muted);
 }
 
-.slot-day__number {
+.week-day__number {
   font-size: 20px;
   font-weight: 600;
 }
@@ -5179,4 +5254,253 @@ select {
   font-size: 14px;
   font-weight: 600;
   text-underline-offset: 3px;
+}
+
+/* Adopter home (30/11/2026): the board's first counter jumps to "Te toca a ti". */
+.home-group__title {
+  scroll-margin-top: var(--space-6);
+}
+
+.home-group__title:focus {
+  outline: none;
+}
+
+/*
+ * 30/11/2026: fields read softer and warmer, a cream fill with a taupe edge (about 4:1, WCAG
+ * 1.4.11); on hover the edge darkens, on focus the usual sky ring.
+ */
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"], [type="color"]), select, textarea):hover:not(:disabled) {
+  border-color: var(--neutral-600);
+}
+
+/*
+ * 30/11/2026: the household's radios as chips, like the preferences (the chosen one in sky with
+ * its tick); the input stays a real radio, so keyboard and screen readers work as before.
+ */
+.radio-group .checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.radio-group .checkbox input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radio-group .checkbox:has(input:checked) {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.radio-group .checkbox:has(input:checked)::before {
+  content: "✓";
+}
+
+.radio-group .checkbox:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.radio-group__options {
+  gap: var(--space-2) !important;
+}
+
+/* A quantity: − and + on each side of the number. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepper > input.stepper__input {
+  width: 72px;
+  min-width: 0;
+  text-align: center;
+  appearance: textfield;
+}
+
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.stepper__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper__button:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.stepper__button:disabled {
+  border-style: dashed;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/*
+ * T-47 (profiles, option A, 30/11/2026): the same shape as the preferences: the form on the left
+ * and, on the right, how the others see you, with the one save button; it stays in view.
+ */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 1120px;
+}
+
+.profile-layout > .form-error {
+  grid-column: 1 / -1;
+}
+
+.profile-layout > .profile-form {
+  max-width: none;
+  margin: 0;
+}
+
+.profile-preview {
+  position: sticky;
+  top: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.profile-preview__title {
+  font-size: 22px;
+}
+
+.profile-preview__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.profile-preview__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.profile-preview__name {
+  display: grid;
+  line-height: 1.35;
+}
+
+.profile-preview__sentence {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.profile-preview__note {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.profile-preview .form__submit-row {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.profile-preview .form__submit-row .button {
+  width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-preview {
+    position: static;
+  }
+}
+
+/* Shelter profile (30/11/2026): blocks inside the form card, the logo picker and the preview text. */
+.profile-block + .profile-block {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-divider);
+}
+
+.profile-block {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.logo-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.logo-picker__side {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.logo-picker__title {
+  font-weight: 600;
+}
+
+.logo-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The native file picker, out of sight; its label is the button and takes the focus ring. */
+.logo-picker__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.logo-picker__input:focus-visible + label {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.logo-picker label.button {
+  cursor: pointer;
+}
+
+.profile-preview__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-height: 1.5;
 }

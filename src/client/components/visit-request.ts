@@ -45,7 +45,7 @@ function slotPicker(slots: AvailableSlot[]): HTMLElement {
   const prev = h("button", { type: "button", class: "slot-week__arrow", "aria-label": "Semana anterior" }, chevron("left"));
   const next = h("button", { type: "button", class: "slot-week__arrow", "aria-label": "Semana siguiente" }, chevron("right"));
   const label = h("p", { class: "slot-week__label", "aria-live": "polite" });
-  const days = h("div", { class: "slot-days", role: "group", "aria-label": "Días de la semana" });
+  const days = h("div", { class: "week-days", role: "group", "aria-label": "Días de la semana" });
   const list = h("fieldset", { class: "visit-slots" });
 
   const draw = (): void => {
@@ -60,14 +60,14 @@ function slotPicker(slots: AvailableSlot[]): HTMLElement {
           "button",
           {
             type: "button",
-            class: "slot-day",
+            class: "week-day",
             "aria-pressed": day.date === selected ? "true" : "false",
             "aria-label": `${DAY.format(dayInstant(day.date))}: ${day.slots.length === 0 ? "sin turnos" : turnsLabel(day.slots.length)}`,
             disabled: day.slots.length === 0,
           },
-          h("span", { class: "slot-day__weekday" }, WEEKDAYS[index] ?? ""),
-          h("span", { class: "slot-day__number" }, String(dayInstant(day.date).getUTCDate())),
-          h("span", { class: "slot-day__count" }, day.slots.length === 0 ? "—" : turnsLabel(day.slots.length)),
+          h("span", { class: "week-day__weekday" }, WEEKDAYS[index] ?? ""),
+          h("span", { class: "week-day__number" }, String(dayInstant(day.date).getUTCDate())),
+          h("span", { class: "week-day__count" }, day.slots.length === 0 ? "—" : turnsLabel(day.slots.length)),
         );
         tile.addEventListener("click", () => {
           selected = day.date;

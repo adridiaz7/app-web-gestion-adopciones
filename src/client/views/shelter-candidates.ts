@@ -4,13 +4,16 @@ import { ApiError } from "../api/client.js";
 import { approveAdoption, listCandidates, rejectAdoption } from "../api/adoptions.js";
 import { appLayout } from "../components/app-layout.js";
 import { confirmDialog, reasonDialog } from "../components/dialog.js";
+import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
 import { approvalBody } from "../dialog-text.js";
 import { h, mount } from "../dom.js";
+import { householdSentence } from "../household-summary.js";
 import { navigate, type RouteParams } from "../router.js";
 
 const DATE = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
+const SHORT = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long" });
 const HOUSING: Record<string, string> = { APARTMENT: "Piso", HOUSE: "Casa", OTHER: "Otro" };
 const TENURE: Record<string, string> = { OWNED: "En propiedad", RENTED: "De alquiler", RENT_TO_OWN: "Alquiler con opción a compra" };
 const yesNo = (value: boolean | null | undefined): string => (value === null || value === undefined ? "—" : value ? "Sí" : "No");
@@ -43,7 +46,8 @@ function candidateCard(candidate: Candidate, petName: string, otherCandidates: n
   const message = h("div", { "aria-live": "polite" });
   // Flow 6: choosing is the final action, without one orange per column; rejecting stays quieter.
   const approve = h("button", { type: "button", class: `button ${otherCandidates === 0 ? "button--primary" : "button--secondary"}` }, `Elegir a ${candidate.name}`);
-  const reject = h("button", { type: "button", class: "link-button candidate__reject" }, "Rechazar solicitud");
+  // 30/11/2026: rejecting is a button too, in the soft red edge used for "Cancelar visita".
+  const reject = h("button", { type: "button", class: "button button--danger-soft" }, "Rechazar solicitud");
   const fail = (error: unknown): void => {
     approve.disabled = false;
     reject.disabled = false;
@@ -79,37 +83,74 @@ function candidateCard(candidate: Candidate, petName: string, otherCandidates: n
     });
   });
 
+  const hh = candidate.household;
+  const canAfford = candidate.answers.canAffordCosts;
+  /*
+   * T-47 layout (30/11/2026): who, then their own words (the most human part, so it leads), then the
+   * household in the same sentences the adopter saw in "Así te ven las protectoras", and one bar of
+   * actions: getting to know them on the left, the decision on the right.
+   */
   return h(
     "article",
     { class: "card candidate" },
-    h("h2", { class: "candidate__name" }, candidate.name),
     h(
-      "p",
-      { class: "muted candidate__contact" },
-      `${candidate.locality} (${candidate.provinceName}) · `,
-      h("a", { href: `mailto:${candidate.email}` }, candidate.email),
-      " · ",
-      h("a", { href: `tel:${candidate.phone.replace(/\s+/g, "")}` }, candidate.phone),
-    ),
-    h("p", { class: "candidate__visit" }, `Visitó a ${petName} el ${DATE.format(new Date(candidate.visitedAt))} · Solicitud del ${DATE.format(new Date(candidate.requestedAt))}`),
-    householdList(candidate.household),
-    h("h3", { class: "candidate__subtitle" }, "Lo que nos cuenta"),
-    h(
-      "dl",
-      { class: "candidate__data" },
-      h("dt", {}, "Por qué quiere adoptar"),
-      h("dd", {}, candidate.answers.reason ?? "Sin respuesta"),
-      h("dt", {}, "Puede hacerse cargo de los gastos"),
-      h("dd", {}, yesNo(candidate.answers.canAffordCosts)),
+      "header",
+      { class: "candidate__head" },
+      h("span", { class: "candidate__avatar", "aria-hidden": "true" }, candidate.name.charAt(0).toUpperCase()),
+      h(
+        "div",
+        { class: "candidate__who" },
+        h("h2", { class: "candidate__name" }, candidate.name),
+        h(
+          "p",
+          { class: "candidate__contact" },
+          `${candidate.locality} (${candidate.provinceName}) · `,
+          h("a", { href: `mailto:${candidate.email}` }, candidate.email),
+          " · ",
+          h("a", { href: `tel:${candidate.phone.replace(/\s+/g, "")}` }, candidate.phone),
+        ),
+      ),
     ),
     h(
-      "p",
-      { class: "candidate__links" },
-      h("a", { href: `/protectora/adoptantes/${String(candidate.adopterId)}` }, "Ver perfil y notas"),
-      h("a", { href: "/mensajes" }, "Abrir chat"),
+      "ul",
+      { class: "candidate__timeline" },
+      h("li", {}, icon("calendar", 16), `Visitó a ${petName} el ${SHORT.format(new Date(candidate.visitedAt))}`),
+      h("li", {}, icon("document", 16), `Solicitud del ${DATE.format(new Date(candidate.requestedAt))}`),
+    ),
+    h(
+      "section",
+      { class: "candidate__block" },
+      h("h3", { class: "candidate__subtitle" }, "Lo que nos cuenta"),
+      h("blockquote", { class: "candidate__quote" }, h("p", {}, candidate.answers.reason ?? "Sin respuesta")),
+      // RN-207: the icon and its colour follow the answer (yes, no, or not answered: no icon).
+      canAfford === null || canAfford === undefined
+        ? h("p", { class: "candidate__fact" }, "No dice si puede hacerse cargo de los gastos")
+        : h(
+            "p",
+            { class: `candidate__fact candidate__fact--${canAfford ? "yes" : "no"}` },
+            icon(canAfford ? "check" : "close", 16),
+            canAfford ? "Puede hacerse cargo de los gastos" : "No puede hacerse cargo de los gastos",
+          ),
+    ),
+    h(
+      "section",
+      { class: "candidate__block" },
+      h("h3", { class: "candidate__subtitle" }, "Su hogar"),
+      h("p", { class: "candidate__home" }, householdSentence(hh) ?? "No ha contado nada de su hogar."),
+      hh.hasOtherPets && hh.otherPetsDescription ? h("p", { class: "candidate__pets" }, h("strong", {}, "Sus otras mascotas: "), hh.otherPetsDescription) : null,
     ),
     message,
-    h("div", { class: "candidate__actions" }, approve, reject),
+    h(
+      "div",
+      { class: "candidate__bar" },
+      h(
+        "div",
+        { class: "candidate__know" },
+        h("a", { class: "button button--secondary button--small", href: `/protectora/adoptantes/${String(candidate.adopterId)}` }, icon("user", 16), "Ver perfil y notas"),
+        h("a", { class: "button button--secondary button--small", href: "/mensajes" }, icon("chat", 16), "Abrir chat"),
+      ),
+      h("div", { class: "candidate__actions" }, reject, approve),
+    ),
   );
 }
 

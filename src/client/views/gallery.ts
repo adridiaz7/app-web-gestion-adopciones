@@ -5,7 +5,7 @@ import { listFavorites } from "../api/favorites.js";
 import { getBreeds, getGallery } from "../api/pets.js";
 import { AGE_CHOICES, ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
-import { brand } from "../components/auth-layout.js";
+import { brand, pawMark } from "../components/auth-layout.js";
 import { favoriteButton } from "../components/favorite-button.js";
 import { icon, type IconName } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
@@ -290,8 +290,8 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
   { icon: "document", title: "Solicita la adopción", text: "Después de la visita, envía tu solicitud desde su ficha." },
 ];
 
-/** Flow 1: what Lagun is, for a visitor who arrives without a session. Photos come from the real gallery. */
-function publicHero(photos: string[]): HTMLElement {
+/** Flow 1: what Lagun is, for a visitor who arrives without a session. */
+function publicHero(): HTMLElement {
   return h(
     "section",
     { class: "public-hero", "aria-labelledby": "public-hero-title" },
@@ -318,35 +318,18 @@ function publicHero(photos: string[]): HTMLElement {
         ),
       ),
     ),
-    photos.length >= 3
-      ? h(
-          "div",
-          { class: "public-hero__photos", "aria-hidden": "true" },
-          ...photos.slice(0, 3).map((src, index) => h("img", { class: `public-hero__photo public-hero__photo--${String(index + 1)}`, src, alt: "" })),
-        )
-      : null,
+    // 30/11/2026: the floating photos are gone; this place is kept for the app's logo (being designed).
+    h("div", { class: "public-hero__mark", "aria-hidden": "true" }, pawMark()),
   );
 }
 
-/** Flow 1: the closing invitation, under the gallery. */
-function publicInvitation(): HTMLElement {
+/** Flow 1 (30/11/2026): the page closes on a warm sentence, with no call to sign up. */
+function publicClosing(): HTMLElement {
   return h(
-    "aside",
-    { class: "public-cta", "aria-labelledby": "public-cta-title" },
-    h("span", { class: "public-cta__icon" }, icon("heart", 24)),
-    h(
-      "div",
-      { class: "public-cta__text" },
-      h("h2", { class: "public-cta__title", id: "public-cta-title" }, "Crea una cuenta para conocerlas a todas"),
-      h("p", {}, "Con tu cuenta ves cada ficha, guardas tus favoritas y pides visitas."),
-    ),
-    h(
-      "div",
-      { class: "public-cta__actions" },
-      // One orange per screen: the header already carries "Crear cuenta" in apricot.
-      h("a", { class: "button button--secondary", href: "/registro" }, "Crear cuenta"),
-      h("a", { class: "link", href: "/iniciar-sesion" }, "Ya tengo cuenta"),
-    ),
+    "figure",
+    { class: "public-closing" },
+    h("span", { class: "public-closing__mark", "aria-hidden": "true" }, pawMark()),
+    h("blockquote", { class: "public-closing__quote" }, h("p", {}, "Adoptar no cambia el mundo, pero cambia por completo el mundo de quien adoptas.")),
   );
 }
 
@@ -380,12 +363,6 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
   }
 
   document.title = "Lagun · Adopta una mascota de una protectora";
-  // The hero shows three real pets; without photos it simply goes without them.
-  const photos = await getGallery("").then(
-    ({ pets }) => pets.flatMap((pet) => (pet.photoUrl ? [pet.photoUrl] : [])),
-    () => [],
-  );
-
   mount(
     root,
     h(
@@ -406,9 +383,9 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
       h(
         "main",
         { class: "public-page__main" },
-        publicHero(photos),
+        publicHero(),
         publicExplore(parts, failure, signUp ?? signUpDialog()),
-        publicInvitation(),
+        publicClosing(),
       ),
     ),
   );

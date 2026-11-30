@@ -22,6 +22,7 @@
 :root {
   /* Primitivos */
   --neutral-0: #FFFFFF;
+  --neutral-25: #FCF8F2;
   --neutral-50: #FEFAF6;
   --neutral-100: #F9F3EB;
   --neutral-200: #EDE4D9;
@@ -79,6 +80,9 @@
   --color-divider: rgba(80, 50, 10, 0.06);
   /* Chips: softer than the fields, still enough edge to read as a button (30/11/2026). */
   --color-border-chip: var(--neutral-400);
+  /* Fields (30/11/2026): a cream fill and a warm taupe edge that still reaches 3:1 (WCAG 1.4.11). */
+  --color-field: var(--neutral-25);
+  --color-field-border: var(--neutral-500);
   --color-text: var(--neutral-900);
   --color-text-muted: var(--neutral-600);
   --color-primary: var(--primary-300);

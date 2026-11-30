@@ -14,6 +14,10 @@ import { myVisitsLink, processBlock, stillHolds } from "../components/process-st
 import { h, mount } from "../dom.js";
 import { loadName } from "../components/profile-card.js";
 import { byUrgency, homeSummary } from "../home-order.js";
+import { homeTiles, YOUR_TURN_ID, YOUR_TURN_STEPS, type HomeTileKey } from "../home-tiles.js";
+import { listConversations } from "../api/chat.js";
+import { listFavorites } from "../api/favorites.js";
+import { glanceBoard } from "../components/glance-board.js";
 import { processByPet, type PetProcess, type ProcessStep } from "../process-status.js";
 import { navigate } from "../router.js";
 
@@ -35,13 +39,19 @@ export async function renderHome(root: HTMLElement): Promise<void> {
     return;
   }
 
-  const [summary, name] = await Promise.all([adopterSummary(), loadName(user).catch(() => null)]);
+  const [summary, name, conversations, favorites] = await Promise.all([
+    adopterSummary(),
+    loadName(user).catch(() => null),
+    listConversations().then((r) => r.conversations, () => null),
+    listFavorites().then((r) => r.favorites.length, () => null),
+  ]);
   mount(
     root,
     appLayout(user, navFor(user.role), [
       // Critique of 30/11/2026: the title greets by name and the line under it says what is under way.
       h("h1", { class: "display" }, name ? `Hola, ${name}` : "Hola de nuevo"),
       ...(summary.lead ? [h("p", { class: "page-lead" }, summary.lead)] : []),
+      ...homeBoard(summary.items, conversations, favorites),
       ...summary.nodes,
       // One orange per screen: with an adoption to request, the questionnaire offer steps back.
       ...(await questionnaireOffer(summary.hasPrimary)),
@@ -84,7 +94,7 @@ async function adminInbox(): Promise<Node[]> {
 
 /** T-47 (pulido-t47.md, flow 4 · Inicio): what is under way, grouped by who has to move next. */
 const GROUPS: { title: string; steps: ProcessStep[] }[] = [
-  { title: "Te toca a ti", steps: ["CAN_ADOPT", "APPROVED"] },
+  { title: "Te toca a ti", steps: YOUR_TURN_STEPS },
   { title: "Próximas visitas", steps: ["VISIT_CONFIRMED"] },
   { title: "Esperando a la protectora", steps: ["VISIT_PENDING", "REQUESTED"] },
   { title: "Ya en casa", steps: ["ADOPTED_BY_YOU"] },
@@ -109,7 +119,26 @@ function summaryItem(item: PetProcess, primary: boolean, lead: boolean): HTMLEle
   );
 }
 
-async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; lead?: string | null }> {
+const HOME_TILE_ICON: Record<HomeTileKey, IconName> = { todo: "home", visits: "calendar", messages: "chat", favorites: "heart" };
+
+/**
+ * T-47 (adopter home, option A, 30/11/2026): the glance board above the processes. Only when some
+ * counter has something (a new adopter keeps the warm empty state alone); a counter whose data
+ * could not be loaded is left out rather than shown as "Al día", and if the processes themselves
+ * failed there is no board at all (the error notice speaks instead).
+ */
+function homeBoard(items: PetProcess[] | null, conversations: { otherName: string; unread: number }[] | null, favorites: number | null): Node[] {
+  if (!items) return [];
+  const tiles = homeTiles({
+    items,
+    unread: (conversations ?? []).map((c) => ({ shelterName: c.otherName, unread: c.unread })),
+    favorites: favorites ?? 0,
+  }).filter((tile) => (tile.key !== "messages" || conversations !== null) && (tile.key !== "favorites" || favorites !== null));
+  if (tiles.every((tile) => tile.done)) return [];
+  return [glanceBoard(tiles.map((tile) => ({ icon: HOME_TILE_ICON[tile.key], count: tile.count, label: tile.label, hint: tile.hint, href: tile.href })), "Tu resumen, de un vistazo")];
+}
+
+async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; lead?: string | null; items: PetProcess[] | null }> {
   let items: PetProcess[];
   let hasHistory: boolean;
   try {
@@ -120,18 +149,20 @@ async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; l
     const keep = await Promise.all(all.map((item) => stillHolds(item.status.step, item.petId)));
     items = byUrgency(all.filter((_, index) => keep[index]));
   } catch {
-    return { nodes: [notice("error", "No hemos podido cargar tus visitas y solicitudes", "Vuelve a intentarlo en un momento o míralas en Mis visitas.")], hasPrimary: false };
+    return { nodes: [notice("error", "No hemos podido cargar tus visitas y solicitudes", "Vuelve a intentarlo en un momento o míralas en Mis visitas.")], hasPrimary: false, items: null };
   }
 
   let primaryUsed = false;
   let leadUsed = false;
-  const sections = GROUPS.map(({ title, steps }) => {
+  const sections = GROUPS.map(({ title, steps }, index) => {
     const group = items.filter((item) => steps.includes(item.status.step));
     if (group.length === 0) return null;
+    // The first counter of the board jumps to "Te toca a ti"; the heading takes the focus.
+    const heading = index === 0 ? h("h2", { class: "home-group__title", id: YOUR_TURN_ID, tabindex: "-1" }, title) : h("h2", { class: "home-group__title" }, title);
     return h(
       "section",
       { class: "home-group" },
-      h("h2", { class: "home-group__title" }, title),
+      heading,
       h(
         "div",
         { class: "home-group__list" },
@@ -150,9 +181,9 @@ async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; l
   // GROUPS order matters here: 0 "Te toca a ti", 1 "Próximas visitas", 2 "Esperando a la protectora".
   const inGroup = (index: number): number => items.filter((item) => GROUPS[index]?.steps.includes(item.status.step)).length;
   const lead = homeSummary({ yourTurn: inGroup(0), upcoming: inGroup(1), waiting: inGroup(2) });
-  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed, lead };
+  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed, lead, items };
   // G4: nothing under way → a warm start (its "Explorar mascotas" is the screen's primary button).
-  return { nodes: [hasHistory ? adopterNothingNow() : adopterEmptyStart()], hasPrimary: true };
+  return { nodes: [hasHistory ? adopterNothingNow() : adopterEmptyStart()], hasPrimary: true, items };
 }
 
 /** Visits or requests in the past, none under way now. */

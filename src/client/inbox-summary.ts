@@ -4,6 +4,8 @@
  * unit-tested in Node. The deadlines come from the server (RN-94, RN-105).
  */
 
+import { plural, shortDate, shortDateTime } from "./short-date.js";
+
 export interface InboxData {
   pending: { respondBy: string | null }[];
   decide: { oldestRequestAt: string }[];
@@ -25,15 +27,6 @@ export interface InboxTile {
 /** Flow 6: under this many hours left to answer, the deadline is urgent (same as the row badges). */
 export const URGENT_HOURS = 6;
 
-const TZ = "Europe/Madrid";
-const WEEKDAY = new Intl.DateTimeFormat("es-ES", { timeZone: TZ, weekday: "short" });
-const DAY_MONTH = new Intl.DateTimeFormat("es-ES", { timeZone: TZ, day: "numeric", month: "short" });
-const TIME = new Intl.DateTimeFormat("es-ES", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-/** "mié 2 dic" */
-const shortDate = (iso: string): string => `${WEEKDAY.format(new Date(iso)).replace(".", "")} ${DAY_MONTH.format(new Date(iso)).replace(".", "")}`;
-
-const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 const earliest = (isos: string[]): string | undefined => [...isos].sort()[0];
 
 /**
@@ -71,7 +64,7 @@ export function inboxTiles(data: InboxData, now = new Date()): InboxTile[] {
     tile("respond", data.pending.length, plural(data.pending.length, "visita por responder", "visitas por responder"), due ? `La primera vence en ${due.text}` : null, due?.urgent ?? false),
     tile("decide", data.decide.length, plural(data.decide.length, "adopción por decidir", "adopciones por decidir"), oldest ? waitingSince(oldest, now) : null),
     tile("mark", data.attendance.length, plural(data.attendance.length, "ausencia por marcar", "ausencias por marcar"), markBy ? `Hasta el ${shortDate(markBy)}` : null),
-    tile("upcoming", data.upcoming.length, plural(data.upcoming.length, "visita próxima", "visitas próximas"), next ? `La próxima: ${shortDate(next)}, ${TIME.format(new Date(next))}` : null),
+    tile("upcoming", data.upcoming.length, plural(data.upcoming.length, "visita próxima", "visitas próximas"), next ? `La próxima: ${shortDateTime(next)}` : null),
   ];
 }
 
