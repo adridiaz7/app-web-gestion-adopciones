@@ -6084,3 +6084,101 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
   fill: var(--color-primary);
   stroke-width: 1.4;
 }
+
+/*
+ * 1/12/2026 · Motion that explains something (impeccable animate), all off with reduced motion:
+ * 1. The bell's number pops once when the polling brings new notifications.
+ * 2. Dialogs, "Más filtros", the bell's dropdown and the long lists open from where they were
+ *    called (a short fade and a small move), and dialogs fade out when they close.
+ * 3. The notice that confirms an action slides in, so the eye goes to it.
+ */
+@keyframes bell-count-new {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.bell__count--new {
+  animation: bell-count-new 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+dialog {
+  transition:
+    opacity 180ms ease-out,
+    translate 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog:not([open]) {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+dialog::backdrop {
+  transition:
+    opacity 180ms ease-out,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog:not([open])::backdrop {
+  opacity: 0;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.search-bar__more[open] .search-bar__panel,
+.bell__panel:not([hidden]),
+.combobox__list:not([hidden]) {
+  transition:
+    opacity 150ms ease-out,
+    translate 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.notice--success {
+  animation: notice-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell__count--new,
+  .notice--success {
+    animation: none;
+  }
+
+  dialog,
+  dialog::backdrop,
+  .search-bar__more[open] .search-bar__panel,
+  .bell__panel:not([hidden]),
+  .combobox__list:not([hidden]) {
+    transition: none;
+  }
+}

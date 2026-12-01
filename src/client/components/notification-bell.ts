@@ -60,8 +60,18 @@ export function notificationBell(user: SessionUser): HTMLElement {
     h("a", { class: "bell__all", href: "/notificaciones" }, "Ver todas"),
   );
   const wrapper = h("div", { class: "bell-wrapper" }, button, panel);
+  count.addEventListener("animationend", () => count.classList.remove("bell__count--new"));
 
+  // 1/12/2026: when the polling brings more unread notifications, the number pops once, so a
+  // change nobody caused does not go unnoticed (not on the first count, never when it drops).
+  let lastUnread: number | null = null;
   const showCount = (unread: number): void => {
+    if (lastUnread !== null && unread > lastUnread) {
+      count.classList.remove("bell__count--new");
+      void count.offsetWidth; // restart the animation if it is still running
+      count.classList.add("bell__count--new");
+    }
+    lastUnread = unread;
     count.hidden = unread === 0;
     count.textContent = unread > 9 ? "9+" : String(unread);
     button.setAttribute("aria-label", unread === 0 ? "Notificaciones" : `Notificaciones: ${String(unread)} sin leer`);
