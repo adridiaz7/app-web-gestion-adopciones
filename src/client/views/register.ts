@@ -106,6 +106,7 @@ export async function renderRegisterAdopter(root: HTMLElement): Promise<void> {
   mount(
     root,
     authPage({
+      split: true,
       title: "Crea tu cuenta para adoptar",
       documentTitle: "Crear cuenta de adoptante",
       subtitle: "Te enviaremos un email para verificarla.",
@@ -165,7 +166,6 @@ export async function renderRegisterShelter(root: HTMLElement): Promise<void> {
       h("div", { class: "form__row" }, await provinceField(), field({ name: "locality", label: "Localidad", autocomplete: "address-level2" })),
     ),
     termsCheckbox(),
-    notice("info", "Qué pasa después", "Comprobaremos tu CIF. Hasta entonces puedes preparar las fichas y los turnos, pero los adoptantes no los verán."),
     submitButton("Crear cuenta", "Creando la cuenta…"),
   );
 
@@ -197,7 +197,13 @@ export async function renderRegisterShelter(root: HTMLElement): Promise<void> {
       documentTitle: "Registrar una protectora",
       subtitle: "Una sola cuenta para todo el equipo.",
       back: { href: "/registro", label: "Cambiar tipo de cuenta" },
-      content: [shelterChecklist(), form, loginAlt()],
+      // 1/12/2026 (owner): what to have at hand and what happens next go beside the form, under the logo.
+      split: true,
+      aside: [
+        shelterChecklist(),
+        notice("info", "Qué pasa después", "Comprobaremos tu CIF. Hasta entonces puedes preparar las fichas y los turnos, pero los adoptantes no los verán."),
+      ],
+      content: [form, loginAlt()],
     }),
   );
 }

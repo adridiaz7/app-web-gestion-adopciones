@@ -28,6 +28,7 @@ export function renderLogin(root: HTMLElement): void {
   mount(
     root,
     authPage({
+      split: true,
       title: "Hola de nuevo",
       documentTitle: "Iniciar sesión",
       subtitle: "Entra para seguir con tu adopción.",

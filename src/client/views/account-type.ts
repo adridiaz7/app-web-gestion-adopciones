@@ -38,6 +38,7 @@ export function renderAccountType(root: HTMLElement): void {
   mount(
     root,
     authPage({
+      split: true,
       title: "¿Cómo vas a usar Lagun?",
       documentTitle: "Crear cuenta",
       subtitle: "Elige el tipo de cuenta.",

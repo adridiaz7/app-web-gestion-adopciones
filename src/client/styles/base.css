@@ -5857,13 +5857,9 @@ a.agenda__entry:hover {
   margin-top: var(--space-2);
 }
 
-/* Landing: the catalogue, the hero and the header share the same 32 px edge at every width. */
+/* Landing: the catalogue, the hero and the header share one edge at every width (--landing-edge). */
 .public-page__main > :not(.public-hero, dialog) {
   max-width: none;
-}
-
-.public-page__main > .public-hero {
-  margin-inline: var(--space-4);
 }
 
 /* The count of pets at the right end of the filter bar row, centred with it. */
@@ -6068,5 +6064,91 @@ a.agenda__entry:hover {
 
   .public-hero__title {
     font-size: 36px;
+  }
+}
+
+/*
+ * 1/12/2026 · Access screens, option C2 (owner): one box, the logo on an apricot half and the form
+ * on the white one. The form loses its own card (no card inside a card). The half grows with the
+ * form; its content is sticky, so on the long shelter form the logo and the notes stay in view.
+ */
+.auth-page__main:has(> .auth-split) {
+  place-items: start center;
+}
+
+.auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  width: 100%;
+  max-width: 1040px;
+  overflow: clip;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-split > .auth-card {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-split__side {
+  --mark-cut: var(--color-primary-soft);
+  background: var(--color-primary-soft);
+  color: var(--color-mark);
+}
+
+.auth-split__sticky {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  height: min(100%, 100vh);
+  padding: var(--space-10);
+}
+
+.auth-split__mark {
+  display: block;
+  width: 240px;
+  aspect-ratio: 100 / 96;
+}
+
+.auth-split__side--with-aside .auth-split__mark {
+  width: 180px;
+}
+
+.auth-split__aside {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 340px;
+  color: var(--color-text);
+}
+
+/* On the apricot half the checklist needs no box of its own. */
+.auth-split__aside .checklist {
+  padding: 0;
+  background: none;
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-split__side:not(.auth-split__side--with-aside),
+  .auth-split__mark {
+    display: none;
+  }
+
+  .auth-split__sticky {
+    position: static;
+    height: auto;
+    padding: var(--space-6);
   }
 }

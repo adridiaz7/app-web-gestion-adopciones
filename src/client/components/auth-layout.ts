@@ -63,11 +63,41 @@ export interface AuthPageOptions {
   documentTitle?: string;
   back?: { href: string; label: string };
   content: Node[];
+  /** 1/12/2026 (option C2): the card shares one box with the logo on an apricot half. */
+  split?: boolean;
+  /** What goes under the logo in that half (the shelter's checklist, what happens next). */
+  aside?: Node[];
+}
+
+/**
+ * 1/12/2026 (option C2, owner): one box, the logo on an apricot half and the form on the white one.
+ * The half grows with the form and its content stays in view while a long form scrolls. On narrow
+ * screens the logo goes and only the aside (if any) stays, above the form.
+ */
+function splitBox(card: HTMLElement, aside: Node[]): HTMLElement {
+  return h(
+    "div",
+    { class: "auth-split" },
+    h(
+      "div",
+      { class: `auth-split__side${aside.length > 0 ? " auth-split__side--with-aside" : ""}` },
+      h("div", { class: "auth-split__sticky" }, h("span", { class: "auth-split__mark" }, lagunMark()), ...(aside.length > 0 ? [h("aside", { class: "auth-split__aside", "aria-label": "Antes de empezar" }, ...aside)] : [])),
+    ),
+    card,
+  );
 }
 
 /** Layout of the access screens: header, a centred card and footer (mockups docs/ux-ui/acceso). */
 export function authPage(options: AuthPageOptions): HTMLElement {
   document.title = `${options.documentTitle ?? options.title} · ${APP_NAME}`;
+  const card = h(
+    "section",
+    { class: "card auth-card" },
+    options.icon ? h("div", { class: "auth-card__icon" }, icon(options.icon, 28)) : null,
+    h("h1", { class: "auth-card__title" }, options.title),
+    options.subtitle ? h("p", { class: "auth-card__subtitle" }, options.subtitle) : null,
+    ...options.content,
+  );
   return h(
     "div",
     { class: "auth-page" },
@@ -77,18 +107,7 @@ export function authPage(options: AuthPageOptions): HTMLElement {
       brand(),
       options.back ? h("a", { class: "back-link", href: options.back.href }, `← ${options.back.label}`) : null,
     ),
-    h(
-      "main",
-      { class: "auth-page__main" },
-      h(
-        "section",
-        { class: "card auth-card" },
-        options.icon ? h("div", { class: "auth-card__icon" }, icon(options.icon, 28)) : null,
-        h("h1", { class: "auth-card__title" }, options.title),
-        options.subtitle ? h("p", { class: "auth-card__subtitle" }, options.subtitle) : null,
-        ...options.content,
-      ),
-    ),
+    h("main", { class: "auth-page__main" }, options.split ? splitBox(card, options.aside ?? []) : card),
     // The legal links were removed (decision of 28/11/2026): no legal pages are created.
     h("footer", { class: "auth-page__footer" }, h("span", {}, `© ${String(new Date().getFullYear())} ${APP_NAME}`)),
   );
