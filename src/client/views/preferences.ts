@@ -178,7 +178,7 @@ function preferencesForm(catalogue: BreedsResponse, prefs: Preferences | null): 
       h("h2", { class: "pref-summary__title" }, "Tu mascota ideal"),
       sentence,
       // RN-38: what saving does, next to the button that does it.
-      h("p", { class: "pref-summary__note" }, "Al guardar, las mascotas que descartaste en Descubrir pueden volver a aparecer. Tus favoritas se conservan."),
+      h("p", { class: "pref-summary__note" }, "Al guardar, las mascotas que dejaste para otro momento en Descubrir pueden volver a aparecer. Tus favoritas se conservan."),
       submit,
       result,
     ),

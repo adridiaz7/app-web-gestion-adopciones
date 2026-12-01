@@ -52,7 +52,7 @@ function swipeCard(pet: GalleryPet): HTMLElement {
       h("a", { class: "button button--primary button--small", href: `/mascotas/${String(pet.id)}` }, "Ver ficha"),
     ),
     // While dragging: which way the decision goes, in words as well as colour.
-    h("span", { class: "swipe-card__verdict swipe-card__verdict--discard", "aria-hidden": "true" }, icon("close", 18), "Descartar"),
+    h("span", { class: "swipe-card__verdict swipe-card__verdict--discard", "aria-hidden": "true" }, icon("close", 18), "Ahora no"),
     h("span", { class: "swipe-card__verdict swipe-card__verdict--favorite", "aria-hidden": "true" }, icon("heart", 18), "Favorito"),
   );
 }
@@ -86,7 +86,7 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
     const undoButton =
       undoPetId === null
         ? null
-        : h("button", { type: "button", class: "button button--secondary button--small" }, "↶ Deshacer el descarte");
+        : h("button", { type: "button", class: "button button--secondary button--small" }, "↶ Deshacer");
     const lastDiscard = undoPetId;
     undoButton?.addEventListener("click", () => {
       if (lastDiscard !== null && !leaving) void run(() => undoDiscard(lastDiscard), null);
@@ -145,6 +145,8 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
       card.classList.add("swipe-card--dragging");
       card.style.transform = `translateX(${String(dx)}px) rotate(${String(dx / 20)}deg)`;
       card.dataset.verdict = dx <= -HINT_DISTANCE ? "discard" : dx >= HINT_DISTANCE ? "favorite" : "";
+      // 1/12/2026: the side the card is heading to lights up too ("you are leaving it here").
+      stage.dataset.lean = card.dataset.verdict;
     });
     card.addEventListener("pointerup", (event) => {
       if (startX === null) return;
@@ -152,12 +154,13 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
       startX = null;
       card.classList.remove("swipe-card--dragging");
       card.dataset.verdict = "";
+      stage.dataset.lean = "";
       if (Math.abs(dx) < SWIPE_DISTANCE) card.style.transform = "";
       if (dx <= -SWIPE_DISTANCE) discard();
       else if (dx >= SWIPE_DISTANCE) favorite();
     });
 
-    const discardButton = h("button", { type: "button", class: "discover__action", "aria-label": "Descartar" }, icon("close", 26));
+    const discardButton = h("button", { type: "button", class: "discover__action", "aria-label": "Ahora no" }, icon("close", 26));
     const favoriteButton = h("button", { type: "button", class: "discover__action", "aria-label": "Añadir a favoritos" }, icon("heart", 26));
     discardButton.addEventListener("click", discard);
     favoriteButton.addEventListener("click", favorite);
@@ -167,32 +170,34 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
       if (event.key === "ArrowRight") favorite();
     };
 
-    area.replaceChildren(
-      ...[message, invitation].filter((node): node is Node => Boolean(node)),
+    const stage = h(
+      "div",
+      { class: "discover__stage" },
+      // 1/12/2026: the undo sits under "Ahora no", on the side the card just went to.
+      h("div", { class: "discover__side discover__side--left" }, discardButton, h("span", { class: "overline" }, "← Ahora no"), undoButton),
+      // Flow 2: the stack behind says there are more to swipe.
       h(
         "div",
-        { class: "discover__stage" },
-        h("div", { class: "discover__side" }, discardButton, h("span", { class: "overline" }, "← Descartar")),
-        // Flow 2: the stack behind says there are more to swipe.
-        h(
-          "div",
-          { class: "swipe-stack" },
-          ...Array.from({ length: Math.min(Math.max(state.remaining - 1, 0), 2) }, (_, index) =>
-            h("div", { class: `swipe-stack__ghost swipe-stack__ghost--${String(index + 1)}`, "aria-hidden": "true" }),
-          ),
-          card,
+        { class: "swipe-stack" },
+        ...Array.from({ length: Math.min(Math.max(state.remaining - 1, 0), 2) }, (_, index) =>
+          h("div", { class: `swipe-stack__ghost swipe-stack__ghost--${String(index + 1)}`, "aria-hidden": "true" }),
         ),
-        h("div", { class: "discover__side" }, favoriteButton, h("span", { class: "overline" }, "Favorito →")),
+        card,
       ),
+      h("div", { class: "discover__side discover__side--right" }, favoriteButton, h("span", { class: "overline" }, "Favorito →")),
+    );
+
+    area.replaceChildren(
+      ...[message, invitation].filter((node): node is Node => Boolean(node)),
+      stage,
       h(
         "p",
         { class: "muted discover__hint" },
-        "Arrastra la tarjeta o pulsa los botones. Con el teclado, llega aquí con el tabulador y usa las flechas: ← descartar · favorito →",
+        "Arrastra la tarjeta o pulsa los botones. Con el teclado, llega aquí con el tabulador y usa las flechas: ← ahora no · favorito →",
       ),
       h(
         "div",
         { class: "discover__footer" },
-        undoButton,
         h(
           "span",
           { class: "muted" },
@@ -206,7 +211,7 @@ function discoverContent(initial: DiscoverResponse): HTMLElement {
   };
 
   area.tabIndex = 0;
-  area.setAttribute("aria-label", "Modo descubrir: flecha izquierda para descartar, flecha derecha para favorito");
+  area.setAttribute("aria-label", "Modo descubrir: flecha izquierda para dejarla para otro momento, flecha derecha para favorito");
   draw(initial);
   return area;
 }

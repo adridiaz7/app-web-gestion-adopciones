@@ -133,7 +133,7 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
     discardCount.textContent = ` (${String(discards.length)})`;
     discardGrid.replaceChildren(
       ...(discards.length === 0
-        ? [h("p", { class: "muted" }, "No tienes mascotas descartadas.")]
+        ? [h("p", { class: "muted" }, "No has dejado ninguna mascota para otro momento.")]
         : discards.map((pet) => {
             const recover = h("button", { type: "button", class: "button button--secondary button--small" }, "Recuperar");
             recover.addEventListener("click", () => {
@@ -158,7 +158,7 @@ function favoritesContent(initialFavorites: FavoritePet[], initialDiscards: Gall
     h(
       "details",
       { class: "discards" },
-      h("summary", { class: "discards__toggle" }, h("span", { class: "discards__title" }, "Descartadas"), discardCount),
+      h("summary", { class: "discards__toggle" }, h("span", { class: "discards__title" }, "Para otro momento"), discardCount),
       h("p", { class: "muted" }, "Si recuperas una mascota, puede volver a aparecer en el modo descubrir."),
       discardGrid,
     ),

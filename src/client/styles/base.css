@@ -1993,6 +1993,56 @@ textarea {
   color: var(--color-text);
 }
 
+/* 1/12/2026: the card slides under both sides alike (the left one comes first in the DOM). */
+.discover__side {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1/12/2026: the undo under "← Ahora no", a little apart from it. */
+.discover__side .button {
+  margin-top: var(--space-2);
+}
+
+/*
+ * 1/12/2026: while dragging, the side the card is heading to lights up ("leave it here"): sand for
+ * "Ahora no", soft apricot for "Favorito". Same threshold as the verdict on the card.
+ */
+.discover__action,
+.discover__side .overline {
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.discover__stage[data-lean="discard"] .discover__side--left .discover__action {
+  border-style: solid;
+  border-color: var(--neutral-500);
+  background: var(--neutral-100);
+  transform: scale(1.12);
+}
+
+.discover__stage[data-lean="favorite"] .discover__side--right .discover__action {
+  border-style: solid;
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  transform: scale(1.12);
+}
+
+.discover__stage[data-lean="discard"] .discover__side--left .overline,
+.discover__stage[data-lean="favorite"] .discover__side--right .overline {
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover__action,
+  .discover__side .overline {
+    transition: none;
+  }
+
+  .discover__stage[data-lean] .discover__action {
+    transform: none;
+  }
+}
+
 .discover__action:hover,
 .discover__action:focus-visible {
   border-style: solid;
@@ -2070,13 +2120,14 @@ textarea {
 }
 
 .swipe-card__verdict--discard {
-  right: var(--space-4);
-  border-color: var(--error-600);
-  color: var(--error-800);
+  left: var(--space-4);
+  /* 1/12/2026: "Ahora no" is not a rejection: a warm neutral, never error red. */
+  border-color: var(--neutral-500);
+  color: var(--neutral-800);
 }
 
 .swipe-card__verdict--favorite {
-  left: var(--space-4);
+  right: var(--space-4);
   border-color: var(--success-600);
   color: var(--success-800);
 }
@@ -2087,7 +2138,7 @@ textarea {
 }
 
 .swipe-card[data-verdict="discard"] {
-  box-shadow: 0 0 0 3px var(--error-200), var(--shadow-lg);
+  box-shadow: 0 0 0 3px var(--neutral-300), var(--shadow-lg);
 }
 
 .swipe-card[data-verdict="favorite"] {
