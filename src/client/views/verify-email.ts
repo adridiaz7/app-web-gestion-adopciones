@@ -7,7 +7,6 @@ import { h, mount, queryParam } from "../dom.js";
 /** Flow 1: the title says what happened, not the name of the step. */
 function page(title: string, content: Node[]): HTMLElement {
   return authPage({
-    overline: "Verificar email",
     title,
     icon: "mail",
     back: { href: "/", label: "Volver a la web" },

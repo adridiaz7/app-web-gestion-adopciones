@@ -25,4 +25,6 @@ export type IconName =
   | "trash"
   | "arrowLeft"
   | "arrowRight"
-  | "star";
+  | "star"
+  | "eye"
+  | "eyeOff";

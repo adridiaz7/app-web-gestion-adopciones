@@ -1142,43 +1142,6 @@ textarea {
   flex-basis: 100%;
 }
 
-/* 30/11/2026: the page closes on a warm sentence, centred, with no buttons. */
-.public-closing {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  margin: var(--space-12) auto;
-  text-align: center;
-}
-
-.public-closing__mark {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary-soft);
-  color: var(--color-text);
-}
-
-.public-closing__mark svg {
-  width: 26px;
-  height: 26px;
-}
-
-.public-closing__quote {
-  margin: 0;
-}
-
-.public-closing__quote p {
-  max-width: 26ch;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 3.2vw, 40px);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
 /* RN-187: the invitation with the pet in view. */
 .signup-dialog {
   max-width: 420px;
@@ -3509,104 +3472,6 @@ html {
 }
 
 /* Pulido T-47, flow 6 · shelter inbox */
-/* Option A (critique of 30/11/2026): what is pending at a glance; each counter jumps to its section. */
-.inbox-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--space-3);
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.inbox-board > li {
-  display: grid;
-}
-
-.inbox-tile {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-a.inbox-tile:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-}
-
-a.inbox-tile:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.inbox-tile__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--color-text-muted);
-}
-
-.inbox-tile__count {
-  font-family: var(--font-display);
-  font-size: 36px;
-  line-height: 1.1;
-  color: var(--color-text);
-}
-
-.inbox-tile__label {
-  font-weight: 600;
-}
-
-.inbox-tile__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-/* RN-94: an answer due in under 6 h, in warning and with its clock (never colour alone). */
-.inbox-tile--urgent {
-  border-color: var(--warning-200);
-  background: var(--warning-50);
-}
-
-.inbox-tile__hint--urgent {
-  color: var(--warning-800);
-  font-weight: 600;
-}
-
-/*
- * Nothing pending: the counter stays in its place, quiet. 30/11/2026: it read as part of the page
- * background, so it gets a warm dashed edge ("an empty slot, nothing to do") and a faint fill.
- */
-.inbox-tile--done {
-  border: 1.5px dashed var(--color-border-chip);
-  background: var(--color-surface-alt);
-  box-shadow: none;
-}
-
-.inbox-tile--done .inbox-tile__count,
-.inbox-tile--done .inbox-tile__label {
-  color: var(--color-text-muted);
-}
-
-/* A zero must not weigh as much as a counter with work in it. */
-.inbox-tile--done .inbox-tile__count {
-  font-size: 24px;
-}
-
-.inbox-tile--done .inbox-tile__label {
-  font-weight: 400;
-}
-
 .inbox-section {
   display: flex;
   align-items: center;
@@ -5503,4 +5368,705 @@ select {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
   line-height: 1.5;
+}
+
+/* ==========================================================================
+ * 1/12/2026 · Last polish of forms (requested by the owner): one label style, compact chips and
+ * steppers, button sizes, the password eye, the Cuenta tab and every list that opens.
+ * ========================================================================== */
+
+/* One label style in every form: 14 px, semibold, ink (Legibility Wins). */
+.field__label-row,
+.field > label:not(.checkbox),
+.radio-group > legend,
+.pet-form legend:not(.form__legend),
+.question legend {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* The pet form's block titles were shrunk by the rule above them; back to block titles. */
+.pet-form .form__legend {
+  margin-bottom: var(--space-1);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+/* 8 px from every question to its answers: the legend already brings its 8 px margin. */
+.field > label:not(.checkbox) + .stepper {
+  margin-top: var(--space-2);
+}
+
+.radio-group > legend + .radio-group__options {
+  margin-top: 0;
+}
+
+.field:has(> .stepper) {
+  gap: 0;
+}
+
+/* Chips: 32 px tall, 12 px each side, 14 px text (they were 38 px with 16 px of air). */
+.chip,
+.radio-group .checkbox {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.chips {
+  margin-top: var(--space-2);
+}
+
+/* − and +: the height of a chip, with the number between them in a box of the same height. */
+.stepper {
+  gap: var(--space-1);
+}
+
+.stepper__button {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+}
+
+.stepper > input.stepper__input {
+  width: 52px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+/* Two questions of the same block on one line; each keeps its label on top. */
+.form__row--pair {
+  align-items: start;
+  gap: var(--space-4) var(--space-6);
+}
+
+/* Buttons (design system §8): 40 px with 20 px each side; small, 32 px with 16 px. */
+.button {
+  min-height: 40px;
+  padding: 0 var(--space-5);
+}
+
+.button--small {
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+/* The password eye: an icon button inside the field, its name read by screen readers. */
+.field__password input {
+  padding-right: var(--space-12) !important;
+}
+
+.field__reveal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  right: var(--space-1);
+  padding: 0;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.field__reveal:hover,
+.field__reveal[aria-pressed="true"] {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+/* Cuenta: password and email side by side, each button at the foot of its column. */
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+
+.account-grid > .account-block {
+  margin-top: 0;
+}
+
+.account-block > .button {
+  margin-top: auto;
+}
+
+.account-block + .account-block {
+  padding-left: var(--space-10);
+  border-left: 1px solid var(--color-border);
+}
+
+.account-block__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.danger-zone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-10);
+}
+
+.danger-zone__text {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 68ch;
+}
+
+.danger-zone__text p {
+  margin: 0;
+}
+
+.danger-zone > .form {
+  grid-column: 1 / -1;
+  max-width: 440px;
+  margin-top: 0;
+}
+
+@media (max-width: 860px) {
+  .account-grid,
+  .danger-zone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-block + .account-block {
+    padding-top: var(--space-8);
+    padding-left: 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  .danger-zone > .button {
+    justify-self: start;
+  }
+}
+
+/*
+ * Lists that open. Long lists (province, breed) filter as you type; short ones are selects. Both
+ * share one look: the paper surface, 15 px rows, hover in paper-alt, the chosen one in sky veil.
+ */
+.combobox__option,
+.combobox__empty,
+option {
+  font-size: 15px;
+}
+
+.combobox__option:hover,
+.combobox__option--active {
+  background: var(--color-surface-alt);
+}
+
+.combobox__option[aria-selected="true"] {
+  background: var(--color-accent-soft);
+}
+
+/* The filter bar's province box gets the same chevron as its neighbours. */
+.combobox__input {
+  padding-right: var(--space-6);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0 center / 16px no-repeat;
+  cursor: pointer;
+}
+
+.combobox__input::placeholder {
+  color: var(--color-text);
+}
+
+/* Inside a form, the box is a field like the others (beats `.field input`, which would drop the chevron). */
+.field .combobox--field input.combobox__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-10) 0 var(--space-4);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-md);
+  background: var(--color-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right var(--space-3) center / 16px no-repeat;
+  font-size: 15px;
+  cursor: text;
+}
+
+.combobox--field .combobox__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.combobox--field .combobox__input:focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+.field--invalid .combobox--field input.combobox__input {
+  border-color: var(--error-600);
+}
+
+.combobox--field .combobox__list {
+  top: calc(100% + var(--space-1));
+  left: 0;
+  width: 100%;
+  max-height: 320px;
+}
+
+@supports (appearance: base-select) {
+  /* Short enough to open below the field instead of covering the page above it. */
+  ::picker(select) {
+    max-block-size: 320px;
+    overflow-y: auto;
+  }
+}
+
+/* Date and time fields: the browser's calendar stays, with our calendar and clock icons. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  width: 20px;
+  height: 20px;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 20px no-repeat;
+  cursor: pointer;
+}
+
+input[type="time"]::-webkit-calendar-picker-indicator {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  background-color: var(--color-surface-alt);
+}
+
+/*
+ * T-47 (homes as an agenda, option B, 1/12/2026): what to do on the left, what has a date on the
+ * right. The column is the same white card as the profile's preview and stays in view.
+ */
+.home-agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--space-8);
+  margin-top: var(--space-6);
+}
+
+.home-agenda__main {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.home-agenda__main > .home-group,
+.home-agenda__main > .offer {
+  margin: 0;
+}
+
+.home-agenda__main > .inbox-section {
+  margin: 0 0 calc(var(--space-6) * -1);
+}
+
+.home-calm {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.agenda {
+  position: sticky;
+  top: var(--space-6);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.agenda__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.agenda__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.agenda__days {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda__day {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+/* The date as a small calendar leaf: weekday, number, month. */
+.agenda__date {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  line-height: 1.1;
+}
+
+.agenda__weekday,
+.agenda__month {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agenda__number {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.agenda__entries {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda__entry {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+a.agenda__entry:hover {
+  background: var(--color-surface-alt);
+}
+
+.agenda__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.agenda__entry--deadline .agenda__time {
+  color: var(--warning-800);
+}
+
+.agenda__action {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.agenda__action:hover {
+  color: var(--error-800);
+}
+
+/* Below the days: messages and favourites (adopter) or what is up to date (shelter). */
+.agenda__more {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.agenda__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.agenda__link:hover {
+  background: var(--color-surface-alt);
+}
+
+.agenda__link-label {
+  font-weight: 600;
+}
+
+.agenda__link-value {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.agenda__more-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.agenda__calm {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  list-style: none;
+}
+
+.agenda__calm li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.agenda__calm .icon {
+  color: var(--success-600);
+}
+
+@media (max-width: 1100px) {
+  .home-agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .agenda {
+    position: static;
+  }
+}
+
+/*
+ * 1/12/2026 · One page rhythm (measured on 11 screens: after the subtitle there were 16 px on some
+ * and 40 px on others). Subtitle → content 32 px; tabs → content 24 px.
+ */
+/* The page column already puts 16 px between its children; these add the rest. */
+.page-lead + * {
+  margin-top: var(--space-4);
+}
+
+.tabs + * {
+  margin-top: var(--space-2);
+}
+
+/* Landing: the catalogue, the hero and the header share the same 32 px edge at every width. */
+.public-page__main > :not(.public-hero, dialog) {
+  max-width: none;
+}
+
+.public-page__main > .public-hero {
+  margin-inline: var(--space-4);
+}
+
+/* The count of pets at the right end of the filter bar row, centred with it. */
+.search-bar-row > .gallery-count {
+  margin-left: auto;
+}
+
+/* The bar's labels closer to their values (13 px semibold against 15 px), the same air in each part. */
+.search-bar__label {
+  font-size: 13px;
+}
+
+.search-bar__segment {
+  gap: var(--space-3);
+}
+
+/* The access screens keep the logo at the landing's 32 px from the edge (it was 56 px). */
+.auth-page {
+  padding-inline: var(--space-8);
+}
+
+/*
+ * 1/12/2026 · The app's logo (owner's concept): brown shapes (--color-mark) and cuts in the colour
+ * of what is behind (--mark-cut). In the headers it sits straight on the background, with no disc.
+ */
+.lagun-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lagun-mark .mark-cut,
+.lagun-mark .mark-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lagun-mark .mark-cut {
+  stroke: var(--mark-cut, var(--color-bg));
+}
+
+.lagun-mark .mark-line {
+  stroke: currentColor;
+}
+
+.lagun-mark .mark-eye {
+  fill: var(--mark-cut, var(--color-bg));
+}
+
+.brand__logo {
+  --mark-cut: var(--color-bg);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-mark);
+}
+
+.sidebar .brand__logo {
+  --mark-cut: var(--color-surface-alt);
+}
+
+.public-hero__mark {
+  --mark-cut: var(--color-primary-soft);
+  width: 300px;
+  height: 300px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-mark);
+}
+
+.public-hero__mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * 1/12/2026 · Landing spacing (impeccable layout). One edge for everything (header, hero, catalogue,
+ * closing): 48 px on desktop, 24 px on narrow screens. Rhythm: 32 px from the header to the hero,
+ * 56 px between big sections, 24 px between the parts of the catalogue (title, tabs, bar, cards).
+ * Measured before: 16 px under the header, 16 px between the bar and the cards, 16 px under the title.
+ */
+.public-page {
+  --landing-edge: var(--space-12);
+}
+
+@media (max-width: 900px) {
+  .public-page {
+    --landing-edge: var(--space-6);
+  }
+}
+
+.public-page__header {
+  padding-inline: var(--landing-edge);
+}
+
+.public-page__main {
+  padding-inline: var(--landing-edge);
+}
+
+.public-page__main > :not(.public-hero, dialog) {
+  padding-inline: 0;
+}
+
+.public-page__main > .public-hero {
+  margin: var(--space-8) 0 0;
+  padding: var(--space-12);
+}
+
+/* The logo keeps the same 48 px from the hero's right edge as the text from its left edge. */
+.public-hero__mark {
+  justify-self: end;
+}
+
+.public-gallery {
+  margin-top: var(--space-14);
+}
+
+.public-gallery__tabs {
+  margin-top: var(--space-6);
+}
+
+.public-gallery .search-bar-row {
+  margin: var(--space-6) 0;
+}
+
+
+/* 1/12/2026: the footer keeps the landing's 48 px edge (24 px on narrow screens). */
+.public-footer {
+  padding-inline: var(--landing-edge);
+}
+
+/* A simple footer: the logo with the name on the left, the year on the right. */
+.public-footer {
+  --mark-cut: var(--color-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.public-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.public-footer__mark {
+  display: block;
+  width: 40px;
+  height: 40px;
+  color: var(--color-mark);
+}
+
+.public-footer__copy {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/*
+ * 1/12/2026 · WCAG on the landing. 2.5.8 (target size): the shelter link reaches 24 px high.
+ * 1.4.10 (reflow): at 320 px the header's three links did not fit and the page scrolled sideways
+ * (445 px wide). Under 640 px they go to a second line under the logo, the edge is 16 px and the
+ * headline is smaller. The desktop layout does not change.
+ */
+.public-page__shelter-link {
+  display: inline-block;
+  padding-block: 2px;
+}
+
+@media (max-width: 640px) {
+  .public-page {
+    --landing-edge: var(--space-4);
+  }
+
+  .public-page__header {
+    flex-wrap: wrap;
+    row-gap: var(--space-3);
+  }
+
+  .public-page__actions {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: var(--space-2);
+  }
+
+  .public-page__shelter-link {
+    margin-right: auto;
+  }
+
+  .public-page__main > .public-hero {
+    padding: var(--space-6);
+  }
+
+  .public-hero__title {
+    font-size: 36px;
+  }
 }

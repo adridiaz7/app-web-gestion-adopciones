@@ -5,7 +5,7 @@ import { listFavorites } from "../api/favorites.js";
 import { getBreeds, getGallery } from "../api/pets.js";
 import { AGE_CHOICES, ageLabel } from "../age.js";
 import { appLayout } from "../components/app-layout.js";
-import { brand, pawMark } from "../components/auth-layout.js";
+import { brand, lagunMark, lagunMarkSmall } from "../components/auth-layout.js";
 import { favoriteButton } from "../components/favorite-button.js";
 import { icon, type IconName } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
@@ -207,7 +207,8 @@ function galleryContent(
 
   const count = h("p", { class: "gallery-count", "aria-live": "polite" }, "");
   const clear = h("button", { type: "button", class: "filter-clear", hidden: true }, "Quitar filtros");
-  const filters = h("div", { class: "search-bar-row" }, form, clear);
+  // 1/12/2026: the count sits on the filter bar row, at its right end.
+  const filters = h("div", { class: "search-bar-row" }, form, clear, count);
   const grid = h("div", { class: "pet-grid" });
   // RN-187: visitors get the invitation; users with a session open the profile.
   const onOpen = signUp ? signUp.open : null;
@@ -318,18 +319,23 @@ function publicHero(): HTMLElement {
         ),
       ),
     ),
-    // 30/11/2026: the floating photos are gone; this place is kept for the app's logo (being designed).
-    h("div", { class: "public-hero__mark", "aria-hidden": "true" }, pawMark()),
+    // 1/12/2026: the app's logo, large, straight on the hero (no disc).
+    h("div", { class: "public-hero__mark", "aria-hidden": "true" }, lagunMark()),
   );
 }
 
-/** Flow 1 (30/11/2026): the page closes on a warm sentence, with no call to sign up. */
-function publicClosing(): HTMLElement {
+/** 1/12/2026 (owner): a simple footer with the header's logo, instead of the closing sentence. */
+function publicFooter(): HTMLElement {
   return h(
-    "figure",
-    { class: "public-closing" },
-    h("span", { class: "public-closing__mark", "aria-hidden": "true" }, pawMark()),
-    h("blockquote", { class: "public-closing__quote" }, h("p", {}, "Adoptar no cambia el mundo, pero cambia por completo el mundo de quien adoptas.")),
+    "footer",
+    { class: "public-footer" },
+    h(
+      "div",
+      { class: "public-footer__brand" },
+      h("span", { class: "public-footer__mark" }, lagunMarkSmall()),
+      h("span", { class: "brand__text" }, h("span", { class: "brand__name" }, "Lagun"), h("span", { class: "brand__tagline" }, "Adopción responsable")),
+    ),
+    h("p", { class: "public-footer__copy" }, `© ${String(new Date().getFullYear())} Lagun`),
   );
 }
 
@@ -350,9 +356,9 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
 
   if (user) {
     document.title = "Mascotas en adopción · Lagun";
-    // Flow 2: the count sits with the title, and the subtitle speaks to the adopter.
+    // Flow 2: the subtitle speaks to the adopter (the count sits on the filter bar row).
     const heading = [
-      h("div", { class: "page-head" }, h("h1", { class: "display" }, "Mascotas en adopción"), parts ? parts.count : null),
+      h("h1", { class: "display" }, "Mascotas en adopción"),
       h("p", { class: "page-lead" }, "Todas esperan en una protectora. Filtra para encontrar la que encaja con tu casa y tu vida."),
     ];
     const content = parts ? [parts.filters, ...parts.results] : [failure as Node];
@@ -385,8 +391,8 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
         { class: "public-page__main" },
         publicHero(),
         publicExplore(parts, failure, signUp ?? signUpDialog()),
-        publicClosing(),
       ),
+      publicFooter(),
     ),
   );
 }
@@ -457,7 +463,7 @@ function publicExplore(parts: GalleryParts | null, failure: Node | null, signUp:
   return h(
     "section",
     { class: "public-gallery", "aria-labelledby": "public-gallery-title" },
-    h("div", { class: "public-gallery__head" }, title, parts ? parts.count : null),
+    h("div", { class: "public-gallery__head" }, title),
     h("div", { class: "tabs public-gallery__tabs", role: "tablist", "aria-label": "Qué quieres ver" }, tabs.pets, tabs.shelters),
     petsPanel,
     sheltersPanel,

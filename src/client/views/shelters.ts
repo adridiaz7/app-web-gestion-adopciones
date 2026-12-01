@@ -166,7 +166,7 @@ function profileContent({ shelter, block, pets }: ShelterPageResponse, favorites
       ),
     ),
     // RN-149: neutral notice while the shelter restricts this adopter's access.
-    block ? notice("warning", "Acceso restringido", blockNoticeText(shelter.name, block.endsAt)) : null,
+    block ? notice("warning", "No puedes ver sus mascotas", blockNoticeText(shelter.name, block.endsAt)) : null,
     h(
       "div",
       { class: "shelter-info" },

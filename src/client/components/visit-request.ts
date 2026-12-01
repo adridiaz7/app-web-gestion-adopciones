@@ -119,8 +119,8 @@ function slotPicker(slots: AvailableSlot[]): HTMLElement {
 async function visitRules(): Promise<HTMLElement> {
   const rules = await getRules().catch(() => null);
   return rules
-    ? notice("info", `Solo ves turnos con al menos ${String(rules.visitMinNoticeHours)} h de antelación.`, `La protectora tiene ${String(rules.visitResponseDeadlineHours)} h para responder; si no lo hace, la solicitud caduca.`)
-    : notice("info", "Solo ves turnos con la antelación mínima y plazas libres.", "Si la protectora no responde a tiempo, la solicitud caduca.");
+    ? notice("info", `Te enseñamos los turnos con al menos ${String(rules.visitMinNoticeHours)} h de margen.`, `La protectora tiene ${String(rules.visitResponseDeadlineHours)} h para contestarte; si no lo hace, la solicitud se anula sola y puedes pedir otra.`)
+    : notice("info", "Te enseñamos los turnos con plaza y con margen para que la protectora te conteste.", "Si no te contesta a tiempo, la solicitud se anula sola y puedes pedir otra.");
 }
 
 /**
@@ -158,7 +158,7 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
   const showSlots = (slots: AvailableSlot[]): void => {
     if (slots.length === 0) {
       body.replaceChildren(
-        notice("info", "No hay franjas disponibles", "La protectora no tiene turnos libres con la antelación mínima. Vuelve a mirarlo más adelante."),
+        notice("info", "No hay turnos libres", "Esta protectora no tiene turnos libres ahora mismo. Vuelve a mirarlo en unos días."),
       );
       return;
     }
@@ -179,7 +179,7 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
       const checked = form.querySelector<HTMLInputElement>('input[name="slot"]:checked');
       // A week with no slots has no radio to require: say what is missing instead of doing nothing.
       if (!checked) {
-        message.replaceChildren(notice("warning", "Elige un día y una franja."));
+        message.replaceChildren(notice("warning", "Elige un día y un turno."));
         return;
       }
       send.disabled = true;
@@ -217,7 +217,7 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
   };
 
   open.addEventListener("click", () => {
-    body.replaceChildren(h("p", { class: "muted" }, "Cargando franjas…"));
+    body.replaceChildren(h("p", { class: "muted" }, "Cargando turnos…"));
     dialog.showModal();
     // RN-193: the visit is at the shelter's address (asked for on opening; the line stays hidden if it fails).
     where.hidden = true;
@@ -233,7 +233,7 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
         showSlots(slots);
       },
       (error: unknown) => {
-        body.replaceChildren(notice("error", errorText(error, "No se han podido cargar las franjas.")));
+        body.replaceChildren(notice("error", errorText(error, "No hemos podido cargar los turnos. Prueba otra vez en un momento.")));
       },
     );
   });
@@ -278,7 +278,7 @@ function openSlotDialog(visit: AdopterVisit, options: SlotDialogOptions, onDone:
 
   const showSlots = (slots: AvailableSlot[]): void => {
     if (slots.length === 0) {
-      body.replaceChildren(notice("info", "No hay otras franjas disponibles", options.emptyText));
+      body.replaceChildren(notice("info", "No hay otros turnos libres", options.emptyText));
       return;
     }
     const message = h("div", {});
@@ -296,7 +296,7 @@ function openSlotDialog(visit: AdopterVisit, options: SlotDialogOptions, onDone:
       const checked = form.querySelector<HTMLInputElement>('input[name="slot"]:checked');
       // A week with no slots has no radio to require: say what is missing instead of doing nothing.
       if (!checked) {
-        message.replaceChildren(notice("warning", "Elige un día y una franja."));
+        message.replaceChildren(notice("warning", "Elige un día y un turno."));
         return;
       }
       send.disabled = true;
@@ -315,13 +315,13 @@ function openSlotDialog(visit: AdopterVisit, options: SlotDialogOptions, onDone:
     form.querySelector<HTMLInputElement>('input[name="slot"]')?.focus();
   };
 
-  body.replaceChildren(h("p", { class: "muted" }, "Cargando franjas…"));
+  body.replaceChildren(h("p", { class: "muted" }, "Cargando turnos…"));
   document.body.append(dialog);
   dialog.showModal();
   options.loadSlots().then(({ slots }) => {
     showSlots(slots);
   }, (error: unknown) => {
-    body.replaceChildren(notice("error", errorText(error, "No se han podido cargar las franjas.")));
+    body.replaceChildren(notice("error", errorText(error, "No hemos podido cargar los turnos. Prueba otra vez en un momento.")));
   });
 }
 
@@ -336,7 +336,7 @@ export function openRescheduleDialog(visit: AdopterVisit, onDone: () => void): v
     {
       title: "Reprogramar visita",
       when: "es",
-      emptyText: "La protectora no tiene otros turnos libres con la antelación mínima. Tu visita actual se mantiene.",
+      emptyText: "Esta protectora no tiene otros turnos libres ahora mismo. Tu visita sigue como estaba.",
       infoTitle: "Tu visita actual se cancelará y se enviará una solicitud nueva.",
       infoText: "La nueva visita queda pendiente de que la protectora la confirme.",
       submitLabel: "Reprogramar",

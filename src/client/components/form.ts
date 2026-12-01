@@ -1,5 +1,6 @@
 import { ApiError } from "../api/client.js";
 import { h } from "../dom.js";
+import { icon } from "./icons.js";
 import { notice } from "./notice.js";
 
 export interface FieldOptions {
@@ -32,15 +33,20 @@ function clearError(element: Element): void {
   if (text) text.textContent = "";
 }
 
-/** Flow 5: a password field gets a button to show or hide what has been typed. */
+/**
+ * Flow 5: a password field gets a button to show or hide what has been typed. 1/12/2026: an eye
+ * (crossed out while shown) instead of the word; its name says what it does. Sending the form
+ * hides the password again, so it never stays on screen after use.
+ */
 function revealButton(input: HTMLInputElement): HTMLButtonElement {
-  const button = h("button", { type: "button", class: "field__reveal", "aria-pressed": "false" }, "Mostrar");
-  button.addEventListener("click", () => {
-    const shown = input.type === "password";
+  // A toggle keeps one name; "pressed" says whether the password is showing (WAI-ARIA APG).
+  const button = h("button", { type: "button", class: "field__reveal", "aria-pressed": "false", "aria-label": "Mostrar la contraseña" }, icon("eye", 20));
+  const show = (shown: boolean): void => {
     input.type = shown ? "text" : "password";
-    button.textContent = shown ? "Ocultar" : "Mostrar";
+    button.replaceChildren(icon(shown ? "eyeOff" : "eye", 20));
     button.setAttribute("aria-pressed", String(shown));
-  });
+  };
+  button.addEventListener("click", () => show(input.type === "password"));
   return button;
 }
 
@@ -81,8 +87,9 @@ export function selectField(name: string, label: string, choices: { value: strin
     h(
       "select",
       { id, name, required: true, autocomplete, "aria-describedby": `${id}-error` },
-      h("option", { value: "" }, "Elige una opción"),
-      ...choices.map((choice) => h("option", { value: choice.value }, choice.label)),
+      // 1/12/2026: the prompt shows in the closed box but is not an answer, so the open list leaves it out.
+      ...(choices.some((choice) => choice.value === "") ? [] : [h("option", { value: "", hidden: true }, "Elige una opción")]),
+      ...choices.map((choice) => h("option", { value: choice.value, hidden: choice.value === "" }, choice.label)),
     ),
     h("p", { class: "field__error", id: `${id}-error` }),
   );
@@ -185,6 +192,8 @@ export function onSubmit(form: HTMLFormElement, action: () => Promise<void>, opt
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    // 1/12/2026: a password shown while typing is hidden again as soon as the form is sent.
+    for (const reveal of form.querySelectorAll<HTMLButtonElement>(".field__reveal[aria-pressed='true']")) reveal.click();
     const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
     clearErrors(form);
     const invalid = options.checkFields ? [...form.querySelectorAll(".field")].filter((element) => !checkField(element)) : [];

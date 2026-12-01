@@ -142,7 +142,7 @@ function incidentCard(incident: AdminIncident, reload: (message: HTMLElement) =>
       fix.addEventListener("click", () => {
         correctAttendance(visitId)
           .then(() => {
-            reload(notice("success", "La visita consta ahora como realizada."));
+            reload(notice("success", "Hecho: la visita vuelve a contar como realizada."));
           })
           .catch(fail);
       });

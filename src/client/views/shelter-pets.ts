@@ -7,6 +7,7 @@ import { appLayout } from "../components/app-layout.js";
 import { confirmDialog } from "../components/dialog.js";
 import { checked, field, onSubmit, submitButton, textValue } from "../components/form.js";
 import { navFor } from "../components/nav.js";
+import { comboboxField } from "../components/province-combobox.js";
 import { emptyState } from "../components/empty-state.js";
 import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
@@ -57,7 +58,7 @@ function petStatusSection(pet: ShelterPet, onChange: () => void): HTMLElement {
     const select = h(
       "select",
       { name: "reason", required: true },
-      h("option", { value: "" }, "Elige el motivo"),
+      h("option", { value: "", hidden: true }, "Elige el motivo"),
       ...reasons.map((reason) => h("option", { value: reason }, UNLIST_REASONS[reason])),
     );
     const button = h("button", { type: "submit", class: "button button--danger" }, "Dar de baja");
@@ -100,7 +101,7 @@ function petStatusSection(pet: ShelterPet, onChange: () => void): HTMLElement {
       button,
     );
   } else if (pet.status === "UNLISTED") {
-    section.append(notice("info", "El administrador ha retirado esta mascota.", "No se puede reactivar desde aquí."));
+    section.append(notice("info", "El equipo de Lagun ha retirado esta mascota.", "Por eso no puedes volver a publicarla desde aquí."));
   } else if (pet.status === "RESERVED") {
     section.append(h("p", { class: "muted" }, "Está reservada. Para darla de baja, primero cancela la adopción aprobada."));
   } else {
@@ -219,23 +220,17 @@ function petForm(catalogue: BreedsResponse, pet: ShelterPet | null, save: (data:
     catalogue.species.map((s) => [String(s.id), s.name]),
     currentSpecies ? String(currentSpecies.id) : undefined,
   );
-  const breedSelect = h("select", { id: "field-breedId", name: "breedId", required: true, "aria-describedby": "field-breedId-error" });
-  const breed = h(
-    "div",
-    { class: "field", "data-field": "breedId" },
-    h("div", { class: "field__label-row" }, h("label", { for: "field-breedId" }, "Raza")),
-    breedSelect,
-    h("p", { class: "field__error", id: "field-breedId-error" }),
-  );
+  // 1/12/2026: a long list, so it filters as you type (the same box as the provinces).
+  const breedBox = comboboxField("breedId", "Raza", [], { placeholder: "Escribe o elige una raza", emptyText: "Ninguna raza con ese nombre", sort: false });
+  const breed = breedBox.element;
   const fillBreeds = (speciesId: string): void => {
     const species = catalogue.species.find((s) => String(s.id) === speciesId);
-    const breeds = [...(species?.breeds ?? [])].sort((a, b) => Number(b.name.startsWith("Mestizo")) - Number(a.name.startsWith("Mestizo")));
-    const keep = breedSelect.value;
-    breedSelect.replaceChildren(h("option", { value: "" }, "Elige una raza"), ...breeds.map((b) => h("option", { value: String(b.id) }, b.name)));
-    if (breeds.some((b) => String(b.id) === keep)) breedSelect.value = keep;
+    const byName = [...(species?.breeds ?? [])].sort((a, b) => a.name.localeCompare(b.name, "es"));
+    const breeds = byName.sort((a, b) => Number(b.name.startsWith("Mestizo")) - Number(a.name.startsWith("Mestizo")));
+    breedBox.setOptions(breeds);
   };
   fillBreeds(currentSpecies ? String(currentSpecies.id) : "");
-  if (pet) breedSelect.value = String(pet.breedId);
+  if (pet) breedBox.setValue(String(pet.breedId));
   speciesGroup.addEventListener("change", (event) => {
     if (event.target instanceof HTMLInputElement) fillBreeds(event.target.value);
   });
@@ -270,8 +265,8 @@ function petForm(catalogue: BreedsResponse, pet: ShelterPet | null, save: (data:
     group(
       "Quién es",
       field({ name: "name", label: "Nombre", value: pet?.name }),
-      speciesGroup,
-      breed,
+      // 1/12/2026: species and breed on one line; the breed list opens no wider than its half.
+      h("div", { class: "form__row form__row--pair" }, speciesGroup, breed),
       field({
         name: "birthDate",
         label: "Fecha de nacimiento aproximada",

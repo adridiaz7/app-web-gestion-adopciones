@@ -1,6 +1,7 @@
 import { getProvinces, registerAdopter, registerShelter } from "../api/auth.js";
 import { authPage } from "../components/auth-layout.js";
-import { checked, field, onSubmit, selectField, submitButton, termsCheckbox, textValue } from "../components/form.js";
+import { checked, field, onSubmit, submitButton, termsCheckbox, textValue } from "../components/form.js";
+import { comboboxField } from "../components/province-combobox.js";
 import { icon } from "../components/icons.js";
 import { notice } from "../components/notice.js";
 import { h, mount } from "../dom.js";
@@ -13,12 +14,8 @@ const PHONE_HINT = "9 cifras, por ejemplo 612 345 678.";
 async function provinceField(): Promise<HTMLElement> {
   try {
     const { provinces } = await getProvinces();
-    return selectField(
-      "provinceId",
-      "Provincia",
-      provinces.map((p) => ({ value: String(p.id), label: p.name })),
-      "address-level1",
-    );
+    // 1/12/2026: a long list, so it filters as you type (the same box as in Explorar).
+    return comboboxField("provinceId", "Provincia", provinces, { placeholder: "Escribe o elige" }).element;
   } catch {
     return notice("error", "No se han podido cargar las provincias.", "Recarga la página para intentarlo de nuevo.");
   }
@@ -109,8 +106,7 @@ export async function renderRegisterAdopter(root: HTMLElement): Promise<void> {
   mount(
     root,
     authPage({
-      overline: "Cuenta de adoptante",
-      title: "Crea tu cuenta",
+      title: "Crea tu cuenta para adoptar",
       documentTitle: "Crear cuenta de adoptante",
       subtitle: "Te enviaremos un email para verificarla.",
       back: { href: "/registro", label: "Cambiar tipo de cuenta" },
@@ -197,7 +193,6 @@ export async function renderRegisterShelter(root: HTMLElement): Promise<void> {
   mount(
     root,
     authPage({
-      overline: "Cuenta de protectora",
       title: "Registra tu protectora",
       documentTitle: "Registrar una protectora",
       subtitle: "Una sola cuenta para todo el equipo.",

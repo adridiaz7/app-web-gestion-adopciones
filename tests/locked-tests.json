@@ -380,6 +380,11 @@
       "sha256": "0d27d29ab696c796f2158268fda614e741a2a113704f6489cf876a8fa3c620cd",
       "lockedAt": "2026-11-26T08:56:24.795Z"
     },
+    "tests/unit/client-agenda.test.ts": {
+      "feature": "T-47 inicios como agenda (opción B, 1/12/2026)",
+      "sha256": "19c38c81ba2c2c3cc0382f59f11b57d240364f4bffe7ca6f5d902821c27d41be",
+      "lockedAt": "2026-12-01T10:11:46.532Z"
+    },
     "tests/unit/client-api-form-data.test.ts": {
       "feature": "T-13 Fotos de las mascotas",
       "sha256": "e3348a19a7221c6612c5ec0ba1a2f7710c326a9cb494adf0d56d3b45529600ca",

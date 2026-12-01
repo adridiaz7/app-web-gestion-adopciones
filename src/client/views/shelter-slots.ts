@@ -106,7 +106,7 @@ function calendar(initial: ShelterSlot[], minNoticeHours: number | null): HTMLEl
         void noShowDialog(v).then((ok) => {
           if (!ok) return;
           registerNoShow(v.id).then(() => {
-            refresh("Ausencia registrada.");
+            refresh("Anotado: no vino a la visita.");
           }, fail);
         });
       });

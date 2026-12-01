@@ -5,7 +5,7 @@ import { notice } from "../components/notice.js";
 import { h, mount, queryParam } from "../dom.js";
 
 function page(content: Node[]): HTMLElement {
-  return authPage({ overline: "Cambiar el email", title: "Confirmación de tu email nuevo", icon: "mail", content });
+  return authPage({ title: "Confirmación de tu email nuevo", icon: "mail", content });
 }
 
 /** CU-49 · /confirmar-email?token=… (the link sent to the new email). */

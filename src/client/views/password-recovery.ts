@@ -41,7 +41,6 @@ export async function renderForgotPassword(root: HTMLElement): Promise<void> {
   mount(
     root,
     authPage({
-      overline: "Recuperar contraseña",
       title: "¿Has olvidado tu contraseña?",
       subtitle: "Escribe el email de tu cuenta y te enviaremos un enlace para crear una nueva.",
       icon: "key",
@@ -61,7 +60,6 @@ export function renderResetPassword(root: HTMLElement): void {
     mount(
       root,
       authPage({
-        overline: "Recuperar contraseña",
         title: "Este enlace no está completo",
         subtitle: "Ábrelo de nuevo desde el email o pide otro.",
         icon: "key",
@@ -101,7 +99,6 @@ export function renderResetPassword(root: HTMLElement): void {
   mount(
     root,
     authPage({
-      overline: "Recuperar contraseña",
       title: "Elige una contraseña nueva",
       icon: "key",
       back: { href: "/iniciar-sesion", label: "Volver a iniciar sesión" },

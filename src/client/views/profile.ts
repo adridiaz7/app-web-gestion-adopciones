@@ -6,7 +6,8 @@ import { ApiError } from "../api/client.js";
 import { deleteShelterLogo, getAdopterProfile, getShelterProfile, saveAdopterProfile, saveShelterProfile, uploadShelterLogo } from "../api/profile.js";
 import { appLayout } from "../components/app-layout.js";
 import { boolChoice, HOUSING_TENURES, HOUSING_TYPES, numberField, radios, YES_NO } from "../components/choice-fields.js";
-import { field, onSubmit, selectField, submitButton, textValue } from "../components/form.js";
+import { field, onSubmit, submitButton, textValue } from "../components/form.js";
+import { comboboxField, type ProvinceCombobox } from "../components/province-combobox.js";
 import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
@@ -17,16 +18,12 @@ import { profileHeader } from "../components/profile-tabs.js";
 import { h, mount } from "../dom.js";
 import { navigate } from "../router.js";
 
-async function provinceSelect(value: number): Promise<HTMLElement> {
+/** 1/12/2026: a long list, so it filters as you type (the same box as in Explorar). */
+async function provinceSelect(value: number): Promise<ProvinceCombobox & { element: HTMLElement }> {
   const { provinces } = await getProvinces();
-  const element = selectField(
-    "provinceId",
-    "Provincia",
-    provinces.map((p) => ({ value: String(p.id), label: p.name })),
-  );
-  const select = element.querySelector("select");
-  if (select) select.value = String(value);
-  return element;
+  const box = comboboxField("provinceId", "Provincia", provinces, { placeholder: "Escribe o elige" });
+  box.setValue(String(value));
+  return box;
 }
 
 function textArea(name: string, label: string, value: string | null, maxLength: number): HTMLElement {
@@ -65,6 +62,9 @@ function householdState(x: Household): HTMLElement {
         missing === 1 ? "Te falta 1 dato para poder solicitar una adopción" : `Te faltan ${String(missing)} datos para poder solicitar una adopción`,
       );
 }
+
+/** 1/12/2026: two short questions of the same block on one line, so the form scrolls less. */
+const pair = (...children: Node[]): HTMLElement => h("div", { class: "form__row form__row--pair" }, ...children);
 
 const group = (legend: string, ...children: Node[]): HTMLElement =>
   h("fieldset", { class: "form__group" }, h("legend", { class: "form__legend" }, legend), ...children);
@@ -143,27 +143,33 @@ async function adopterForm(user: SessionUser, profile: AdopterProfile): Promise<
       field({ name: "phone", label: "Teléfono", type: "tel", autocomplete: "tel", value: profile.phone }),
       field({ name: "birthDate", label: "Fecha de nacimiento", type: "date", autocomplete: "bday", value: profile.birthDate }),
     ),
-    h("div", { class: "form__row" }, await provinceSelect(profile.provinceId), field({ name: "locality", label: "Localidad", value: profile.locality })),
+    h("div", { class: "form__row" }, (await provinceSelect(profile.provinceId)).element, field({ name: "locality", label: "Localidad", value: profile.locality })),
     h("h2", { class: "profile-form__title profile-form__title--gap" }, "Mi hogar"),
     // Flow 5 (RN-29, RN-207): what the household data is for, and who sees it.
     h("p", { class: "muted" }, "Solo los verán las protectoras a las que envíes una solicitud (de visita o de adopción). Los usaremos para rellenar tu solicitud."),
     group(
       "Tu casa",
-      radios("housingType", "¿En qué tipo de vivienda vives?", HOUSING_TYPES, hh.housingType, key("housingType")),
-      radios("hasOutdoorSpace", "¿Tienes jardín o terraza?", YES_NO, boolChoice(hh.hasOutdoorSpace), key("hasOutdoorSpace")),
+      pair(
+        radios("housingType", "¿En qué tipo de vivienda vives?", HOUSING_TYPES, hh.housingType, key("housingType")),
+        radios("hasOutdoorSpace", "¿Tienes jardín o terraza?", YES_NO, boolChoice(hh.hasOutdoorSpace), key("hasOutdoorSpace")),
+      ),
       radios("housingTenure", "¿La vivienda es tuya o de alquiler?", HOUSING_TENURES, hh.housingTenure, key("housingTenure")),
     ),
     group(
       "Quién vive contigo",
-      short(numberField("householdMembers", "¿Cuántas personas vivís en casa?", hh.householdMembers, 1, 50, key("householdMembers"))),
-      radios("hasChildren", "¿Hay niños en casa?", YES_NO, boolChoice(hh.hasChildren), key("hasChildren")),
+      pair(
+        short(numberField("householdMembers", "¿Cuántas personas vivís en casa?", hh.householdMembers, 1, 50, key("householdMembers"))),
+        radios("hasChildren", "¿Hay niños en casa?", YES_NO, boolChoice(hh.hasChildren), key("hasChildren")),
+      ),
       otherPetsChoice,
       otherPets,
     ),
     group(
       "Tu experiencia",
-      radios("hasPetExperience", "¿Has tenido mascotas antes?", YES_NO, boolChoice(hh.hasPetExperience), key("hasPetExperience")),
-      short(numberField("hoursAlonePerDay", "¿Cuántas horas al día pasaría sola la mascota?", hh.hoursAlonePerDay, 0, 24, key("hoursAlonePerDay"))),
+      pair(
+        radios("hasPetExperience", "¿Has tenido mascotas antes?", YES_NO, boolChoice(hh.hasPetExperience), key("hasPetExperience")),
+        short(numberField("hoursAlonePerDay", "¿Cuántas horas al día pasaría sola la mascota?", hh.hoursAlonePerDay, 0, 24, key("hoursAlonePerDay"))),
+      ),
     ),
     ),
     aside,
@@ -295,7 +301,7 @@ async function shelterForm(profile: ShelterProfile): Promise<Node[]> {
       block(
         "Dónde estáis",
         field({ name: "address", label: "Dirección", autocomplete: "street-address", value: profile.address }),
-        h("div", { class: "form__row" }, province, field({ name: "locality", label: "Localidad", value: profile.locality })),
+        h("div", { class: "form__row" }, province.element, field({ name: "locality", label: "Localidad", value: profile.locality })),
         textArea("openingHours", "Horario (opcional)", profile.openingHours, 300),
       ),
       block(
@@ -312,7 +318,7 @@ async function shelterForm(profile: ShelterProfile): Promise<Node[]> {
     aside,
   );
   function drawPreview(): void {
-    const provinceName = province.querySelector("select")?.selectedOptions[0]?.textContent ?? "";
+    const provinceName = province.selectedName();
     const locality = textValue(form, "locality");
     previewAvatar.replaceChildren(shelterAvatar(profile.name, logoUrl, "medium"));
     previewWhere.textContent = locality ? `${locality} (${provinceName})` : provinceName;

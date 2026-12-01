@@ -233,10 +233,9 @@ export async function renderPetProfile(root: HTMLElement, params: RouteParams): 
     mount(
       root,
       authPage({
-        overline: "Ficha de la mascota",
         title: "Regístrate para ver esta ficha",
         documentTitle: "Ficha de la mascota",
-        subtitle: "Las fichas de las mascotas solo se pueden ver con una cuenta.",
+        subtitle: "Para conocer a cada mascota necesitas una cuenta. Crearla es gratis.",
         back: { href: "/mascotas", label: "Volver a la galería" },
         content: [
           h(

@@ -40,5 +40,12 @@ export function deleteAccountSection(role: "ADOPTER" | "SHELTER"): HTMLElement {
     navigate("/", { replace: true });
   });
 
-  return h("section", { class: "card danger-zone" }, h("h2", {}, "Eliminar mi cuenta"), h("p", { class: "muted" }, CONSEQUENCES[role]), open, form);
+  // 1/12/2026: what it means on the left, the button on the right with room around it.
+  return h(
+    "section",
+    { class: "card danger-zone" },
+    h("div", { class: "danger-zone__text" }, h("h2", { class: "account-block__title" }, "Eliminar mi cuenta"), h("p", { class: "muted" }, CONSEQUENCES[role])),
+    open,
+    form,
+  );
 }

@@ -14,10 +14,11 @@ import { myVisitsLink, processBlock, stillHolds } from "../components/process-st
 import { h, mount } from "../dom.js";
 import { loadName } from "../components/profile-card.js";
 import { byUrgency, homeSummary } from "../home-order.js";
-import { homeTiles, YOUR_TURN_ID, YOUR_TURN_STEPS, type HomeTileKey } from "../home-tiles.js";
+import { YOUR_TURN_ID, YOUR_TURN_STEPS } from "../home-tiles.js";
+import { adopterAgenda, agendaDays, onlyVisitsAhead } from "../agenda.js";
+import { agendaColumn, agendaLink } from "../components/agenda.js";
 import { listConversations } from "../api/chat.js";
 import { listFavorites } from "../api/favorites.js";
-import { glanceBoard } from "../components/glance-board.js";
 import { processByPet, type PetProcess, type ProcessStep } from "../process-status.js";
 import { navigate } from "../router.js";
 
@@ -35,7 +36,7 @@ export async function renderHome(root: HTMLElement): Promise<void> {
   }
 
   if (user.role !== "ADOPTER") {
-    mount(root, appLayout(user, navFor(user.role), [h("h1", { class: "display" }, "Hola de nuevo"), h("p", { class: "page-lead" }, "Esto es lo que espera a la administración."), ...(await adminInbox())]));
+    mount(root, appLayout(user, navFor(user.role), [h("h1", { class: "display" }, "Hola de nuevo"), h("p", { class: "page-lead" }, "Esto es lo que tienes pendiente."), ...(await adminInbox())]));
     return;
   }
 
@@ -45,16 +46,20 @@ export async function renderHome(root: HTMLElement): Promise<void> {
     listConversations().then((r) => r.conversations, () => null),
     listFavorites().then((r) => r.favorites.length, () => null),
   ]);
+  const offer = await questionnaireOffer(summary.hasPrimary);
+  // T-47 (option B, 1/12/2026): what to do on the left, what has a date on the right. With nothing
+  // under way at all (no agenda either), the warm empty state keeps the whole width.
+  const body: Node[] =
+    summary.items && (summary.items.length > 0 || summary.hasHistory)
+      ? [h("div", { class: "home-agenda" }, h("div", { class: "home-agenda__main" }, ...summary.nodes, ...offer), adopterAgendaColumn(summary.items, conversations, favorites))]
+      : [...summary.nodes, ...offer];
   mount(
     root,
     appLayout(user, navFor(user.role), [
       // Critique of 30/11/2026: the title greets by name and the line under it says what is under way.
       h("h1", { class: "display" }, name ? `Hola, ${name}` : "Hola de nuevo"),
       ...(summary.lead ? [h("p", { class: "page-lead" }, summary.lead)] : []),
-      ...homeBoard(summary.items, conversations, favorites),
-      ...summary.nodes,
-      // One orange per screen: with an adoption to request, the questionnaire offer steps back.
-      ...(await questionnaireOffer(summary.hasPrimary)),
+      ...body,
     ]),
   );
 }
@@ -95,7 +100,6 @@ async function adminInbox(): Promise<Node[]> {
 /** T-47 (pulido-t47.md, flow 4 · Inicio): what is under way, grouped by who has to move next. */
 const GROUPS: { title: string; steps: ProcessStep[] }[] = [
   { title: "Te toca a ti", steps: YOUR_TURN_STEPS },
-  { title: "Próximas visitas", steps: ["VISIT_CONFIRMED"] },
   { title: "Esperando a la protectora", steps: ["VISIT_PENDING", "REQUESTED"] },
   { title: "Ya en casa", steps: ["ADOPTED_BY_YOU"] },
 ];
@@ -119,26 +123,54 @@ function summaryItem(item: PetProcess, primary: boolean, lead: boolean): HTMLEle
   );
 }
 
-const HOME_TILE_ICON: Record<HomeTileKey, IconName> = { todo: "home", visits: "calendar", messages: "chat", favorites: "heart" };
+const AGENDA_TIME = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const hour = (iso: string): string => AGENDA_TIME.format(new Date(iso));
 
 /**
- * T-47 (adopter home, option A, 30/11/2026): the glance board above the processes. Only when some
- * counter has something (a new adopter keeps the warm empty state alone); a counter whose data
- * could not be loaded is left out rather than shown as "Al día", and if the processes themselves
- * failed there is no board at all (the error notice speaks instead).
+ * T-47 (adopter home, option B, 1/12/2026): the agenda column. The confirmed visits and the last
+ * day to request an adoption (RN-116), day by day; below, the messages and the favourites as two
+ * quiet lines (they replaced the four counters). A count that could not be loaded is left out.
  */
-function homeBoard(items: PetProcess[] | null, conversations: { otherName: string; unread: number }[] | null, favorites: number | null): Node[] {
-  if (!items) return [];
-  const tiles = homeTiles({
-    items,
-    unread: (conversations ?? []).map((c) => ({ shelterName: c.otherName, unread: c.unread })),
-    favorites: favorites ?? 0,
-  }).filter((tile) => (tile.key !== "messages" || conversations !== null) && (tile.key !== "favorites" || favorites !== null));
-  if (tiles.every((tile) => tile.done)) return [];
-  return [glanceBoard(tiles.map((tile) => ({ icon: HOME_TILE_ICON[tile.key], count: tile.count, label: tile.label, hint: tile.hint, href: tile.href })), "Tu resumen, de un vistazo")];
+function adopterAgendaColumn(items: PetProcess[], conversations: { otherName: string; unread: number }[] | null, favorites: number | null): HTMLElement {
+  const unread = (conversations ?? []).filter((c) => c.unread > 0);
+  const messages = unread.reduce((sum, c) => sum + c.unread, 0);
+  const footer: Node[] = [
+    ...(conversations !== null
+      ? [
+          agendaLink(
+            icon("chat", 20),
+            "Mensajes",
+            messages === 0 ? "Al día" : `${String(messages)} sin leer${unread.length === 1 ? ` · ${unread[0]?.otherName ?? ""}` : ""}`,
+            "/mensajes",
+          ),
+        ]
+      : []),
+    ...(favorites !== null ? [agendaLink(icon("heart", 20), "Favoritas", favorites === 0 ? "Ninguna aún" : String(favorites), "/favoritos")] : []),
+  ];
+  return agendaColumn({
+    title: "Tu agenda",
+    label: "Tu agenda: visitas y plazos",
+    days: agendaDays(adopterAgenda(items)),
+    empty: "No tienes visitas ni plazos a la vista.",
+    entry: (entry) =>
+      entry.kind === "visit"
+        ? h(
+            "a",
+            { class: "agenda__entry", href: "/visitas" },
+            h("span", { class: "agenda__time" }, `${hour(entry.at)}–${hour(entry.endsAt ?? entry.at)}`),
+            h("span", {}, `Visita a ${entry.petName}`),
+          )
+        : h(
+            "a",
+            { class: "agenda__entry agenda__entry--deadline", href: `/mascotas/${String(entry.petId)}/adoptar` },
+            h("span", { class: "agenda__time" }, icon("clock", 14), "Último día"),
+            h("span", {}, `para pedir la adopción de ${entry.petName}`),
+          ),
+    footer: footer.length > 0 ? [h("div", { class: "agenda__more" }, ...footer)] : [],
+  });
 }
 
-async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; lead?: string | null; items: PetProcess[] | null }> {
+async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; lead?: string | null; items: PetProcess[] | null; hasHistory?: boolean }> {
   let items: PetProcess[];
   let hasHistory: boolean;
   try {
@@ -178,12 +210,21 @@ async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; l
     );
   }).filter((node): node is HTMLElement => node !== null);
 
-  // GROUPS order matters here: 0 "Te toca a ti", 1 "Próximas visitas", 2 "Esperando a la protectora".
-  const inGroup = (index: number): number => items.filter((item) => GROUPS[index]?.steps.includes(item.status.step)).length;
-  const lead = homeSummary({ yourTurn: inGroup(0), upcoming: inGroup(1), waiting: inGroup(2) });
-  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed, lead, items };
+  const inSteps = (steps: ProcessStep[]): number => items.filter((item) => steps.includes(item.status.step)).length;
+  const lead = homeSummary({ yourTurn: inSteps(YOUR_TURN_STEPS), upcoming: inSteps(["VISIT_CONFIRMED"]), waiting: inSteps(["VISIT_PENDING", "REQUESTED"]) });
+  if (sections.length > 0) return { nodes: sections, hasPrimary: primaryUsed, lead, items, hasHistory };
+  // Only confirmed visits: nothing to do here, the agenda on the right has them.
+  if (onlyVisitsAhead(items)) {
+    return {
+      nodes: [h("p", { class: "home-calm" }, "Ahora mismo no tienes nada que hacer: tus próximas citas están en la agenda.")],
+      hasPrimary: false,
+      lead,
+      items,
+      hasHistory,
+    };
+  }
   // G4: nothing under way → a warm start (its "Explorar mascotas" is the screen's primary button).
-  return { nodes: [hasHistory ? adopterNothingNow() : adopterEmptyStart()], hasPrimary: true, items };
+  return { nodes: [hasHistory ? adopterNothingNow() : adopterEmptyStart()], hasPrimary: true, items, hasHistory };
 }
 
 /** Visits or requests in the past, none under way now. */

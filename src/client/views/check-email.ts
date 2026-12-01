@@ -79,7 +79,6 @@ export async function renderCheckEmail(root: HTMLElement): Promise<void> {
     mount(
       root,
       authPage({
-        overline: "Verificar email",
         title: "Pide un enlace nuevo",
         subtitle: "Escribe el email de tu cuenta y te enviaremos otro enlace para verificarla.",
         icon: "mail",
@@ -103,10 +102,8 @@ export async function renderCheckEmail(root: HTMLElement): Promise<void> {
   mount(
     root,
     authPage({
-      overline: "Último paso",
       title: "Revisa tu email",
       documentTitle: "Revisa tu email",
-      back: { href: "/", label: "Volver a la web" },
       content: [
         h("div", { class: "check-email__art" }, illustrationArt("mail")),
         h("p", { class: "auth-card__subtitle" }, "Te hemos enviado un enlace de verificación a"),

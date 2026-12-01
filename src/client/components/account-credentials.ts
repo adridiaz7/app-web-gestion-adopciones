@@ -21,8 +21,8 @@ function showResult(form: HTMLFormElement, text: string): void {
 export function credentialsSection(email: string): HTMLElement {
   const passwordForm = h(
     "form",
-    { class: "form" },
-    h("h3", {}, "Cambiar la contraseña"),
+    { class: "form account-block" },
+    h("h2", { class: "account-block__title" }, "Cambiar la contraseña"),
     field({ name: "currentPassword", label: "Contraseña actual", type: "password", autocomplete: "current-password" }),
     field({ name: "newPassword", label: "Contraseña nueva", type: "password", autocomplete: "new-password", hint: "Al menos 12 caracteres. Puedes usar una frase fácil de recordar." }),
     secondary(submitButton("Cambiar la contraseña", "Cambiando…")),
@@ -35,8 +35,8 @@ export function credentialsSection(email: string): HTMLElement {
 
   const emailForm = h(
     "form",
-    { class: "form" },
-    h("h3", {}, "Cambiar el email"),
+    { class: "form account-block" },
+    h("h2", { class: "account-block__title" }, "Cambiar el email"),
     h("p", { class: "muted" }, `Ahora entras con ${email}. Te enviaremos un enlace al email nuevo para confirmarlo, y avisaremos del cambio a este.`),
     field({ name: "newEmail", label: "Email nuevo", type: "email", autocomplete: "email" }),
     secondary(submitButton("Enviar el enlace")),
@@ -47,5 +47,6 @@ export function credentialsSection(email: string): HTMLElement {
     showResult(emailForm, message);
   });
 
-  return h("section", { class: "card" }, h("h2", {}, "Acceso a tu cuenta"), passwordForm, emailForm);
+  // 1/12/2026: the two forms side by side; the tab already says "Cuenta", so no title above them.
+  return h("section", { class: "card account-grid", "aria-label": "Acceso a tu cuenta" }, passwordForm, emailForm);
 }

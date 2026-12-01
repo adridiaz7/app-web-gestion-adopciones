@@ -89,6 +89,8 @@
   --color-primary-hover: var(--primary-200);
   --color-primary-border: var(--primary-400);
   --color-primary-soft: var(--primary-100);
+  /* 1/12/2026: the logo, a warm brown instead of black, so it does not pull the eye. */
+  --color-mark: var(--primary-800);
   /* The blob of an empty state shown straight on the paper: one step deeper, so it stands out. */
   --color-illustration: var(--primary-200);
   --color-accent: var(--accent-300);

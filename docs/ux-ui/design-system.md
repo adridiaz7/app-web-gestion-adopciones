@@ -289,7 +289,31 @@ Tintadas con marrón en lugar de negro, para que no ensucien el fondo cálido.
 | Peligro | `error-600` | `error-600` | blanco | Acciones destructivas (eliminar cuenta) |
 | Deshabilitado | `neutral-100` | `neutral-300` | `neutral-600` | Acción no disponible; explicar el motivo al lado |
 
-Altura 42 px (34 px en la versión pequeña), radio `radius-full`, foco con anillo `accent-400` de 3 px.
+Radio `radius-full`, texto en seminegrita, foco con anillo `accent-400` de 3 px. Medidas (1/12/2026):
+
+| Tamaño | Altura mínima | Relleno lateral | Texto | Cuándo |
+|---|---|---|---|---|
+| Normal | 40 px | 20 px (`space-5`) | 14 px | Acciones de formularios y páginas |
+| Pequeño | 32 px | 16 px (`space-4`) | 14 px | Acciones dentro de filas y tarjetas (Confirmar, Rechazar, Cambiar el logo) |
+
+El relleno vertical no se fija: el texto queda centrado en la altura mínima. Dentro de la app los botones tienen su ancho natural; solo ocupan todo el ancho en las tarjetas de acceso (inicio de sesión, registro) y en la columna lateral del perfil.
+
+### Chips y cantidades
+
+- **Chips** (respuestas de elegir una o varias): 32 px de alto, 12 px de relleno lateral (`space-3`), texto de 14 px, 8 px entre chips. Elegido: velo `accent-100`, borde `accent-400`, seminegrita y `✓`.
+- **Cantidad (− número +):** botones redondos de 32 px y número en una caja de 52 × 32 px, a la misma altura que los chips.
+- Dos preguntas cortas del mismo bloque pueden ir en la misma línea (`.form__row--pair`), cada una con su etiqueta encima.
+
+### Listas desplegables
+
+- **Listas largas** (provincia, raza): campo con buscador que filtra al escribir (`comboboxField`), igual que el filtro de provincia de Explorar.
+- **Listas cortas:** `select` con el estilo del sistema (en Chrome, `appearance: base-select`): abre hacia abajo con 320 px de alto máximo; el texto de ayuda («Elige una opción») no aparece como opción.
+- En las dos: filas de 15 px, *hover* en `neutral-100`, la opción elegida en velo `accent-100` y seminegrita.
+- **Fecha y hora:** el calendario es el del navegador (no se puede estilizar); el campo lleva nuestro icono de calendario o reloj.
+
+### Campo de contraseña
+
+Un botón con icono de ojo dentro del campo (ojo tachado mientras se ve), con nombre accesible «Mostrar la contraseña» / «Ocultar la contraseña». Al enviar el formulario la contraseña vuelve a ocultarse.
 
 ### Insignias de estado (visitas y adopciones)
 
@@ -309,7 +333,7 @@ Estructura (elegida por el responsable el 29/11/2026, G5): icono SVG en `-800` s
 
 ### Campos de formulario
 
-Fondo `neutral-0`, borde `neutral-500` (≥ 3:1), radio `radius-md`, etiqueta en `caption` `neutral-600`. En error: borde `error-600` y mensaje debajo con icono `✕` en `error-800`.
+Fondo `neutral-0`, borde `neutral-500` (≥ 3:1), radio `radius-md`, etiqueta en 14 px, seminegrita y `neutral-900` (1/12/2026: un solo estilo para etiquetas de campo y preguntas de elegir, en toda la app). En error: borde `error-600` y mensaje debajo con icono `✕` en `error-800`.
 
 ## 9. Reglas de uso
 

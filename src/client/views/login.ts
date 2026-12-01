@@ -28,11 +28,9 @@ export function renderLogin(root: HTMLElement): void {
   mount(
     root,
     authPage({
-      overline: "Iniciar sesión",
-      title: "Te damos la bienvenida",
+      title: "Hola de nuevo",
       documentTitle: "Iniciar sesión",
       subtitle: "Entra para seguir con tu adopción.",
-      back: { href: "/", label: "Volver a la web" },
       content: [
         form,
         h("p", { class: "auth-card__alt" }, "¿Aún no tienes cuenta? ", h("a", { class: "link", href: "/registro" }, "Crear cuenta")),
