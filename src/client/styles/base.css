@@ -2353,6 +2353,12 @@ textarea {
   border-color: var(--color-border-strong);
 }
 
+/* 1/12/2026: while its panel is open, the bell looks pressed (soft apricot with its edge). */
+.bell[aria-expanded="true"] {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
 .bell__count {
   position: absolute;
   top: -4px;
