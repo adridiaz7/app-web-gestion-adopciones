@@ -11,11 +11,17 @@ Los logos se han generado con IA (ChatGPT). Todas las fotos de mascotas son de [
 | `logos/can-solo.png` | Generado con IA (ChatGPT) | — | — |
 | `logos/nakama.png` | Generado con IA (ChatGPT) | — | — |
 | `logos/parque-amigazo.png` | Generado con IA (ChatGPT) | — | — |
+| `logos/dogwarts.png` | Generado con IA (ChatGPT) | — | — |
+| `logos/entre-bigotes.png` | Generado con IA (ChatGPT) | — | — |
+| `logos/bambu.png` | Generado con IA (ChatGPT) | — | — |
+| `logos/refugio-patitas.png` | Generado con IA (ChatGPT) | — | — |
 
 ## Mascotas
 
 | Archivo | Origen | Autor | Licencia |
 |---|---|---|---|
+| `mascotas/gato-adolfo/1.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
+| `mascotas/gato-adolfo/2.jpg` | https://www.pexels.com/es-es/photo/6218986/ | PENDIENTE | Licencia de Pexels |
 | `mascotas/gato-diana/1.jpg` | https://www.pexels.com/es-es/foto/animal-mascota-sentado-gato-9562900/ | Diana | Licencia de Pexels |
 | `mascotas/gato-diana/2.jpg` | https://www.pexels.com/es-es/foto/animal-mascota-mono-mirando-9562898/ | Diana | Licencia de Pexels |
 | `mascotas/gato-paco/1.jpg` | https://www.pexels.com/es-es/foto/gato-blanco-en-un-entorno-de-pueblo-iluminado-por-el-sol-39257093/ | Samet Kaplan | Licencia de Pexels |
@@ -24,11 +30,17 @@ Los logos se han generado con IA (ChatGPT). Todas las fotos de mascotas son de [
 | `mascotas/gato-paprika/1.jpg` | https://www.pexels.com/es-es/foto/hermoso-retrato-de-gato-atigrado-naranja-31636956/ | Muneeb Khan | Licencia de Pexels |
 | `mascotas/gato-paprika/2.jpg` | https://www.pexels.com/es-es/foto/retrato-en-primer-plano-de-un-adorable-gato-naranja-31636955/ | Muneeb Khan | Licencia de Pexels |
 | `mascotas/gato-paprika/3.jpg` | https://www.pexels.com/es-es/foto/primer-plano-de-un-adorable-gato-atigrado-naranja-al-aire-libre-31735121/ | Muneeb Khan | Licencia de Pexels |
+| `mascotas/perro-gandalf/1.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
+| `mascotas/perro-gandalf/2.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
+| `mascotas/perro-gandalf/3.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
 | `mascotas/perro-pistacho/1.jpg` | https://www.pexels.com/es-es/foto/adorable-retrato-de-un-perro-negro-y-canela-sentado-34541663/ | Davide Negro | Licencia de Pexels |
 | `mascotas/perro-pistacho/2.jpg` | https://www.pexels.com/es-es/foto/adorable-perro-negro-y-canela-sentado-al-aire-libre-34606473/ | Davide Negro | Licencia de Pexels |
 | `mascotas/perro-rocky/1.jpg` | https://www.pexels.com/es-es/foto/perro-feliz-caminando-en-parque-de-ciudad-de-mexico-33834489/ | Moisés Fonseca | Licencia de Pexels |
 | `mascotas/perro-rocky/2.jpg` | https://www.pexels.com/es-es/foto/labrador-retriever-disfrutando-de-un-paseo-en-ciudad-de-mexico-33834402/ | Moisés Fonseca | Licencia de Pexels |
 | `mascotas/perro-rocky/3.jpg` | https://www.pexels.com/es-es/foto/perro-encantador-con-correa-en-calle-de-ciudad-de-mexico-33834405/ | Moisés Fonseca | Licencia de Pexels |
+| `mascotas/perro-sauron/1.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
+| `mascotas/perro-sauron/2.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
+| `mascotas/perro-sauron/3.jpg` | PENDIENTE | PENDIENTE | Licencia de Pexels |
 | `mascotas/perro-shiro/1.jpg` | https://www.pexels.com/es-es/foto/animal-mascota-mono-adorable-6733256/ | Raynand Yray II | Licencia de Pexels |
 | `mascotas/perro-shiro/2.jpg` | https://www.pexels.com/es-es/foto/animal-mascota-mono-joven-6733261/ | Raynand Yray II | Licencia de Pexels |
 | `mascotas/perro-shiro/3.jpg` | https://www.pexels.com/es-es/foto/mascota-mono-sentado-joven-6733260/ | Raynand Yray II | Licencia de Pexels |

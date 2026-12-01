@@ -9,6 +9,10 @@
 --   cansolo@lagun.test         shelter "Can Solo", validated: the demo shelter account
 --   nakama@lagun.test          shelter "Nakama", validated
 --   parqueamigazo@lagun.test   shelter "Parque Amigazo", validated
+--   dogwarts@lagun.test        shelter "Dogwarts", validated
+--   entrebigotes@lagun.test    shelter "Entre Bigotes", validated
+--   bambu@lagun.test           shelter "Bambú", validated
+--   refugiopatitas@lagun.test  shelter "Refugio Patitas", validated
 --   iker@lagun.test            adopter "Iker Goikoetxea"
 --   patasunidas@lagun.test     shelter "Patas Unidas", waiting for the administrator's validation
 --
@@ -70,6 +74,10 @@ FROM (VALUES
   ('cansolo@lagun.test',       'SHELTER', pg_temp.madrid(-37, '11:20')),
   ('nakama@lagun.test',        'SHELTER', pg_temp.madrid(-37, '18:05')),
   ('parqueamigazo@lagun.test', 'SHELTER', pg_temp.madrid(-36, '12:40')),
+  ('dogwarts@lagun.test',      'SHELTER', pg_temp.madrid(-31, '10:15')),
+  ('entrebigotes@lagun.test',  'SHELTER', pg_temp.madrid(-30, '17:50')),
+  ('bambu@lagun.test',         'SHELTER', pg_temp.madrid(-25, '09:30')),
+  ('refugiopatitas@lagun.test','SHELTER', pg_temp.madrid(-22, '19:00')),
   ('iker@lagun.test',          'ADOPTER', pg_temp.madrid(-28, '20:30')),
   ('adoptante@lagun.test',     'ADOPTER', pg_temp.madrid(-12, '19:10')),
   ('patasunidas@lagun.test',   'SHELTER', pg_temp.madrid(-2,  '17:40'))
@@ -82,21 +90,37 @@ SELECT u.id, s.name, s.cif, s.description, s.logo, s.address, s.province, s.loca
        s.validated_at
 FROM (VALUES
   ('cansolo@lagun.test', 'Can Solo', 'G48123457',
-   'Refugio de perros en Bilbao. Ningún perro debería estar solo: cuidamos de ellos hasta encontrarles familia.',
+   'Nacimos en 2011, cuando un grupo de vecinos de Otxarkoaga empezó a dar de comer a los perros que aparecían abandonados en las faldas de Artxanda. Hoy somos un refugio solo de perros, con sitio para unos cuarenta, y quince voluntarios que los pasean, los cepillan y los socializan cada día. Damos prioridad a los perros mayores y a los que llevan más tiempo esperando, porque son los que menos visitas reciben. Todos se entregan vacunados, desparasitados, con microchip y esterilizados cuando tienen edad para ello. Antes de cada adopción hacemos una visita y una entrevista sin prisas: no buscamos la casa perfecta, sino la familia adecuada para cada perro. Y si algo no sale bien, el perro siempre puede volver con nosotros.',
    '/uploads/seed/logos/can-solo.png', 'Calle Zabalbide 21', 48, 'Bilbao', '944123457',
-   'hola@cansolo.test', 'https://cansolo.test', 'De martes a domingo, de 10:00 a 13:30', pg_temp.madrid(-35, '10:00')),
+   'hola@cansolo.test', 'https://cansolo.test', 'Todos los días, de 10:00 a 13:30', pg_temp.madrid(-35, '10:00')),
   ('nakama@lagun.test', 'Nakama', 'G31123458',
-   'Asociación de Pamplona dedicada a perros y gatos abandonados. Nakama significa "compañero": eso buscamos para ellos.',
-   '/uploads/seed/logos/nakama.png', 'Avenida de Zaragoza 40', 31, 'Pamplona', '948123458',
-   'contacto@nakama.test', NULL, 'De lunes a viernes, de 17:00 a 20:00; sábados, de 10:00 a 14:00', pg_temp.madrid(-35, '10:05')),
+   'Asociación asturiana de perros y gatos fundada en 2017. Nakama significa «compañero» en japonés, y eso buscamos para cada animal: alguien con quien compartir la vida. Tenemos un pequeño centro en Oviedo y una red de casas de acogida para los cachorros y los animales que necesitan más tranquilidad, así que conocemos bien el carácter de cada uno antes de presentároslo.',
+   '/uploads/seed/logos/nakama.png', 'Calle Fuertes Acevedo 58', 33, 'Oviedo', '985123458',
+   'contacto@nakama.test', NULL, 'Todos los días, de 10:00 a 13:00; de lunes a viernes, también de 17:00 a 20:00', pg_temp.madrid(-35, '10:05')),
   ('parqueamigazo@lagun.test', 'Parque Amigazo', 'G01123459',
-   'Protectora con un gran parque en Vitoria-Gasteiz donde los animales juegan al aire libre mientras esperan un hogar.',
-   '/uploads/seed/logos/parque-amigazo.png', 'Camino de Olarizu 5', 1, 'Vitoria-Gasteiz', '945123459',
-   'info@parqueamigazo.test', 'https://parqueamigazo.test', 'Fines de semana, de 11:00 a 14:00', pg_temp.madrid(-35, '10:10')),
+   'Tenemos un parque vallado de 4.000 m² en las afueras de Madrid donde perros y gatos pasan el día al aire libre mientras esperan un hogar. El último domingo de cada mes hacemos jornada de puertas abiertas y paseos solidarios con voluntarios. Si ahora no puedes adoptar, también puedes apadrinar a uno de nuestros animales.',
+   '/uploads/seed/logos/parque-amigazo.png', 'Camino de los Molinos 12', 28, 'Madrid', '911234459',
+   'info@parqueamigazo.test', 'https://parqueamigazo.test', 'Todos los días, de 10:00 a 14:00', pg_temp.madrid(-35, '10:10')),
+  ('dogwarts@lagun.test', 'Dogwarts', 'G20123451',
+   'Nuestro nombre es un guiño a la escuela de magia más famosa, y nuestra sede está a un paseo de la universidad. Aquí cada perro aprende el hechizo más difícil: volver a confiar en las personas. Trabajamos con una educadora canina que prepara a los más miedosos antes de la adopción.',
+   '/uploads/seed/logos/dogwarts.png', 'Calle Libreros 14', 37, 'Salamanca', '923123451',
+   'lechuzas@dogwarts.test', 'https://dogwarts.test', 'De miércoles a domingo, de 11:00 a 14:00', pg_temp.madrid(-30, '09:40')),
+  ('entrebigotes@lagun.test', 'Entre Bigotes', 'G26123452',
+   'En nuestro centro de Toledo conviven perros y gatos, así que sabemos bien cuáles se llevan con otros animales. Además cuidamos tres colonias felinas de la ciudad con el método CER (captura, esterilización y retorno). Nos especializamos en gatos con necesidades especiales: ciegos, con inmunodeficiencia felina o sin pelo.',
+   '/uploads/seed/logos/entre-bigotes.png', 'Calle Real del Arrabal 9', 45, 'Toledo', '925123452',
+   'hola@entrebigotes.test', NULL, 'De lunes a sábado, de 17:00 a 20:00', pg_temp.madrid(-29, '11:00')),
+  ('bambu@lagun.test', 'Bambú', 'G50123453',
+   'Pequeña asociación sevillana sin ánimo de lucro. Rescatamos sobre todo galgos y podencos al acabar la temporada de caza y los recuperamos con calma antes de buscarles familia.',
+   '/uploads/seed/logos/bambu.png', 'Calle Feria 88', 41, 'Sevilla', '954123453',
+   'info@bambu.test', 'https://bambu.test', 'Sábados y domingos, de 10:00 a 13:00', pg_temp.madrid(-24, '12:20')),
+  ('refugiopatitas@lagun.test', 'Refugio Patitas', 'G09123454',
+   'Refugio de perros y gatos en Málaga. Cada patita cuenta.',
+   '/uploads/seed/logos/refugio-patitas.png', 'Camino de Antequera 70', 29, 'Málaga', '952123454',
+   'contacto@refugiopatitas.test', NULL, 'De martes a sábado, de 10:00 a 13:00', pg_temp.madrid(-21, '10:30')),
   -- CU-39: signed up two days ago, waiting for the administrator to check its CIF (RN-16).
   ('patasunidas@lagun.test', 'Patas Unidas', 'G39123450',
-   'Asociación de voluntarios de Santander que rescata perros y gatos y los cuida en casas de acogida hasta su adopción.',
-   NULL, 'Calle Castilla 52', 39, 'Santander', '942123450',
+   'Asociación de voluntarios de Valencia que rescata perros y gatos de la calle y los cuida en casas de acogida hasta su adopción. Acabamos de empezar y también buscamos personas que quieran ser casa de acogida.',
+   NULL, 'Calle de Cuba 40', 46, 'Valencia', '963123450',
    'hola@patasunidas.test', NULL, 'De lunes a viernes, de 16:00 a 19:00', NULL)
 ) AS s (email, name, cif, description, logo, address, province, locality, phone, contact, website, hours, validated_at)
 JOIN "App_user" u ON u.email = s.email;
@@ -116,7 +140,7 @@ FROM (VALUES
   ('G48123457', 'Perro', 'Mestizo / Desconocida', 'Pistacho',
    'Mestizo negro y fuego, listo y muy juguetón. Aprende rápido y le encantan las pelotas.',
    interval '2 years', 'MALE', 'SMALL', 'HIGH', 'YES', true, NULL, pg_temp.madrid(-34, '11:00')),
-  ('G48123457', 'Perro', 'Mestizo / Desconocida', 'Rocky',
+  ('G48123457', 'Perro', 'Labrador Retriever', 'Rocky',
    'Perro grande y bonachón que ya peina canas. Pasea tranquilo y solo pide un sofá y cariño.',
    interval '8 years', 'MALE', 'LARGE', 'LOW', 'YES', true, 'Artrosis leve: paseos cortos y suplemento articular.',
    pg_temp.madrid(-34, '11:10')),
@@ -137,7 +161,17 @@ FROM (VALUES
    interval '1 year', 'FEMALE', 'SMALL', 'HIGH', 'YES', true, NULL, pg_temp.madrid(-2, '12:00')),
   ('G01123459', 'Perro', 'Mestizo / Desconocida', 'Torpedo',
    'Mestizo tricolor noble y obediente. Corre como un torpedo en el parque y en casa es muy tranquilo.',
-   interval '6 years', 'MALE', 'MEDIUM', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-33, '12:00'))
+   interval '6 years', 'MALE', 'MEDIUM', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-33, '12:00')),
+  ('G20123451', 'Perro', 'Pastor Alemán', 'Gandalf',
+   'Pastor alemán de pelo largo, sabio y protector. Obedece a la primera y le encanta aprender trucos nuevos.',
+   interval '5 years', 'MALE', 'LARGE', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-14, '11:30')),
+  ('G20123451', 'Perro', 'Chihuahua', 'Sauron',
+   'Chihuahua con mirada intensa y corazón enorme. Lo vigila todo desde tu regazo y es muy fiel.',
+   interval '4 years', 'MALE', 'SMALL', 'MEDIUM', 'NO', true, NULL, pg_temp.madrid(-9, '17:45')),
+  ('G26123452', 'Gato', 'Sphynx', 'Adolfo',
+   'Gato sin pelo, cariñoso y muy friolero. Busca un regazo calentito y alguien que no se asuste de sus arrugas.',
+   interval '3 years', 'MALE', 'SMALL', 'MEDIUM', 'YES', true,
+   'Al no tener pelo, necesita baños frecuentes y protegerse del frío y del sol.', pg_temp.madrid(-7, '18:10'))
 ) AS p (cif, species, breed, name, description, age, sex, size, activity, children, sterilized, special_needs, published)
 JOIN "Shelter" s ON s.cif = p.cif
 JOIN "Species" sp ON sp.name = p.species
@@ -170,7 +204,15 @@ FROM (VALUES
   ('G01123459', 'Torpedo',  '/uploads/seed/mascotas/perro-torpedo/2.jpg', 2),
   ('G01123459', 'Torpedo',  '/uploads/seed/mascotas/perro-torpedo/3.jpg', 3),
   ('G01123459', 'Torpedo',  '/uploads/seed/mascotas/perro-torpedo/4.jpg', 4),
-  ('G01123459', 'Torpedo',  '/uploads/seed/mascotas/perro-torpedo/5.jpg', 5)
+  ('G01123459', 'Torpedo',  '/uploads/seed/mascotas/perro-torpedo/5.jpg', 5),
+  ('G20123451', 'Gandalf',  '/uploads/seed/mascotas/perro-gandalf/1.jpg', 1),
+  ('G20123451', 'Gandalf',  '/uploads/seed/mascotas/perro-gandalf/2.jpg', 2),
+  ('G20123451', 'Gandalf',  '/uploads/seed/mascotas/perro-gandalf/3.jpg', 3),
+  ('G20123451', 'Sauron',   '/uploads/seed/mascotas/perro-sauron/1.jpg', 1),
+  ('G20123451', 'Sauron',   '/uploads/seed/mascotas/perro-sauron/2.jpg', 2),
+  ('G20123451', 'Sauron',   '/uploads/seed/mascotas/perro-sauron/3.jpg', 3),
+  ('G26123452', 'Adolfo',   '/uploads/seed/mascotas/gato-adolfo/1.jpg', 1),
+  ('G26123452', 'Adolfo',   '/uploads/seed/mascotas/gato-adolfo/2.jpg', 2)
 ) AS ph (cif, pet_name, path, position)
 JOIN "Shelter" s ON s.cif = ph.cif
 JOIN "Pet" pet ON pet.name = ph.pet_name AND pet.shelter_id = s.user_id;
@@ -204,13 +246,14 @@ FROM "App_user" u CROSS JOIN "Species" sp
 WHERE u.email = 'adoptante@lagun.test' AND sp.name IN ('Perro', 'Gato');
 
 -- Favourites and one recent discard (within the 15 days of RN-71). Of the pets that match
--- Ane's questionnaire, Shiro, Titán and Torpedo are left to rate in discover mode (CU-10).
+-- Ane's questionnaire, Shiro, Titán, Torpedo and Sauron are left to rate in discover mode (CU-10).
 INSERT INTO adopter_pet_rel (adopter_id, pet_id, type, created_at)
 SELECT u.id, p.id, f.type, f.at
 FROM (VALUES
   ('adoptante@lagun.test', 'G48123457', 'Pistacho', 'FAVORITE',  pg_temp.madrid(-10, '21:10')),
   ('adoptante@lagun.test', 'G31123458', 'Diana',    'FAVORITE',  pg_temp.madrid(-6,  '13:30')),
   ('adoptante@lagun.test', 'G31123458', 'Paco',     'DISCARDED', pg_temp.madrid(-2,  '21:30')),
+  ('adoptante@lagun.test', 'G26123452', 'Adolfo',   'FAVORITE',  pg_temp.madrid(-2,  '22:05')),
   ('adoptante@lagun.test', 'G01123459', 'Paprika',  'FAVORITE',  pg_temp.madrid(-1,  '09:20')),
   ('iker@lagun.test',      'G48123457', 'Pistacho', 'FAVORITE',  pg_temp.madrid(-26, '20:00')),
   ('iker@lagun.test',      'G01123459', 'Paprika',  'FAVORITE',  pg_temp.madrid(-2,  '20:15'))
@@ -219,13 +262,51 @@ JOIN "App_user" u ON u.email = f.email
 JOIN "Shelter" s ON s.cif = f.cif
 JOIN "Pet" p ON p.name = f.pet_name AND p.shelter_id = s.user_id;
 
--- Visit slots: some in the past (history) and some in the coming days, from 10:00 to 11:00.
+-- Visit slots (CU-19, RN-78 to RN-85): every shelter publishes slots within its opening
+-- hours, from 3 weeks ago (history, RN-85) to 4 weeks ahead. Each row below is one time
+-- window on some weekdays (ISO: 1 = Monday); the windows of a shelter never overlap
+-- (RN-192). Which days get each window and its capacity (1 to 4) look random but come
+-- from a hash, so every reset gives the same calendar and the tests stay stable.
+-- The 10:00-11:00 windows marked as anchor always exist on the days of the visits below.
+-- Patas Unidas, not validated yet, may already publish slots (RN-22), only future ones.
+-- Each slot was created before it starts (RN-84) and after the shelter signed up.
 INSERT INTO "Visit_slot" (shelter_id, starts_at, ends_at, capacity, created_at)
-SELECT s.user_id, pg_temp.madrid(d.day_offset, '10:00'), pg_temp.madrid(d.day_offset, '11:00'),
-       2, pg_temp.madrid(-30, '12:00')
-FROM "Shelter" s
-CROSS JOIN (VALUES (-20), (-5), (3), (5), (7), (10)) AS d (day_offset)
-WHERE s.validation_status = 'VALIDATED';
+SELECT s.user_id, pg_temp.madrid(d.day, t.starts::time), pg_temp.madrid(d.day, t.ends::time),
+       1 + get_byte(h.hash, 1) % 4,
+       greatest(u.created_at + interval '2 hours',
+                least(pg_temp.madrid(d.day - 14, '12:00'), pg_temp.madrid(-1, '12:00'))) AS created
+FROM (VALUES
+  ('G48123457', '{1,2,3,4,5,6,7}'::int[], '10:00', '11:00', true),   -- Can Solo
+  ('G48123457', '{1,2,3,4,5,6,7}'::int[], '11:30', '12:30', false),
+  ('G48123457', '{1,2,3,4,5,6,7}'::int[], '12:30', '13:30', false),
+  ('G31123458', '{1,2,3,4,5,6,7}'::int[], '10:00', '11:00', true),   -- Nakama
+  ('G31123458', '{1,2,3,4,5,6,7}'::int[], '11:30', '13:00', false),
+  ('G31123458', '{1,2,3,4,5}'::int[],     '17:00', '18:00', false),
+  ('G31123458', '{1,2,3,4,5}'::int[],     '18:30', '20:00', false),
+  ('G01123459', '{1,2,3,4,5,6,7}'::int[], '10:00', '11:00', true),   -- Parque Amigazo
+  ('G01123459', '{1,2,3,4,5,6,7}'::int[], '11:30', '12:30', false),
+  ('G01123459', '{1,2,3,4,5,6,7}'::int[], '12:30', '14:00', false),
+  ('G20123451', '{3,4,5,6,7}'::int[],     '11:00', '12:00', false),  -- Dogwarts
+  ('G20123451', '{3,4,5,6,7}'::int[],     '12:30', '14:00', false),
+  ('G26123452', '{1,2,3,4,5,6}'::int[],   '17:00', '18:30', false),  -- Entre Bigotes
+  ('G26123452', '{1,2,3,4,5,6}'::int[],   '18:30', '20:00', false),
+  ('G50123453', '{6,7}'::int[],           '10:00', '11:30', false),  -- Bambú
+  ('G50123453', '{6,7}'::int[],           '11:30', '13:00', false),
+  ('G09123454', '{2,3,4,5,6}'::int[],     '10:00', '11:30', false),  -- Refugio Patitas
+  ('G09123454', '{2,3,4,5,6}'::int[],     '11:30', '13:00', false),
+  ('G39123450', '{1,2,3,4,5}'::int[],     '16:00', '17:30', false),  -- Patas Unidas
+  ('G39123450', '{1,2,3,4,5}'::int[],     '17:30', '19:00', false)
+) AS t (cif, weekdays, starts, ends, anchor)
+JOIN "Shelter" s ON s.cif = t.cif
+JOIN "App_user" u ON u.id = s.user_id
+CROSS JOIN generate_series(-21, 28) AS d (day)
+CROSS JOIN LATERAL (SELECT decode(md5(t.cif || ':' || d.day || ':' || t.starts), 'hex') AS hash) h
+WHERE extract(isodow FROM (now() AT TIME ZONE 'Europe/Madrid')::date + d.day) = ANY (t.weekdays)
+  AND (s.validation_status = 'VALIDATED' OR d.day >= 1)
+  AND (get_byte(h.hash, 0) < 140   -- about 55 % of the possible slots
+       OR (t.anchor AND (t.cif, d.day) IN (VALUES ('G48123457', -20), ('G48123457', -5), ('G31123458', -5),
+                                                   ('G31123458', 3), ('G01123459', 5))))
+ORDER BY created, 2;
 
 -- Visits, each in the slot of its shelter starting on that day. Every shelter answered
 -- within the 24 h of RN-94.
