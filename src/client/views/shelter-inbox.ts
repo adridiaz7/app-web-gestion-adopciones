@@ -7,15 +7,14 @@ import { appLayout } from "../components/app-layout.js";
 import { confirmDialog, reasonDialog } from "../components/dialog.js";
 import { navFor } from "../components/nav.js";
 import { emptyState } from "../components/empty-state.js";
-import { agendaColumn } from "../components/agenda.js";
-import { agendaDays, upToDate } from "../agenda.js";
+import { glanceBoard } from "../components/glance-board.js";
 import { icon, type IconName } from "../components/icons.js";
 import { statusBadge } from "../components/status-badge.js";
 import { notice } from "../components/notice.js";
 import { petThumb } from "../components/pet-thumb.js";
 import { cancelVisitDialog, noShowDialog, rejectVisitDialog } from "../components/visit-dialogs.js";
 import { h, mount } from "../dom.js";
-import { sectionOrder, timeLeft, type InboxData, type InboxKey } from "../inbox-summary.js";
+import { inboxTiles, sectionOrder, timeLeft, type InboxData, type InboxKey, type InboxTile } from "../inbox-summary.js";
 import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 
@@ -80,17 +79,29 @@ interface InboxSection {
   rows: (primary: boolean) => HTMLElement[];
 }
 
+const TILE_ICON: Record<InboxKey, IconName> = { respond: "calendar", decide: "document", mark: "clock", upcoming: "calendar" };
 const sectionId = (key: InboxKey): string => `bandeja-${key}`;
+
+/**
+ * T-47 (critique of 30/11/2026, option A): what is pending at a glance. Each counter jumps to its
+ * section; at zero it stays, dimmed, saying "Al día" (the shared glanceBoard).
+ */
+function inboxBoard(tiles: InboxTile[]): HTMLElement {
+  return glanceBoard(
+    tiles.map((tile) => ({ icon: TILE_ICON[tile.key], count: tile.count, label: tile.label, hint: tile.hint, href: `#${sectionId(tile.key)}`, urgent: tile.urgent })),
+    "Lo pendiente, de un vistazo",
+  );
+}
 
 /** The sections with something, most urgent first (sectionOrder); the first row gets the orange. */
 function inboxSections(data: InboxData, sections: Record<InboxKey, InboxSection>): Node[] {
-  return sectionOrder(data)
-    .filter((key) => key !== "upcoming")
-    .flatMap((key, index) => {
+  return sectionOrder(data).flatMap((key, index) => {
     const section = sections[key];
     const rows = section.rows(index === 0);
     const title = sectionTitle(section.icon, section.title, rows.length);
     title.id = sectionId(key);
+    // The counters jump here: the heading takes the focus, so the keyboard goes on from the section.
+    title.tabIndex = -1;
     return [title, h("div", { class: "visit-list" }, ...rows)];
   });
 }
@@ -246,22 +257,22 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
         ),
         visit.respondBy ? deadlineBadge(visit.respondBy) : "",
       );
-    // CU-25, RN-100: the shelter can cancel a confirmed visit at any time (from its agenda entry).
-    const upcomingEntry = (visit: InboxVisit & { at: string }): HTMLElement => {
-      const cancel = h("button", { type: "button", class: "agenda__action", "aria-label": `Cancelar la visita de ${visit.adopterName}` }, "Cancelar");
-      cancel.addEventListener("click", () => {
-        void cancelVisitDialog(visit).then((ok) => {
-          if (ok) cancelVisitAsShelter(visit.id).then(reloadWith(notice("success", "Visita cancelada. Hemos avisado al adoptante.")), fail);
-        });
-      });
-      return h(
-        "div",
-        { class: "agenda__entry" },
-        h("span", { class: "agenda__time" }, `${madridTime(visit.startsAt)}–${madridTime(visit.endsAt)}`),
-        h("span", {}, h("a", { href: `/protectora/adoptantes/${String(visit.adopterId)}` }, visit.adopterName), ` visitará a ${visit.petName}`),
-        cancel,
+    // CU-25, RN-100: the shelter can cancel a confirmed visit at any time.
+    const upcomingRow = (visit: InboxVisit): HTMLElement =>
+      inboxRow(
+        visit,
+        h(
+          "span",
+          { class: "slot-card__actions" },
+          button("Cancelar visita", false, () => {
+            void cancelVisitDialog(visit).then((ok) => {
+              if (ok) cancelVisitAsShelter(visit.id).then(reloadWith(notice("success", "Visita cancelada. Hemos avisado al adoptante.")), fail);
+            });
+          }),
+        ),
+        statusBadge("visit", "CONFIRMED", "Confirmada"),
+        "visitará a",
       );
-    };
     // G4: with nothing at all, one warm empty state instead of five notices.
     const nothing = [pending, pendingByPet, attendance, upcoming, adoptions].every((list) => list.length === 0);
     content = nothing
@@ -281,43 +292,20 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
           const byWaiting = [...pendingByPet].sort((a, b) => a.oldestRequestAt.localeCompare(b.oldestRequestAt));
           const byMarkBy = [...attendance].sort((a, b) => a.markBy.localeCompare(b.markBy));
           const data: InboxData = { pending: byDeadline, decide: byWaiting, attendance: byMarkBy, upcoming };
-          const main = [
+          return [
+            inboxBoard(inboxTiles(data)),
             message,
             ...inboxSections(data, {
               respond: { icon: "calendar", title: "Visitas por responder", rows: (primary) => byDeadline.map((v, i) => pendingRow(v, primary && i === 0)) },
               decide: { icon: "document", title: "Adopciones por decidir", rows: (primary) => byWaiting.map((p, i) => decideRow(p, primary && i === 0)) },
               mark: { icon: "clock", title: "Ausencias por marcar", rows: () => byMarkBy.map(attendanceRow) },
-              // The confirmed visits live in the agenda column; inboxSections leaves this key out.
-              upcoming: { icon: "calendar", title: "Próximas visitas", rows: () => [] },
+              upcoming: { icon: "calendar", title: "Próximas visitas", rows: () => upcoming.map(upcomingRow) },
             }),
             // A record, not something pending: after the rest, and only when it has something.
             ...(adoptions.length > 0
               ? [sectionTitle("heart", "Adopciones aprobadas y entregadas", adoptions.length), h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow))]
               : []),
           ];
-          // T-47 (option B, 1/12/2026): what is pending on the left, the confirmed visits day by day
-          // on the right, and under them the kinds that are up to date (they replaced the counters).
-          const calm = upToDate({ respond: byDeadline.length, decide: byWaiting.length, mark: byMarkBy.length });
-          if (calm.length === 3) main.push(h("p", { class: "home-calm" }, "No tienes nada por responder ahora mismo."));
-          const agenda = agendaColumn({
-            title: "Próximas visitas",
-            label: "Próximas visitas confirmadas",
-            days: agendaDays(upcoming.map((visit) => ({ ...visit, at: visit.startsAt }))),
-            entry: upcomingEntry,
-            empty: "No hay visitas confirmadas a la vista.",
-            footer:
-              calm.length > 0
-                ? [
-                    h(
-                      "div",
-                      { class: "agenda__more" },
-                      h("p", { class: "agenda__more-title" }, "Al día"),
-                      h("ul", { class: "agenda__calm" }, ...calm.map((label) => h("li", {}, icon("check", 16), label))),
-                    ),
-                  ]
-                : [],
-          });
-          return [h("div", { class: "home-agenda" }, h("div", { class: "home-agenda__main" }, ...main), agenda)];
         })();
   } catch (error) {
     content = [notice("error", errorText(error, "No se ha podido cargar la bandeja."))];

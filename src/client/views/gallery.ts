@@ -286,9 +286,9 @@ function galleryContent(
 
 /** Flow 1: the three steps of adopting through Lagun, each with its own icon. */
 const STEPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: "search", title: "Encuentra", text: "Mira las mascotas de las protectoras y filtra por lo que buscas." },
-  { icon: "chat", title: "Visítala y habla con la protectora", text: "Pide una visita y resuelve tus dudas por el chat." },
-  { icon: "document", title: "Solicita la adopción", text: "Después de la visita, envía tu solicitud desde su ficha." },
+  { icon: "searchHeart", title: "Encuentra", text: "Mira las mascotas de las protectoras y filtra por lo que buscas." },
+  { icon: "chatHeart", title: "Visítala y habla con la protectora", text: "Pide una visita y resuelve tus dudas por el chat." },
+  { icon: "homeHeart", title: "Solicita la adopción", text: "Después de la visita, envía tu solicitud desde su ficha." },
 ];
 
 /** Flow 1: what Lagun is, for a visitor who arrives without a session. */
@@ -324,7 +324,7 @@ function publicHero(): HTMLElement {
   );
 }
 
-/** 1/12/2026 (owner): a simple footer with the header's logo, instead of the closing sentence. */
+/** 1/12/2026 (owner): a simple footer, the header's logo centred (no year). */
 function publicFooter(): HTMLElement {
   return h(
     "footer",
@@ -335,7 +335,6 @@ function publicFooter(): HTMLElement {
       h("span", { class: "public-footer__mark" }, lagunMarkSmall()),
       h("span", { class: "brand__text" }, h("span", { class: "brand__name" }, "Lagun"), h("span", { class: "brand__tagline" }, "Adopción responsable")),
     ),
-    h("p", { class: "public-footer__copy" }, `© ${String(new Date().getFullYear())} Lagun`),
   );
 }
 

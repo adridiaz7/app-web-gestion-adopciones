@@ -3472,6 +3472,104 @@ html {
 }
 
 /* Pulido T-47, flow 6 · shelter inbox */
+/* Option A (critique of 30/11/2026): what is pending at a glance; each counter jumps to its section. */
+.inbox-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-board > li {
+  display: grid;
+}
+
+.inbox-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a.inbox-tile:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+a.inbox-tile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.inbox-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+
+.inbox-tile__count {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.inbox-tile__label {
+  font-weight: 600;
+}
+
+.inbox-tile__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* RN-94: an answer due in under 6 h, in warning and with its clock (never colour alone). */
+.inbox-tile--urgent {
+  border-color: var(--warning-200);
+  background: var(--warning-50);
+}
+
+.inbox-tile__hint--urgent {
+  color: var(--warning-800);
+  font-weight: 600;
+}
+
+/*
+ * Nothing pending: the counter stays in its place, quiet. 30/11/2026: it read as part of the page
+ * background, so it gets a warm dashed edge ("an empty slot, nothing to do") and a faint fill.
+ */
+.inbox-tile--done {
+  border: 1.5px dashed var(--color-border-chip);
+  background: var(--color-surface-alt);
+  box-shadow: none;
+}
+
+.inbox-tile--done .inbox-tile__count,
+.inbox-tile--done .inbox-tile__label {
+  color: var(--color-text-muted);
+}
+
+/* A zero must not weigh as much as a counter with work in it. */
+.inbox-tile--done .inbox-tile__count {
+  font-size: 24px;
+}
+
+.inbox-tile--done .inbox-tile__label {
+  font-weight: 400;
+}
+
 .inbox-section {
   display: flex;
   align-items: center;
@@ -5637,212 +5735,6 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
   background-color: var(--color-surface-alt);
 }
 
-/*
- * T-47 (homes as an agenda, option B, 1/12/2026): what to do on the left, what has a date on the
- * right. The column is the same white card as the profile's preview and stays in view.
- */
-.home-agenda {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: start;
-  gap: var(--space-8);
-  margin-top: var(--space-6);
-}
-
-.home-agenda__main {
-  display: grid;
-  gap: var(--space-8);
-  min-width: 0;
-}
-
-.home-agenda__main > .home-group,
-.home-agenda__main > .offer {
-  margin: 0;
-}
-
-.home-agenda__main > .inbox-section {
-  margin: 0 0 calc(var(--space-6) * -1);
-}
-
-.home-calm {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.agenda {
-  position: sticky;
-  top: var(--space-6);
-  display: grid;
-  gap: var(--space-5);
-}
-
-.agenda__title {
-  margin: 0;
-  font-size: 22px;
-}
-
-.agenda__empty {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.agenda__days {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.agenda__day {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-3);
-}
-
-/* The date as a small calendar leaf: weekday, number, month. */
-.agenda__date {
-  display: grid;
-  justify-items: center;
-  margin: 0;
-  padding: var(--space-2) 0;
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
-  line-height: 1.1;
-}
-
-.agenda__weekday,
-.agenda__month {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.agenda__number {
-  font-family: var(--font-display);
-  font-size: 22px;
-}
-
-.agenda__entries {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.agenda__entry {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  text-decoration: none;
-  line-height: 1.35;
-}
-
-a.agenda__entry:hover {
-  background: var(--color-surface-alt);
-}
-
-.agenda__time {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.agenda__entry--deadline .agenda__time {
-  color: var(--warning-800);
-}
-
-.agenda__action {
-  justify-self: start;
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.agenda__action:hover {
-  color: var(--error-800);
-}
-
-/* Below the days: messages and favourites (adopter) or what is up to date (shelter). */
-.agenda__more {
-  display: grid;
-  gap: var(--space-1);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.agenda__link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 40px;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.agenda__link:hover {
-  background: var(--color-surface-alt);
-}
-
-.agenda__link-label {
-  font-weight: 600;
-}
-
-.agenda__link-value {
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.agenda__more-title {
-  margin: 0;
-  font-weight: 600;
-}
-
-.agenda__calm {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  list-style: none;
-}
-
-.agenda__calm li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.agenda__calm .icon {
-  color: var(--success-600);
-}
-
-@media (max-width: 1100px) {
-  .home-agenda {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .agenda {
-    position: static;
-  }
-}
 
 /*
  * 1/12/2026 · One page rhythm (measured on 11 screens: after the subtitle there were 16 px on some
@@ -6021,11 +5913,6 @@ a.agenda__entry:hover {
   color: var(--color-mark);
 }
 
-.public-footer__copy {
-  margin: 0;
-  font-size: 14px;
-  color: var(--color-text-muted);
-}
 
 /*
  * 1/12/2026 · WCAG on the landing. 2.5.8 (target size): the shelter link reaches 24 px high.
@@ -6151,4 +6038,49 @@ a.agenda__entry:hover {
     height: auto;
     padding: var(--space-6);
   }
+}
+
+/*
+ * 1/12/2026 (owner): more air only around the catalogue (title, tabs, search bar and cards): 32 px
+ * more on each side on wide screens; the header and the hero keep the page edge. The footer is
+ * just the logo, centred.
+ */
+@media (min-width: 1100px) {
+  .public-page__main > .public-gallery {
+    padding-inline: var(--space-8);
+  }
+}
+
+.public-footer {
+  justify-content: center;
+}
+
+/*
+ * 1/12/2026: on narrower cards "Parque Amigazo · Araba/Álava" broke with the dot starting a line.
+ * The line stays on one row: the shelter's name gives way (ellipsis), the province never breaks.
+ */
+.pet-card__place {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.pet-card__place > .shelter-name {
+  min-width: 0;
+}
+
+.pet-card__place .shelter-name__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pet-card__place > span:last-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* 1/12/2026: the heart inside the landing's step icons, in apricot (the brand's one touch of colour). */
+.icon .icon__heart {
+  fill: var(--color-primary);
+  stroke-width: 1.4;
 }

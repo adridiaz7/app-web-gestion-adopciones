@@ -27,4 +27,7 @@ export type IconName =
   | "arrowRight"
   | "star"
   | "eye"
-  | "eyeOff";
+  | "eyeOff"
+  | "searchHeart"
+  | "chatHeart"
+  | "homeHeart";
