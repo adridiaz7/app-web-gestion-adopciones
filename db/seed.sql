@@ -90,7 +90,7 @@ SELECT u.id, s.name, s.cif, s.description, s.logo, s.address, s.province, s.loca
        s.validated_at
 FROM (VALUES
   ('cansolo@lagun.test', 'Can Solo', 'G48123457',
-   'Nacimos en 2011, cuando un grupo de vecinos de Otxarkoaga empezó a dar de comer a los perros que aparecían abandonados en las faldas de Artxanda. Hoy somos un refugio solo de perros, con sitio para unos cuarenta, y quince voluntarios que los pasean, los cepillan y los socializan cada día. Damos prioridad a los perros mayores y a los que llevan más tiempo esperando, porque son los que menos visitas reciben. Todos se entregan vacunados, desparasitados, con microchip y esterilizados cuando tienen edad para ello. Antes de cada adopción hacemos una visita y una entrevista sin prisas: no buscamos la casa perfecta, sino la familia adecuada para cada perro. Y si algo no sale bien, el perro siempre puede volver con nosotros.',
+   'Refugio de perros en Bilbao desde 2011. Quince voluntarios cuidan cada día de unos cuarenta perros, y damos prioridad a los mayores y a los que llevan más tiempo esperando. No buscamos la casa perfecta, sino la familia adecuada para cada uno.',
    '/uploads/seed/logos/can-solo.png', 'Calle Zabalbide 21', 48, 'Bilbao', '944123457',
    'hola@cansolo.test', 'https://cansolo.test', 'Todos los días, de 10:00 a 13:30', pg_temp.madrid(-35, '10:00')),
   ('nakama@lagun.test', 'Nakama', 'G31123458',

@@ -22,8 +22,10 @@ export function glanceBoard(tiles: GlanceTile[], label: string): HTMLElement {
     { class: "inbox-board", "aria-label": label },
     ...tiles.map((tile) => {
       const body = [
-        h("span", { class: "inbox-tile__head" }, icon(tile.icon, 20), h("span", { class: "inbox-tile__count" }, String(tile.count))),
+        // 1/12/2026: the count sits before its label, so the tile reads as one phrase ("1 cosa por hacer").
+        h("span", { class: "inbox-tile__count" }, String(tile.count)),
         h("span", { class: "inbox-tile__label" }, tile.label),
+        h("span", { class: "inbox-tile__icon" }, icon(tile.icon, 18)),
         h("span", { class: `inbox-tile__hint${tile.urgent ? " inbox-tile__hint--urgent" : ""}` }, tile.urgent ? icon("clock", 14) : null, tile.hint),
       ];
       return h(

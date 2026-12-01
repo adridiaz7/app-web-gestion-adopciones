@@ -149,11 +149,7 @@ components:
     textColor: "{colors.text-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.full}"
-    padding: "4px 12px"
-  badge-available:
-    backgroundColor: "{colors.accent-sky}"
-  badge-reserved:
-    backgroundColor: "{colors.primary-apricot}"
+    padding: "4px 8px"
   card:
     backgroundColor: "{colors.surface-white}"
     rounded: "{rounded.lg}"
@@ -294,7 +290,7 @@ Son píldoras amables, con el peso puesto en el color y no en la sombra.
 - **Focus:** el anillo global de 3 px en Cielo profundo.
 
 ### Badges (insignias de estado)
-Son píldoras con texto en Label. Cada estado tiene su familia: Disponible, Confirmada y Aprobada en Cielo; Reservada y Adoptada en Albaricoque; Realizada y Completada en Éxito; Caducada en Advertencia; Rechazada y No asistida en Error; Pendiente neutra, con fondo blanco y borde Arcilla; Cancelada, Anulada y No seleccionada apagadas, con borde Arena y texto Corteza.
+Son píldoras con texto en Label y relleno de 4 × 8 px. Todas siguen el mismo patrón (1/12/2026): fondo pálido `-50` de su familia, borde `-200` y texto `-800` de la misma familia, que pasa AA. Las familias: Disponible, Confirmada y Aprobada en Cielo; Reservada y Adoptada en Albaricoque; Realizada y Completada en Éxito; Caducada en Advertencia; Rechazada y No asistida en Error; Pendiente en neutro cálido (fondo `neutral-100`, para que nunca parezca un botón secundario); Cancelada, Anulada y No seleccionada apagadas, con texto Corteza sobre papel. Como el fondo es un velo pálido y no el Albaricoque o el Cielo de marca, aquí no se aplican la regla de la tinta negra ni la del borde `-edge`.
 
 ### Cards / Containers
 - **Corner Style:** 14px en tarjetas y paneles, 20px en modales.

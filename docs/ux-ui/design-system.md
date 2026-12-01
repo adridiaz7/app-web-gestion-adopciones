@@ -317,15 +317,17 @@ Un botón con icono de ojo dentro del campo (ojo tachado mientras se ve), con no
 
 ### Insignias de estado (visitas y adopciones)
 
-| Estado | Estilo |
-|---|---|
-| Confirmada, Aprobada, Disponible | Acento: fondo `accent-300`, texto negro |
-| Realizada, Completada | Éxito: fondo `success-50`, borde `success-600`, texto `success-800` |
-| Pendiente | Neutro: fondo blanco, borde `neutral-500` |
-| Caducada | Advertencia: fondo `warning-50`, borde `warning-600`, texto `warning-800` |
-| Rechazada, No asistida | Error: fondo `error-50`, borde `error-600`, texto `error-800` |
-| Cancelada, Anulada, No seleccionada | Neutro apagado: borde `neutral-300`, texto `neutral-600` |
-| Reservada, Adoptada | Principal: fondo `primary-300`, texto negro |
+Mismo patrón en todas (1/12/2026): fondo `-50`, borde `-200` y texto `-800` de su familia. Píldora de 12 px (Label) con relleno de 4 × 8 px.
+
+| Estado | Familia | Fondo · borde · texto |
+|---|---|---|
+| Confirmada, Aprobada, Disponible | Acento | `accent-50` · `accent-200` · `accent-800` |
+| Realizada, Completada | Éxito | `success-50` · `success-200` · `success-800` |
+| Pendiente | Neutro cálido (con fondo, para no parecer un botón secundario) | `neutral-100` · `neutral-300` · `neutral-800` |
+| Caducada | Advertencia | `warning-50` · `warning-200` · `warning-800` |
+| Rechazada, No asistida | Error | `error-50` · `error-200` · `error-800` |
+| Cancelada, Anulada, No seleccionada | Neutro apagado | `neutral-50` · `neutral-200` · `neutral-600` |
+| Reservada, Adoptada | Principal | `primary-50` · `primary-200` · `primary-800` |
 
 ### Mensajes (avisos)
 

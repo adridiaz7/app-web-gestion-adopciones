@@ -34,27 +34,58 @@ function factMark(mark: FactMark): HTMLElement | null {
   return h("span", { class: `fact__mark fact__mark--${mark}`, "aria-hidden": "true" }, inner);
 }
 
-/** One column of "Lo que debes saber". */
-function factColumn(title: string, list: Fact[]): HTMLElement {
+/** "Equilibrado: paseos diarios…" → the key word in bold, the rest as its explanation. */
+function factText(text: string, lead: boolean): Node[] {
+  const cut = text.indexOf(": ");
+  if (!lead || cut < 0) return [h("span", {}, text)];
+  return [h("span", {}, h("strong", { class: "fact__key" }, text.slice(0, cut)), ` · ${text.slice(cut + 2)}`)];
+}
+
+/** One row of "Lo que debes saber": its label at the left, its facts flowing at the right. */
+function factRow(title: string, list: Fact[], options: { lead?: boolean } = {}): HTMLElement {
   return h(
     "section",
-    { class: "know__column" },
-    h("h3", { class: "know__title" }, title),
-    h("ul", { class: "know__list" }, ...list.map((fact) => h("li", { class: "fact" }, factMark(fact.mark), h("span", {}, fact.text)))),
+    { class: "know__row" },
+    h("h3", { class: "know__label" }, title),
+    h(
+      "ul",
+      { class: `know__facts${options.lead ? " know__facts--lead" : ""}` },
+      ...list.map((fact) => h("li", { class: "fact" }, factMark(fact.mark), ...factText(fact.text, options.lead === true))),
+    ),
   );
 }
 
 /**
- * T-47 (option B, 30/11/2026): what weighs in the decision, in three columns, instead of three
- * tables that repeated the line under the name.
+ * T-47 (option B, 30/11/2026): what weighs in the decision. 1/12/2026 (impeccable layout): the
+ * special needs, when there are any, lead as a warning note; below, three rows (character, living
+ * together, health) with the label at the left and the short facts flowing in line, so the eye
+ * scans one row at a time instead of three narrow, uneven columns.
  */
 function whatToKnow(pet: PetProfile): HTMLElement {
   const facts = petFacts(pet);
+  const needs = facts.health.find((fact) => fact.mark === "note");
+  const health = facts.health.filter((fact) => fact !== needs);
+  let needsNote: HTMLElement | null = null;
+  if (needs) {
+    const cut = needs.text.indexOf(": ");
+    const detail = cut < 0 ? needs.text : needs.text.slice(cut + 2);
+    needsNote = notice("warning", "Necesidades especiales", `${detail.charAt(0).toUpperCase()}${detail.slice(1)}`);
+    // Part of the page, not news: no live region.
+    needsNote.removeAttribute("role");
+    needsNote.classList.add("know__needs");
+  }
   return h(
     "section",
     { class: "know", "aria-labelledby": "know-title" },
     h("h2", { class: "profile__section-title", id: "know-title" }, "Lo que debes saber"),
-    h("div", { class: "know__columns" }, factColumn("Carácter", facts.character), factColumn("Convivencia", facts.living), factColumn("Salud", facts.health)),
+    needsNote,
+    h(
+      "div",
+      { class: "know__rows" },
+      factRow("Carácter", facts.character, { lead: true }),
+      factRow("Convivencia", facts.living),
+      factRow("Salud", health),
+    ),
   );
 }
 

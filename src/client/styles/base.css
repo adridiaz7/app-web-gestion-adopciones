@@ -767,24 +767,28 @@ textarea {
 }
 
 /* Status badges (design system §8) */
+/* 1/12/2026 (impeccable polish): a little less padding, still on the 4 px scale. */
 .badge {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.35;
 }
 
-/* One colour family per tone (status-tone.ts, DESIGN.md). Text is always Ink or the family's
-   deep tone, so every badge passes AA. */
+/* One colour family per tone (status-tone.ts, DESIGN.md), all with the same pattern since
+   1/12/2026: a pale -50 wash, a -200 edge and the family's deep -800 text (AA on its wash). */
 .badge--sky {
-  border-color: var(--color-accent-border);
-  background: var(--color-accent-soft);
+  border-color: var(--accent-200);
+  background: var(--accent-50);
+  color: var(--accent-800);
 }
 
 .badge--apricot {
-  border-color: var(--color-primary-border);
-  background: var(--color-primary-soft);
+  border-color: var(--primary-200);
+  background: var(--primary-50);
+  color: var(--primary-800);
 }
 
 .badge--success {
@@ -805,14 +809,18 @@ textarea {
   color: var(--warning-800);
 }
 
+/* Pending: a warm wash, so it never reads as a secondary button (white with a dark edge). */
 .badge--neutral {
-  background: var(--color-surface);
+  border-color: var(--neutral-300);
+  background: var(--neutral-100);
+  color: var(--neutral-800);
 }
 
+/* Closed (cancelled, voided, not selected): quieter than pending, bark text on paper. */
 .badge--muted {
-  border-color: var(--neutral-300);
-  background: var(--color-surface-alt);
-  color: var(--color-text-muted);
+  border-color: var(--neutral-200);
+  background: var(--neutral-50);
+  color: var(--neutral-600);
 }
 
 /* Pet photos (CU-15, CU-16) */
@@ -2952,7 +2960,7 @@ strong {
 
 /* Home: one row per pet, the photo beside the same block (no hairlines inside the card). */
 .home-group {
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
 }
 
 .home-group__title {
@@ -2997,30 +3005,21 @@ strong {
   font-size: 20px;
 }
 
-/* The first item of the page: the next thing to do, with the pet's photo large. */
+/*
+ * The first item of the page: the next thing to do, with the pet's photo larger. 1/12/2026
+ * (impeccable layout): compacted, and its button at the right like the other rows.
+ */
 .process-item--lead {
-  padding: var(--space-6);
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: var(--space-6);
+  padding: var(--space-5);
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--space-5);
   align-items: center;
 }
 
 .process-item--lead .visit-row__photo {
-  width: 160px;
-  height: 160px;
+  width: 112px;
+  height: 112px;
   border-radius: var(--radius-lg);
-}
-
-.process-item--lead .process {
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--space-3);
-}
-
-.process-item--lead .process__action {
-  grid-column: 1;
-  grid-row: auto;
-  justify-self: start;
-  margin-top: var(--space-1);
 }
 
 .process-item--lead .process-item__name {
@@ -3065,10 +3064,23 @@ strong {
   text-decoration: underline;
 }
 
-/* Visit rows: the deadline to request the adoption, next to its button (RN-116). */
+/*
+ * Visit rows: the deadline to request the adoption, above its button (RN-116). 1/12/2026
+ * (impeccable layout): a note or a muted line takes its own line, right-aligned over the buttons
+ * with a 12 px breath, so it never sits glued to the badge or to the button.
+ */
 .visit-row__note {
-  font-weight: 600;
   text-wrap: pretty;
+}
+
+.visit-row__side {
+  row-gap: var(--space-3);
+}
+
+.visit-row__side > .visit-row__note,
+.visit-row__side > .muted {
+  flex-basis: 100%;
+  text-align: right;
 }
 
 .process-mini {
@@ -3486,11 +3498,20 @@ html {
   display: grid;
 }
 
+/*
+ * 1/12/2026 (impeccable layout): compact tile. The count leads at the left, beside its label and
+ * hint (one phrase: "1 cosa por hacer"); the icon stays small and quiet at the top right.
+ */
 .inbox-tile {
   display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "count label icon"
+    "count hint  icon";
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: 0;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-xl);
   background: var(--color-surface);
@@ -3509,25 +3530,31 @@ a.inbox-tile:focus-visible {
   outline-offset: 2px;
 }
 
-.inbox-tile__head {
+.inbox-tile__icon {
+  grid-area: icon;
+  align-self: start;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   color: var(--color-text-muted);
 }
 
 .inbox-tile__count {
+  grid-area: count;
+  min-width: 1ch;
   font-family: var(--font-display);
   font-size: 36px;
-  line-height: 1.1;
+  line-height: 1;
   color: var(--color-text);
 }
 
 .inbox-tile__label {
+  grid-area: label;
+  align-self: end;
   font-weight: 600;
 }
 
 .inbox-tile__hint {
+  grid-area: hint;
+  align-self: start;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -3574,7 +3601,7 @@ a.inbox-tile:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-8) 0 var(--space-3);
+  margin: var(--space-6) 0 var(--space-3);
   font-size: 20px;
   /* The counters jump here: leave room above the heading. */
   scroll-margin-top: var(--space-6);
@@ -4900,34 +4927,59 @@ select {
 }
 
 /*
- * T-47 (pet profile, option B, 30/11/2026): "Lo que debes saber" in three columns; each fact with
- * its mark (✓ yes, ✕ no, ? unknown, ! a note), always next to its text.
+ * T-47 (pet profile, option B, 30/11/2026): "Lo que debes saber"; each fact with its mark
+ * (✓ yes, ✕ no, ? unknown, ! a note), always next to its text. 1/12/2026 (impeccable layout):
+ * the special needs lead as a warning note; then three rows, the label at the left and the short
+ * facts flowing in line at the right, set apart by hairlines (one row read at a time).
  */
-.know__columns {
+.know__needs {
+  margin-bottom: var(--space-4);
+}
+
+.know__rows {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.know__row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
-@media (max-width: 900px) {
-  .know__columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.know__title {
-  margin-bottom: var(--space-2);
+.know__label {
+  margin: 0;
+  color: var(--color-text-muted);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.know__list {
-  display: grid;
-  gap: var(--space-2);
+.know__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Character: one sentence, its key word first ("Equilibrado · paseos diarios…"). */
+.know__facts--lead .fact {
+  max-width: 60ch;
+}
+
+.fact__key {
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .know__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
 }
 
 .fact {
@@ -4966,11 +5018,6 @@ select {
   border-color: var(--warning-200);
   background: var(--warning-50);
   color: var(--warning-800);
-}
-
-/* A plain fact among marked ones lines up with their text (20 px mark + 8 px gap). */
-.know__list:has(.fact__mark) .fact:not(:has(.fact__mark)) {
-  padding-left: 28px;
 }
 
 /*

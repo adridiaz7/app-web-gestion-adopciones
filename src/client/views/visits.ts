@@ -176,7 +176,8 @@ function processSide(visit: AdopterVisit, status: ProcessStatus, primary: boolea
   if (status.visit?.id !== visit.id || !visit.adoptionDeadline) return [];
   if (status.step === "CAN_ADOPT") {
     return [
-      h("span", { class: "visit-row__note" }, `Puedes pedir su adopción hasta el ${formatDayMonth(visit.adoptionDeadline)}`),
+      // 1/12/2026: only the deadline in bold, so the note does not compete with the button.
+      h("span", { class: "visit-row__note" }, "Puedes pedir su adopción hasta el ", h("strong", {}, formatDayMonth(visit.adoptionDeadline))),
       h("a", { class: `button button--small ${primary ? "button--primary" : "button--secondary"}`, href: `/mascotas/${String(visit.petId)}/adoptar` }, "Solicitar adopción"),
     ];
   }
