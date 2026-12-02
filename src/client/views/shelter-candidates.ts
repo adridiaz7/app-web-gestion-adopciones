@@ -88,7 +88,8 @@ function candidateCard(candidate: Candidate, petName: string, otherCandidates: n
   /*
    * T-47 layout (30/11/2026): who, then their own words (the most human part, so it leads), then the
    * household in the same sentences the adopter saw in "Así te ven las protectoras", and one bar of
-   * actions: getting to know them on the left, the decision on the right.
+   * actions: getting to know them on the left, the decision on the right. 2/12/2026: in a wide card
+   * the dates go beside the name, and their words and their home side by side; rejecting goes last.
    */
   return h(
     "article",
@@ -110,34 +111,38 @@ function candidateCard(candidate: Candidate, petName: string, otherCandidates: n
           h("a", { href: `tel:${candidate.phone.replace(/\s+/g, "")}` }, candidate.phone),
         ),
       ),
+      h(
+        "ul",
+        { class: "candidate__timeline" },
+        h("li", {}, icon("calendar", 16), `Visitó a ${petName} el ${SHORT.format(new Date(candidate.visitedAt))}`),
+        h("li", {}, icon("document", 16), `Solicitud del ${DATE.format(new Date(candidate.requestedAt))}`),
+      ),
     ),
     h(
-      "ul",
-      { class: "candidate__timeline" },
-      h("li", {}, icon("calendar", 16), `Visitó a ${petName} el ${SHORT.format(new Date(candidate.visitedAt))}`),
-      h("li", {}, icon("document", 16), `Solicitud del ${DATE.format(new Date(candidate.requestedAt))}`),
-    ),
-    h(
-      "section",
-      { class: "candidate__block" },
-      h("h3", { class: "candidate__subtitle" }, "Lo que nos cuenta"),
-      h("blockquote", { class: "candidate__quote" }, h("p", {}, candidate.answers.reason ?? "Sin respuesta")),
-      // RN-207: the icon and its colour follow the answer (yes, no, or not answered: no icon).
-      canAfford === null || canAfford === undefined
-        ? h("p", { class: "candidate__fact" }, "No dice si puede hacerse cargo de los gastos")
-        : h(
-            "p",
-            { class: `candidate__fact candidate__fact--${canAfford ? "yes" : "no"}` },
-            icon(canAfford ? "check" : "close", 16),
-            canAfford ? "Puede hacerse cargo de los gastos" : "No puede hacerse cargo de los gastos",
-          ),
-    ),
-    h(
-      "section",
-      { class: "candidate__block" },
-      h("h3", { class: "candidate__subtitle" }, "Su hogar"),
-      h("p", { class: "candidate__home" }, householdSentence(hh) ?? "No ha contado nada de su hogar."),
-      hh.hasOtherPets && hh.otherPetsDescription ? h("p", { class: "candidate__pets" }, h("strong", {}, "Sus otras mascotas: "), hh.otherPetsDescription) : null,
+      "div",
+      { class: "candidate__body" },
+      h(
+        "section",
+        { class: "candidate__block" },
+        h("h3", { class: "candidate__subtitle" }, "Lo que nos cuenta"),
+        h("blockquote", { class: "candidate__quote" }, h("p", {}, candidate.answers.reason ?? "Sin respuesta")),
+        // RN-207: the icon and its colour follow the answer (yes, no, or not answered: no icon).
+        canAfford === null || canAfford === undefined
+          ? h("p", { class: "candidate__fact" }, "No dice si puede hacerse cargo de los gastos")
+          : h(
+              "p",
+              { class: `candidate__fact candidate__fact--${canAfford ? "yes" : "no"}` },
+              icon(canAfford ? "check" : "close", 16),
+              canAfford ? "Puede hacerse cargo de los gastos" : "No puede hacerse cargo de los gastos",
+            ),
+      ),
+      h(
+        "section",
+        { class: "candidate__block" },
+        h("h3", { class: "candidate__subtitle" }, "Su hogar"),
+        h("p", { class: "candidate__home" }, householdSentence(hh) ?? "No ha contado nada de su hogar."),
+        hh.hasOtherPets && hh.otherPetsDescription ? h("p", { class: "candidate__pets" }, h("strong", {}, "Sus otras mascotas: "), hh.otherPetsDescription) : null,
+      ),
     ),
     message,
     h(
@@ -149,7 +154,7 @@ function candidateCard(candidate: Candidate, petName: string, otherCandidates: n
         h("a", { class: "button button--secondary button--small", href: `/protectora/adoptantes/${String(candidate.adopterId)}` }, icon("user", 16), "Ver perfil y notas"),
         h("a", { class: "button button--secondary button--small", href: "/mensajes" }, icon("chat", 16), "Abrir chat"),
       ),
-      h("div", { class: "candidate__actions" }, reject, approve),
+      h("div", { class: "candidate__actions" }, approve, reject),
     ),
   );
 }

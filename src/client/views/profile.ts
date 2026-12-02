@@ -11,7 +11,7 @@ import { comboboxField, type ProvinceCombobox } from "../components/province-com
 import { icon } from "../components/icons.js";
 import { navFor } from "../components/nav.js";
 import { notice } from "../components/notice.js";
-import { rememberProfileName } from "../components/profile-card.js";
+import { rememberProfileLogo, rememberProfileName } from "../components/profile-card.js";
 import { shelterAvatar } from "../components/shelter-avatar.js";
 import { householdSentence } from "../household-summary.js";
 import { profileHeader } from "../components/profile-tabs.js";
@@ -294,6 +294,7 @@ async function shelterForm(profile: ShelterProfile): Promise<Node[]> {
         h("p", { class: "muted" }, `${profile.name} · CIF ${profile.cif} · Email de acceso: ${profile.email}`),
         logoSection(profile, (saved) => {
           logoUrl = saved.logoUrl;
+          rememberProfileLogo(logoUrl);
           drawPreview();
         }),
         textArea("description", "Descripción (opcional)", profile.description, 2000),

@@ -2735,6 +2735,13 @@ textarea {
   font-weight: 600;
 }
 
+/* The shelter's logo, at the size of the initial it replaces. */
+.profile-card__avatar .shelter-avatar {
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+}
+
 .profile-card__text {
   display: flex;
   flex: 1;
@@ -3614,8 +3621,13 @@ html {
 }
 
 a.inbox-tile:hover {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-accent-border);
   box-shadow: var(--shadow-md);
+}
+
+/* 2/12/2026: the accent blue on hover; an urgent counter keeps its warning wash. */
+a.inbox-tile:not(.inbox-tile--urgent):hover {
+  background: var(--accent-50);
 }
 
 a.inbox-tile:focus-visible {
@@ -3752,14 +3764,40 @@ a.inbox-tile:focus-visible {
  * group, generous between groups; the bar is set apart by a divider, not by another box.
  */
 .candidate-list > .candidate {
+  container-type: inline-size;
   gap: var(--space-5);
   padding: var(--space-6);
 }
 
 .candidate__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4) var(--space-3);
+}
+
+/* The two parts of the request: stacked in a narrow column, side by side in a wide card. */
+.candidate__body {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@container (min-width: 720px) {
+  .candidate__head {
+    flex-wrap: nowrap;
+  }
+
+  .candidate__head > .candidate__timeline {
+    flex: none;
+    flex-direction: column;
+    margin-left: auto;
+  }
+
+  .candidate__body {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-8);
+  }
 }
 
 .candidate__avatar {
@@ -3778,6 +3816,7 @@ a.inbox-tile:focus-visible {
 
 .candidate__who {
   display: grid;
+  flex: 1;
   gap: var(--space-1);
   min-width: 0;
 }
