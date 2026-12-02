@@ -14,3 +14,9 @@ logs/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Impeccable (design skill): installed locally, not versioned
+.claude/skills/
+.claude/agents/impeccable-*
+.impeccable/hook.cache.json
+.impeccable/critique/

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-30T17:40:30.022Z",
+        "reason": "DESIGN.md fija Fraunces (SOFT) como fuente display del sistema; autoalojada en src/client/fonts en la fase 1 del pulido (T-47)"
+      }
+    ]
+  }
+}
