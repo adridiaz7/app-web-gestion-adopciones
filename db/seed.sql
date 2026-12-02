@@ -23,7 +23,7 @@
 --   adoptante@lagun.test      visited Pistacho (Can Solo) 5 days ago and can apply to adopt
 --                             him; a confirmed visit to Diana (Nakama) in 3 days; a request
 --                             for Paprika (Parque Amigazo) waiting for an answer; favourites;
---                             3 pets left to rate in discover mode; chats.
+--                             4 pets left to rate in discover mode; chats.
 --   iker@lagun.test           visited Pistacho 20 days ago and has already applied to adopt
 --                             him; cancelled a visit to Paco (Nakama) and reported Nakama.
 --   cansolo@lagun.test        Iker's adoption request, Ane's completed visit, chats.
@@ -138,40 +138,66 @@ SELECT s.user_id, b.id, p.name, p.description, (current_date - p.age)::date, p.s
        p.children, true, true, p.sterilized, true, p.special_needs, p.published
 FROM (VALUES
   ('G48123457', 'Perro', 'Mestizo / Desconocida', 'Pistacho',
-   'Mestizo negro y fuego, listo y muy juguetón. Aprende rápido y le encantan las pelotas.',
+   'Mestizo negro y fuego, listo y muy juguetón. Aprende rápido y le encantan las pelotas. En los paseos va pendiente de ti y saluda a todo el que se cruza. Busca una familia activa que le dedique un buen rato de juego cada día.',
    interval '2 years', 'MALE', 'SMALL', 'HIGH', 'YES', true, NULL, pg_temp.madrid(-34, '11:00')),
   ('G48123457', 'Perro', 'Labrador Retriever', 'Rocky',
-   'Perro grande y bonachón que ya peina canas. Pasea tranquilo y solo pide un sofá y cariño.',
+   'Perro grande y bonachón que ya peina canas. Pasea tranquilo y solo pide un sofá y cariño. Lleva la correa de maravilla y en casa apenas se le oye. Sería feliz en una casa sin muchas escaleras, con alguien que quiera regalarle una buena jubilación.',
    interval '8 years', 'MALE', 'LARGE', 'LOW', 'YES', true, 'Artrosis leve: paseos cortos y suplemento articular.',
    pg_temp.madrid(-34, '11:10')),
   ('G48123457', 'Perro', 'Mestizo / Desconocida', 'Shiro',
-   'Cachorro blanco algo tímido al principio. En cuanto coge confianza, no se separa de ti.',
+   'Cachorro blanco algo tímido al principio. En cuanto coge confianza, no se separa de ti. Está aprendiendo a pasear con correa y a quedarse solo a ratitos. Necesita paciencia, rutinas y una familia con ganas de acompañarlo mientras crece.',
    interval '8 months', 'MALE', 'MEDIUM', 'HIGH', 'UNKNOWN', false, NULL, pg_temp.madrid(-20, '12:30')),
   ('G31123458', 'Gato', 'Común Europeo', 'Diana',
-   'Gata negra elegante e independiente. Le gusta tomar el sol y dormir cerca de las personas.',
+   'Gata negra elegante e independiente. Le gusta tomar el sol y dormir cerca de las personas. Al principio observa desde lejos, pero a los pocos días será ella quien venga a pedir mimos. Es muy limpia y se adapta bien a un piso.',
    interval '2 years', 'FEMALE', 'SMALL', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-34, '18:00')),
   ('G31123458', 'Gato', 'Común Europeo', 'Paco',
-   'Gato blanco tranquilo y observador. Ideal para un hogar sereno donde pueda vigilar desde la ventana.',
+   'Gato blanco tranquilo y observador. Ideal para un hogar sereno donde pueda vigilar desde la ventana. El ruido y los movimientos bruscos le asustan, por eso buscamos una casa sin niños. Con calma y una manta blandita, se deja querer.',
    interval '4 years', 'MALE', 'SMALL', 'LOW', 'NO', true, NULL, pg_temp.madrid(-34, '18:15')),
   ('G31123458', 'Perro', 'Mestizo / Desconocida', 'Titán',
-   'Pequeño de tamaño, gigante de carácter. Una bola de pelo blanco siempre contenta de salir al parque.',
+   'Pequeño de tamaño, gigante de carácter. Una bola de pelo blanco siempre contenta de salir al parque. Camina como si midiera dos metros y saluda a todo el barrio. En casa es tranquilo y lo que más le gusta es dormir a tu lado.',
    interval '3 years', 'MALE', 'SMALL', 'MEDIUM', 'YES', true, 'Necesita cepillado frecuente.', pg_temp.madrid(-15, '18:30')),
   ('G01123459', 'Gato', 'Común Europeo', 'Paprika',
-   'Gata atigrada naranja, curiosa y parlanchina. Siempre quiere saber qué estás haciendo.',
+   'Gata atigrada naranja, curiosa y parlanchina. Siempre quiere saber qué estás haciendo. Persigue cualquier cosa que ruede y se sube a lo más alto de la estantería. Le vendrá bien una casa con rascadores, ventanas protegidas y alguien con quien charlar.',
    interval '1 year', 'FEMALE', 'SMALL', 'HIGH', 'YES', true, NULL, pg_temp.madrid(-2, '12:00')),
   ('G01123459', 'Perro', 'Mestizo / Desconocida', 'Torpedo',
-   'Mestizo tricolor noble y obediente. Corre como un torpedo en el parque y en casa es muy tranquilo.',
+   'Mestizo tricolor noble y obediente. Corre como un torpedo en el parque y en casa es muy tranquilo. Conoce las órdenes básicas y viene siempre que se le llama. Es un compañero estupendo para caminatas de fin de semana.',
    interval '6 years', 'MALE', 'MEDIUM', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-33, '12:00')),
   ('G20123451', 'Perro', 'Pastor Alemán', 'Gandalf',
-   'Pastor alemán de pelo largo, sabio y protector. Obedece a la primera y le encanta aprender trucos nuevos.',
+   'Pastor alemán de pelo largo, sabio y protector. Obedece a la primera y le encanta aprender trucos nuevos. Nunca llega tarde a la hora del paseo, ni pronto: llega justo cuando se lo propone. Necesita espacio, cepillado y una familia que cuente con él para todo.',
    interval '5 years', 'MALE', 'LARGE', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-14, '11:30')),
   ('G20123451', 'Perro', 'Chihuahua', 'Sauron',
-   'Chihuahua con mirada intensa y corazón enorme. Lo vigila todo desde tu regazo y es muy fiel.',
+   'Chihuahua con mirada intensa y corazón enorme. Lo vigila todo desde tu regazo y es muy fiel. Con los desconocidos se toma su tiempo y prefiere un hogar de adultos tranquilos. Cuando te elige, ya no te quita ojo.',
    interval '4 years', 'MALE', 'SMALL', 'MEDIUM', 'NO', true, NULL, pg_temp.madrid(-9, '17:45')),
   ('G26123452', 'Gato', 'Sphynx', 'Adolfo',
-   'Gato sin pelo, cariñoso y muy friolero. Busca un regazo calentito y alguien que no se asuste de sus arrugas.',
+   'Gato sin pelo, cariñoso y muy friolero. Busca un regazo calentito y alguien que no se asuste de sus arrugas. Duerme siempre pegado a una fuente de calor, y tú serás su favorita. Es sociable, curioso y recibe a las visitas en la puerta.',
    interval '3 years', 'MALE', 'SMALL', 'MEDIUM', 'YES', true,
-   'Al no tener pelo, necesita baños frecuentes y protegerse del frío y del sol.', pg_temp.madrid(-7, '18:10'))
+   'Al no tener pelo, necesita baños frecuentes y protegerse del frío y del sol.', pg_temp.madrid(-7, '18:10')),
+  -- Published before Ane signed up, so she got no notification about them (RN-199).
+  ('G50123453', 'Perro', 'Beagle', 'Nala',
+   'Beagle de orejas enormes y mirada dulce. Llegó al acabar la temporada de caza y ha descubierto que el sofá le gusta más que el monte. Sigue cualquier rastro interesante, así que pasea mejor con correa larga. Es cariñosa, paciente y muy golosa.',
+   interval '5 years', 'FEMALE', 'MEDIUM', 'MEDIUM', 'YES', true, NULL, pg_temp.madrid(-20, '10:40')),
+  ('G50123453', 'Perro', 'Border Collie', 'Leia',
+   'Border collie lista, valiente y con madera de líder, como la princesa que le da nombre. Aprende un truco en cinco minutos y enseguida pide el siguiente. Necesita ejercicio y juegos de olfato a diario. Ideal para una familia deportista.',
+   interval '2 years', 'FEMALE', 'MEDIUM', 'HIGH', 'YES', true, NULL, pg_temp.madrid(-19, '11:15')),
+  ('G09123454', 'Perro', 'Bulldog Francés', 'Yoda',
+   'Bulldog francés pequeño, sabio y de orejas inconfundibles. Prisa no tiene, mimos siempre quiere. Le bastan paseos cortos y una buena siesta, y ronca con mucha personalidad. Se adapta muy bien a vivir en un piso.',
+   interval '4 years', 'MALE', 'SMALL', 'LOW', 'YES', true,
+   'Le cuesta respirar con el calor: en verano, paseos cortos a primera y última hora.', pg_temp.madrid(-18, '10:50')),
+  ('G09123454', 'Gato', 'Siamés', 'Luna',
+   'Siamesa de ojos azules, elegante y muy habladora. Te contará su día con todo detalle y esperará que le respondas. Le gusta tumbarse al sol y jugar con cañas de plumas. No lleva bien pasar muchas horas sola.',
+   interval '2 years', 'FEMALE', 'SMALL', 'HIGH', 'YES', true, NULL, pg_temp.madrid(-17, '12:10')),
+  ('G09123454', 'Gato', 'British Shorthair', 'Maratón',
+   'Le pusimos Maratón por los que se echa durmiendo. Es un gato gris de ojos color miel que va de la mesa al cojín y del cojín a la mesa. Tranquilo, bonachón y muy fácil de cuidar. Perfecto para quien busca compañía sin sobresaltos.',
+   interval '5 years', 'MALE', 'SMALL', 'LOW', 'YES', true,
+   'Tiende a engordar: ración medida y un rato de juego al día.', pg_temp.madrid(-16, '11:20')),
+  ('G26123452', 'Gato', 'Maine Coon', 'Chewbacca',
+   'Grande, peludo y leal como el mejor copiloto de la galaxia. Impone al verlo, pero es un bonachón que te sigue de habitación en habitación. Contesta con gorjeos en lugar de maullidos. Necesita espacio y un buen rascador que aguante su peso.',
+   interval '4 years', 'MALE', 'LARGE', 'MEDIUM', 'YES', true,
+   'Necesita cepillado varias veces por semana.', pg_temp.madrid(-15, '18:20')),
+  ('G26123452', 'Gato', 'Persa', 'Alegría',
+   'Su cara dice lunes por la mañana, pero su ronroneo dice viernes por la tarde. Es una persa blanca dulce y calmada que disfruta de los mimos y del suelo fresco. Quiere un hogar tranquilo, de interior y sin prisas.',
+   interval '6 years', 'FEMALE', 'SMALL', 'LOW', 'UNKNOWN', true,
+   'Necesita cepillado diario y limpieza suave de los ojos.', pg_temp.madrid(-14, '17:40'))
 ) AS p (cif, species, breed, name, description, age, sex, size, activity, children, sterilized, special_needs, published)
 JOIN "Shelter" s ON s.cif = p.cif
 JOIN "Species" sp ON sp.name = p.species
@@ -212,7 +238,23 @@ FROM (VALUES
   ('G20123451', 'Sauron',   '/uploads/seed/mascotas/perro-sauron/2.jpg', 2),
   ('G20123451', 'Sauron',   '/uploads/seed/mascotas/perro-sauron/3.jpg', 3),
   ('G26123452', 'Adolfo',   '/uploads/seed/mascotas/gato-adolfo/1.jpg', 1),
-  ('G26123452', 'Adolfo',   '/uploads/seed/mascotas/gato-adolfo/2.jpg', 2)
+  ('G26123452', 'Adolfo',   '/uploads/seed/mascotas/gato-adolfo/2.jpg', 2),
+  ('G50123453', 'Nala', '/uploads/seed/mascotas/perro-nala/1.jpg', 1),
+  ('G50123453', 'Nala', '/uploads/seed/mascotas/perro-nala/2.jpg', 2),
+  ('G50123453', 'Leia', '/uploads/seed/mascotas/perro-leia/1.jpg', 1),
+  ('G50123453', 'Leia', '/uploads/seed/mascotas/perro-leia/2.jpg', 2),
+  ('G09123454', 'Yoda', '/uploads/seed/mascotas/perro-yoda/1.jpg', 1),
+  ('G09123454', 'Yoda', '/uploads/seed/mascotas/perro-yoda/2.jpg', 2),
+  ('G09123454', 'Yoda', '/uploads/seed/mascotas/perro-yoda/3.jpg', 3),
+  ('G09123454', 'Luna', '/uploads/seed/mascotas/gato-luna/1.jpg', 1),
+  ('G09123454', 'Luna', '/uploads/seed/mascotas/gato-luna/2.jpg', 2),
+  ('G09123454', 'Maratón', '/uploads/seed/mascotas/gato-maraton/1.jpg', 1),
+  ('G09123454', 'Maratón', '/uploads/seed/mascotas/gato-maraton/2.jpg', 2),
+  ('G09123454', 'Maratón', '/uploads/seed/mascotas/gato-maraton/3.jpg', 3),
+  ('G26123452', 'Chewbacca', '/uploads/seed/mascotas/gato-chewbacca/1.jpg', 1),
+  ('G26123452', 'Chewbacca', '/uploads/seed/mascotas/gato-chewbacca/2.jpg', 2),
+  ('G26123452', 'Alegría', '/uploads/seed/mascotas/gato-alegria/1.jpg', 1),
+  ('G26123452', 'Alegría', '/uploads/seed/mascotas/gato-alegria/2.jpg', 2)
 ) AS ph (cif, pet_name, path, position)
 JOIN "Shelter" s ON s.cif = ph.cif
 JOIN "Pet" pet ON pet.name = ph.pet_name AND pet.shelter_id = s.user_id;
@@ -245,14 +287,20 @@ SELECT u.id, sp.id, true, false
 FROM "App_user" u CROSS JOIN "Species" sp
 WHERE u.email = 'adoptante@lagun.test' AND sp.name IN ('Perro', 'Gato');
 
--- Favourites and one recent discard (within the 15 days of RN-71). Of the pets that match
--- Ane's questionnaire, Shiro, Titán, Torpedo and Sauron are left to rate in discover mode (CU-10).
+-- Favourites and recent discards (within the 15 days of RN-71). Of the pets that match
+-- Ane's questionnaire, Titán, Leia, Yoda and Luna are left to rate in discover mode (CU-10).
 INSERT INTO adopter_pet_rel (adopter_id, pet_id, type, created_at)
 SELECT u.id, p.id, f.type, f.at
 FROM (VALUES
   ('adoptante@lagun.test', 'G48123457', 'Pistacho', 'FAVORITE',  pg_temp.madrid(-10, '21:10')),
+  ('adoptante@lagun.test', 'G50123453', 'Nala',     'FAVORITE',  pg_temp.madrid(-8,  '20:40')),
+  ('adoptante@lagun.test', 'G48123457', 'Shiro',    'DISCARDED', pg_temp.madrid(-6,  '13:20')),
+  ('adoptante@lagun.test', 'G01123459', 'Torpedo',  'DISCARDED', pg_temp.madrid(-6,  '13:25')),
   ('adoptante@lagun.test', 'G31123458', 'Diana',    'FAVORITE',  pg_temp.madrid(-6,  '13:30')),
   ('adoptante@lagun.test', 'G31123458', 'Paco',     'DISCARDED', pg_temp.madrid(-2,  '21:30')),
+  ('adoptante@lagun.test', 'G20123451', 'Sauron',   'DISCARDED', pg_temp.madrid(-2,  '21:35')),
+  ('adoptante@lagun.test', 'G26123452', 'Alegría',  'DISCARDED', pg_temp.madrid(-2,  '21:40')),
+  ('adoptante@lagun.test', 'G09123454', 'Maratón',  'FAVORITE',  pg_temp.madrid(-2,  '21:50')),
   ('adoptante@lagun.test', 'G26123452', 'Adolfo',   'FAVORITE',  pg_temp.madrid(-2,  '22:05')),
   ('adoptante@lagun.test', 'G01123459', 'Paprika',  'FAVORITE',  pg_temp.madrid(-1,  '09:20')),
   ('iker@lagun.test',      'G48123457', 'Pistacho', 'FAVORITE',  pg_temp.madrid(-26, '20:00')),
