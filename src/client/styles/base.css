@@ -3017,24 +3017,29 @@ strong {
 
 /* Home: one row per pet, the photo beside the same block (no hairlines inside the card). */
 .home-group {
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
 .home-group__title {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .home-group__list {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-/* The other items: compact rows, the action at the right (critique of 30/11/2026). */
+/*
+ * The other items: compact rows (critique of 30/11/2026). 2/12/2026 (impeccable layout): each row
+ * reads in one glance, left to right and top to bottom: the pet and its state on the first line
+ * (name, then badge), the key fact on one line under them (the 44 ch cap of .process__text is
+ * lifted here: a status line is not long reading), and the action at the right, centred.
+ */
 .process-item {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
-  align-items: start;
+  align-items: center;
   gap: var(--space-4);
 }
 
@@ -3042,74 +3047,105 @@ strong {
   margin: 0;
   padding: 0;
   border: 0;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-6);
-  row-gap: var(--space-2);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name badge action"
+    "text text  action";
+  align-items: center;
+  justify-items: start;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
 }
 
-.process-item .process > * {
-  grid-column: 1;
+.process-item .process > .process-item__name {
+  grid-area: name;
+}
+
+.process-item .process > .badge {
+  grid-area: badge;
+}
+
+.process-item .process > .process__text {
+  grid-area: text;
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .process-item .process__action {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-self: center;
-  margin-top: 0;
+  grid-area: action;
+  justify-self: end;
+  margin: 0 0 0 var(--space-3);
 }
 
 .process-item__name {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 /*
  * The first item of the page: the next thing to do, with the pet's photo larger. 1/12/2026
- * (impeccable layout): compacted, and its button at the right like the other rows.
+ * (impeccable layout): compacted, and its button at the right like the other rows. 2/12/2026:
+ * a little smaller still (photo 96 px, name 24 px, text 16 px) so the whole home fits one screen.
  */
 .process-item--lead {
-  padding: var(--space-5);
-  grid-template-columns: 112px minmax(0, 1fr);
+  padding: var(--space-4) var(--space-5);
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: var(--space-5);
-  align-items: center;
 }
 
 .process-item--lead .visit-row__photo {
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border-radius: var(--radius-lg);
 }
 
 .process-item--lead .process-item__name {
-  font-size: 28px;
+  font-size: 24px;
 }
 
-.process-item--lead .process__text {
-  font-size: 17px;
-  max-width: 52ch;
+.process-item--lead .process > .process__text {
+  font-size: 16px;
 }
 
 @media (max-width: 720px) {
   .process-item .process {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "name   badge"
+      "text   text"
+      "action action";
   }
 
   .process-item .process__action {
-    grid-column: 1;
-    grid-row: auto;
     justify-self: start;
+    margin: var(--space-2) 0 0;
   }
 
   .process-item--lead {
-    grid-template-columns: 96px minmax(0, 1fr);
-    padding: var(--space-5);
+    grid-template-columns: 80px minmax(0, 1fr);
     gap: var(--space-4);
     align-items: start;
   }
 
   .process-item--lead .visit-row__photo {
-    width: 96px;
-    height: 96px;
+    width: 80px;
+    height: 80px;
   }
+}
+
+/*
+ * Adopter home board (2/12/2026): each counter is as wide as its own text, so a hint such as
+ * "Pedir la adopción de Pistacho" stays on one line; the leftover width is shared. If they do not
+ * all fit, they wrap to a second row instead of squeezing. (Flex, not auto-fit: a track with an
+ * intrinsic minimum is not valid inside auto-fit. The double class beats the later .inbox-board.)
+ */
+.inbox-board.inbox-board--fit {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.inbox-board--fit > li {
+  flex: 1 1 auto;
 }
 
 .process-item__name a {

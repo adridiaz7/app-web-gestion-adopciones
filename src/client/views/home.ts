@@ -135,7 +135,9 @@ function homeBoard(items: PetProcess[] | null, conversations: { otherName: strin
     favorites: favorites ?? 0,
   }).filter((tile) => (tile.key !== "messages" || conversations !== null) && (tile.key !== "favorites" || favorites !== null));
   if (tiles.every((tile) => tile.done)) return [];
-  return [glanceBoard(tiles.map((tile) => ({ icon: HOME_TILE_ICON[tile.key], count: tile.count, label: tile.label, hint: tile.hint, href: tile.href })), "Tu resumen, de un vistazo")];
+  const board = glanceBoard(tiles.map((tile) => ({ icon: HOME_TILE_ICON[tile.key], count: tile.count, label: tile.label, hint: tile.hint, href: tile.href })), "Tu resumen, de un vistazo");
+  board.classList.add("inbox-board--fit");
+  return [board];
 }
 
 async function adopterSummary(): Promise<{ nodes: Node[]; hasPrimary: boolean; lead?: string | null; items: PetProcess[] | null }> {
