@@ -6710,11 +6710,6 @@ dialog[open]::backdrop {
     display: none;
   }
 
-  .chat--open {
-    height: calc(100svh - var(--topbar-height) - var(--tabbar-height) - var(--space-10) - env(safe-area-inset-bottom, 0px));
-    min-height: 360px;
-  }
-
   .chat--open .chat-thread__messages {
     max-height: none;
   }
@@ -7146,5 +7141,94 @@ dialog[open]::backdrop {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/*
+ * T-56 · the chat fills the phone screen (owner's idea, 08/12/2026): no card around it, the bubbles
+ * float on the page. Inside a conversation the tab bar steps aside, as in messaging apps; the back
+ * arrow returns to the list.
+ */
+@media (max-width: 640px) {
+  .chat:not(.chat--empty) {
+    margin-inline: calc(-1 * var(--main-pad-x));
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .chat-list__item {
+    padding-inline: var(--main-pad-x);
+    border-bottom-color: var(--color-divider);
+  }
+
+  .app-layout:has(.chat--open) .tabbar {
+    display: none;
+  }
+
+  .app-layout__main:has(.chat--open) {
+    padding-bottom: 0;
+    gap: 0;
+  }
+
+  .app-layout__main:has(.chat--open) > .app-layout__topbar {
+    margin-bottom: 0;
+  }
+
+  /*
+   * Exactly one screen under the top bar: the conversation header and the composer stay put and only
+   * the messages scroll. dvh follows the on-screen keyboard (see interactive-widget in index.html).
+   */
+  .chat--open {
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100svh - var(--topbar-height));
+    height: calc(100dvh - var(--topbar-height));
+    min-height: 240px;
+  }
+
+  .chat--open > .chat-thread,
+  .chat--open .chat-thread__messages {
+    min-height: 0;
+  }
+
+  .chat--open .chat-thread__header,
+  .chat--open .chat-thread__form {
+    flex: none;
+  }
+
+  /* The lead is hidden in a conversation: its spacing must not push the composer off screen. */
+  .page-lead + .chat--open {
+    margin-top: 0;
+  }
+
+  .chat--open .chat-thread__header {
+    padding-inline: var(--main-pad-x);
+    background: var(--color-bg);
+  }
+
+  .chat--open .chat-thread__messages {
+    padding-inline: var(--main-pad-x);
+    background: transparent;
+  }
+
+  .chat--open .chat-message {
+    max-width: 82%;
+  }
+
+  .chat--open .chat-thread__form {
+    padding: var(--space-3) var(--main-pad-x) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    border-top-color: var(--color-border);
+    background: var(--color-surface-alt);
+  }
+}
+
+/*
+ * With interactive-widget=resizes-content (index.html) the keyboard shrinks the viewport, and the
+ * fixed tab bar would ride on top of it, covering the field being typed in: it steps aside meanwhile.
+ */
+@media (max-width: 900px) {
+  .app-layout:has(:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), textarea):focus) .tabbar {
+    display: none;
   }
 }
