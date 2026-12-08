@@ -356,14 +356,13 @@ export async function renderGallery(root: HTMLElement): Promise<void> {
   if (user) {
     document.title = "Mascotas en adopción · Lagun";
     // Flow 2: the subtitle speaks to the adopter (the count sits on the filter bar row).
-    const heading = [
-      h("h1", { class: "display" }, "Mascotas en adopción"),
-      h("p", { class: "page-lead" }, "Todas esperan en una protectora. Filtra para encontrar la que encaja con tu casa y tu vida."),
-    ];
+    const title = h("h1", { class: "display" }, "Mascotas en adopción");
+    const lead = h("p", { class: "page-lead" }, "Todas esperan en una protectora. Filtra para encontrar la que encaja con tu casa y tu vida.");
     const content = parts ? [parts.filters, ...parts.results] : [failure as Node];
-    // CU-10 is the adopter's: only they switch between discover mode and this gallery.
+    // CU-10 is the adopter's: only they switch between discover mode and this gallery. T-56: right
+    // after the title, where it shows on tablets and phones (on desktop it is fixed at the bottom).
     const toggle = user.role === "ADOPTER" ? [modeSwitch("search")] : [];
-    mount(root, appLayout(user, navFor(user.role), [...heading, exploreTabs("pets"), ...content, ...toggle]));
+    mount(root, appLayout(user, navFor(user.role), [title, ...toggle, lead, exploreTabs("pets"), ...content]));
     return;
   }
 

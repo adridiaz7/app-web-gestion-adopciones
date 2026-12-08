@@ -239,10 +239,11 @@ export async function renderDiscover(root: HTMLElement): Promise<void> {
     root,
     appLayout(user, navFor(user.role), [
       h("h1", { class: "display" }, "Descubrir"),
+      // T-56: right after the title, where it shows on tablets and phones (on desktop it is fixed at the bottom).
+      modeSwitch("discover"),
       h("p", { class: "page-lead" }, "Mascotas compatibles contigo, una a una."),
       exploreTabs("discover"),
       content,
-      modeSwitch("discover"),
     ]),
   );
 }

@@ -1500,7 +1500,8 @@ textarea {
   margin-top: var(--space-4);
 }
 
-@media (max-width: 900px) {
+/* T-56: without the sidebar, tablets keep both columns; phones stack them. */
+@media (max-width: 640px) {
   .profile {
     grid-template-columns: 1fr;
   }
@@ -2625,6 +2626,7 @@ textarea {
 
 .chat-thread__form input[type="text"] {
   flex: 1;
+  min-width: 0;
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid var(--color-field-border);
@@ -3237,25 +3239,31 @@ html {
 }
 
 .field__password input {
-  padding-right: 88px !important;
+  padding-right: var(--space-12) !important;
 }
 
+/* The password eye: an icon button inside the field, its name read by screen readers. */
 .field__reveal {
   position: absolute;
   top: 50%;
-  right: var(--space-2);
+  right: var(--space-1);
   transform: translateY(-50%);
-  padding: var(--space-1) var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--color-text-muted);
   cursor: pointer;
+}
+
+.field__reveal:hover,
+.field__reveal[aria-pressed="true"] {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
 }
 
 .field__reveal:focus-visible {
@@ -4493,8 +4501,7 @@ a.inbox-tile:focus-visible {
 }
 
 .search-bar__select,
-.search-bar__text,
-.combobox__input {
+.search-bar__text {
   min-width: 140px;
   padding: 0;
   border: 0;
@@ -4503,6 +4510,23 @@ a.inbox-tile:focus-visible {
   color: var(--color-text);
   font: inherit;
   font-size: 15px;
+}
+
+/* The filter bar's province box: like its neighbours, with the same chevron. */
+.combobox__input {
+  min-width: 140px;
+  padding: 0 var(--space-6) 0 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0 center / 16px no-repeat;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.combobox__input::placeholder {
+  color: var(--color-text);
 }
 
 .search-bar__select {
@@ -5734,28 +5758,6 @@ select {
   font-size: 14px;
 }
 
-/* The password eye: an icon button inside the field, its name read by screen readers. */
-.field__password input {
-  padding-right: var(--space-12) !important;
-}
-
-.field__reveal {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  right: var(--space-1);
-  padding: 0;
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-.field__reveal:hover,
-.field__reveal[aria-pressed="true"] {
-  background: var(--color-surface-alt);
-  color: var(--color-text);
-}
-
 /* Cuenta: password and email side by side, each button at the foot of its column. */
 .account-grid {
   display: grid;
@@ -5839,17 +5841,6 @@ option {
 
 .combobox__option[aria-selected="true"] {
   background: var(--color-accent-soft);
-}
-
-/* The filter bar's province box gets the same chevron as its neighbours. */
-.combobox__input {
-  padding-right: var(--space-6);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D1A16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0 center / 16px no-repeat;
-  cursor: pointer;
-}
-
-.combobox__input::placeholder {
-  color: var(--color-text);
 }
 
 /* Inside a form, the box is a field like the others (beats `.field input`, which would drop the chevron). */
@@ -6359,5 +6350,801 @@ dialog[open]::backdrop {
   .bell__panel:not([hidden]),
   .combobox__list:not([hidden]) {
     transition: none;
+  }
+}
+
+/*
+ * T-56 · Responsive (RN-213). Desktop stays the main design. Below 900 px the sidebar gives way
+ * to a top bar (brand, bell, account) and a bottom tab bar with the sections, one tap away.
+ * Breakpoints of the shell: 900 px (no sidebar) and 640 px (phone margins).
+ */
+.app-layout {
+  --tabbar-height: 68px;
+  --topbar-height: 64px;
+}
+
+.app-layout__main {
+  --main-pad-x: var(--space-12);
+  padding-inline: var(--main-pad-x);
+}
+
+/* Only on phones and tablets. */
+.app-layout__brand,
+.account-button,
+.tabbar {
+  display: none;
+}
+
+.account-button {
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.account-button__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.account-button__avatar .shelter-avatar {
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+}
+
+.account-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* While its menu is open, the avatar is marked like the bell with its panel. */
+.account-button:has(+ .account-menu:popover-open) .account-button__avatar {
+  border-color: var(--color-text);
+}
+
+/* The account menu: a card under the top bar, at its right. */
+.account-menu {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--topbar-height) + var(--space-2));
+  right: var(--space-4);
+  width: min(320px, calc(100vw - var(--space-8)));
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+}
+
+.account-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The bottom tab bar. */
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  justify-content: space-around;
+  padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.tabbar__link {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabbar__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  transition: background-color 160ms ease-out;
+}
+
+.tabbar__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabbar__link[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.tabbar__link[aria-current="page"] .tabbar__icon {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .tabbar__link:not([aria-current="page"]):hover .tabbar__icon {
+    background: var(--color-primary-soft);
+  }
+}
+
+.tabbar__link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+/* «Más»: a sheet that rises from the bottom with the sections that did not fit. */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+}
+
+.sheet::backdrop {
+  background: rgba(80, 50, 10, 0.35);
+}
+
+/* Touch targets of 44 px in the sheet and the account menu (the sidebar keeps its size on desktop). */
+.sheet .sidebar__link {
+  min-height: 44px;
+}
+
+.account-menu .button {
+  min-height: 44px;
+}
+
+@media (max-width: 900px) {
+  /* One column, and no painted stripe for the sidebar. */
+  .app-layout {
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--color-bg);
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .app-layout__main {
+    --main-pad-x: var(--space-6);
+    padding-top: 0;
+    padding-bottom: calc(var(--tabbar-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The top bar spans the whole width and stays at the top while the page scrolls. */
+  .app-layout__topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--topbar-height);
+    margin: 0 calc(var(--main-pad-x) * -1) var(--space-2);
+    padding: var(--space-2) var(--main-pad-x);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+  }
+
+  .app-layout__brand {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-layout__brand .brand__logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-layout__brand .brand__tagline {
+    display: none;
+  }
+
+  .app-layout__topbar .bell {
+    border-color: transparent;
+    background: none;
+  }
+
+  .tabbar {
+    display: flex;
+  }
+
+  .account-button {
+    display: grid;
+  }
+
+  /* The bell's panel takes the width of the screen under the top bar. */
+  .app-layout__topbar .bell-wrapper {
+    position: static;
+  }
+
+  .app-layout__topbar .bell__panel {
+    top: calc(100% + var(--space-2));
+    right: var(--main-pad-x);
+    left: var(--main-pad-x);
+    width: auto;
+  }
+
+  /* The pet profile's side column sticks below the top bar, not under it. */
+  .profile__side {
+    top: calc(var(--topbar-height) + var(--space-4));
+  }
+
+  /*
+   * The discover/search pill leaves the bottom to the tab bar: it sits beside the title,
+   * so two bars never stack over the content.
+   */
+  .app-layout__main:has(> .mode-switch) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+  }
+
+  .app-layout__main:has(> .mode-switch) > * {
+    grid-column: 1 / -1;
+  }
+
+  .app-layout__main:has(> .mode-switch) > .app-layout__topbar {
+    grid-row: 1;
+  }
+
+  /* Beside the title, on its line. */
+  .app-layout__main:has(> .mode-switch) > .display {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+
+  .app-layout__main:has(> .mode-switch) > .mode-switch {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    transform: none;
+    box-shadow: var(--shadow-card);
+  }
+
+  .app-layout__main:has(> .mode-switch) {
+    padding-bottom: calc(var(--tabbar-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .app-layout__main {
+    --main-pad-x: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar__icon {
+    transition: none;
+  }
+}
+
+/* T-56 · lote 2, the adopter's screens on tablets and phones. */
+.chat-thread__back {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* Pet profile: name, shelter and next step right under the photos, then the rest. */
+  .profile {
+    row-gap: 0;
+  }
+
+  .profile__main {
+    display: contents;
+  }
+
+  .profile__main > * {
+    order: 2;
+  }
+
+  .profile__main > :first-child {
+    order: 0;
+  }
+
+  .profile__side {
+    position: static;
+    order: 1;
+    margin-top: var(--space-6);
+  }
+
+  /* Messages: the list, or the open conversation filling the screen with a way back. */
+  .chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chat-list {
+    border-right: 0;
+  }
+
+  .chat:not(.chat--open, .chat--empty) > .chat-thread,
+  .chat--open > .chat-list,
+  .chat--empty > .chat-list {
+    display: none;
+  }
+
+  .app-layout__main:has(.chat--open) > .display,
+  .app-layout__main:has(.chat--open) > .page-lead {
+    display: none;
+  }
+
+  .chat--open {
+    height: calc(100svh - var(--topbar-height) - var(--tabbar-height) - var(--space-10) - env(safe-area-inset-bottom, 0px));
+    min-height: 360px;
+  }
+
+  .chat--open .chat-thread__messages {
+    max-height: none;
+  }
+
+  .chat-thread__back {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: calc(var(--space-2) * -1);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+  }
+
+  .chat-thread__back:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .display {
+    font-size: 34px;
+  }
+
+  /* The filter bar stacks: one part per line, labels in a column, dividers between rows. */
+  .search-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-bar-row > .gallery-count {
+    margin-left: 0;
+  }
+
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-xl);
+  }
+
+  .search-bar__segment {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .search-bar__segment + .search-bar__segment,
+  .search-bar__segment + .search-bar__more {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  .search-bar > .search-bar__segment > .search-bar__label {
+    flex: none;
+    width: 72px;
+  }
+
+  .search-bar > .search-bar__segment > :not(.search-bar__label) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-bar__more {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-2) 0;
+  }
+
+  .search-bar__more-toggle {
+    min-height: 44px;
+  }
+
+  /* «Más filtros» opens inside the bar, under its button. */
+  .search-bar__panel {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    margin-top: var(--space-2);
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Paired form questions, one under the other. */
+  .form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Discover: the card takes the width; the two actions go under it, within the thumb's reach. */
+  .discover__stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "card card"
+      "left right";
+    gap: var(--space-4) var(--space-6);
+    justify-items: center;
+  }
+
+  .swipe-stack {
+    grid-area: card;
+    width: 100%;
+  }
+
+  .swipe-card {
+    width: 100%;
+  }
+
+  .discover__side--left {
+    grid-area: left;
+  }
+
+  .discover__side--right {
+    grid-area: right;
+  }
+
+  /* The photo gives way on short screens, so the card and both actions fit above the tab bar. */
+  .swipe-card__photo {
+    max-height: clamp(220px, calc(100svh - 500px), 420px);
+  }
+}
+
+/* T-56: on short phones Discover keeps the card and its actions in view; the lead line gives way. */
+@media (max-width: 640px) and (max-height: 720px) {
+  .app-layout__main:has(> .discover) > .page-lead {
+    display: none;
+  }
+}
+
+/* T-56: the adopter's visit row on phones. Photo at the left; name and badge, then the date; the actions below.
+   The adoption requests (no photo) keep name and badge on top, the date under them and the actions below. */
+@media (max-width: 640px) {
+  .visit-row:has(> .visit-row__photo-link) {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .visit-row:has(> .visit-row__photo-link) > :nth-child(1) {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) > :nth-child(3) {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) > :nth-child(4) {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) > :nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) .visit-row__side:empty {
+    display: none;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) .visit-row__side {
+    justify-content: flex-start;
+  }
+
+  .visit-row:has(> .visit-row__photo-link) .visit-row__side > .visit-row__note,
+  .visit-row:has(> .visit-row__photo-link) .visit-row__side > .muted {
+    text-align: left;
+  }
+
+  .visit-row--adoption {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .visit-row--adoption > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .visit-row--adoption > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .visit-row--adoption > :nth-child(4) {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .visit-row--adoption > .visit-row__side:empty {
+    display: none;
+  }
+}
+
+/* T-56: on tablets the filter bar is a 2 × 2 grid with thin dividers, instead of a pill that breaks in two. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .search-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    border-radius: var(--radius-xl);
+  }
+
+  .search-bar > .search-bar__segment,
+  .search-bar > .search-bar__more {
+    padding-block: var(--space-2);
+    border-top: 0;
+    border-left: 0;
+  }
+
+  .search-bar > :nth-child(even) {
+    border-left: 1px solid var(--color-border);
+  }
+
+  .search-bar > :nth-child(n + 3) {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .search-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-bar-row > .gallery-count {
+    margin-left: auto;
+  }
+}
+
+/* T-56 · lote 3, the shelter's screens on phones. */
+@media (max-width: 640px) {
+  /* The page's main action goes under its title instead of squeezing it. */
+  .page-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  /* My pets: photo at the left; name and status on top, the requests (or the missing-photo warning) below. */
+  .pet-row--thumb {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .pet-row--thumb > :nth-child(1) {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .pet-row--thumb > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pet-row--thumb > :nth-child(3) {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .pet-row--thumb > :nth-child(4) {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  /* Inbox · adoptions to decide: photo, name and candidates, the oldest request, then the button. */
+  .inbox-decide {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .inbox-decide > :nth-child(1) {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .inbox-decide > :nth-child(4) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  /* Inbox · visits and approved adoptions: one block under the other, the actions last. */
+  .inbox-row,
+  .visit-row--inbox {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .inbox-row .slot-card__actions,
+  .visit-row--inbox .slot-card__actions {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  /* The deadline or status badge stays a pill, not a full-width band; an empty note takes no room. */
+  .inbox-row > :nth-child(2) {
+    justify-self: start;
+  }
+
+  .inbox-row > :empty {
+    display: none;
+  }
+
+  /* Candidates: getting to know them, then the decision, each across the card. */
+  .candidate__bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .candidate__know,
+  .candidate__actions {
+    margin-left: 0;
+  }
+
+  .candidate__actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* T-56: on tablets the four counters form a 2 × 2 board (not 3 + 1), and a candidate's name keeps its width. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .inbox-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .candidate__who {
+    flex: 1 1 280px;
+  }
+}
+
+/* T-56 · lote 4, admin, access screens and landing on phones. */
+@media (max-width: 640px) {
+  /*
+   * Landing: the sticky header fits one row (logo and name, "Iniciar sesión", "Crear cuenta").
+   * "¿Eres una protectora?" gives way: "Crear cuenta" leads to the same choice of account.
+   */
+  .public-page__header {
+    flex-wrap: nowrap;
+    padding-block: var(--space-3);
+  }
+
+  .public-page__header .brand__tagline,
+  .public-page__shelter-link {
+    display: none;
+  }
+
+  .public-page__actions {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    width: auto;
+  }
+
+  .public-page__actions .button {
+    min-height: 40px;
+    padding-inline: var(--space-3);
+    white-space: nowrap;
+  }
+
+  /* Access screens: less edge around the card and inside it, so the fields keep their width. */
+  .auth-page {
+    padding-inline: var(--space-4);
+  }
+
+  .auth-page__header {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .auth-card {
+    padding: var(--space-8) var(--space-5) var(--space-6);
+  }
+
+  /*
+   * Tabs: a little smaller so the four of incidents fit at 375 px; if a row still does not fit, it
+   * slides inside itself (scroll bar visible), never the page. The padding leaves room for the focus
+   * ring, which the scrolling box would clip.
+   */
+  .tabs {
+    gap: var(--space-4);
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-2) var(--space-2) 0;
+    overflow-x: auto;
+  }
+
+  .tabs__tab,
+  button.tabs__tab {
+    flex: none;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .tabs__tab:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* Tables keep their columns readable and slide inside their box (T-56: own horizontal scroll). */
+  .table-scroll .table {
+    min-width: 640px;
+  }
+}
+
+/* T-56: on the narrowest phones the landing header keeps the logo; the name stays for screen readers. */
+@media (max-width: 400px) {
+  .public-page__header {
+    gap: var(--space-3);
+  }
+
+  /* No gap left for the hidden name, or the row overflows at 320 px (1.4.10, reflow). */
+  .public-page__header .brand {
+    gap: 0;
+  }
+
+  .public-page__header .brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

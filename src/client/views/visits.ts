@@ -78,7 +78,7 @@ function adoptionList(adoptions: AdopterAdoptionsResponse["adoptions"], onCancel
       }
       return h(
         "article",
-        { class: "card visit-row" },
+        { class: "card visit-row visit-row--adoption" },
         h("div", {}, h("a", { href: `/mascotas/${String(adoption.petId)}` }, h("strong", {}, adoption.petName)), h("p", { class: "muted" }, shelterName(adoption.shelterName, adoption.shelterLogoUrl))),
         h("div", {}, h("p", { class: "muted" }, `Solicitada el ${DATE.format(new Date(adoption.requestedAt))}`)),
         statusBadge("adoption", adoption.status, ADOPTION_STATUS_LABELS[adoption.status] ?? adoption.status),

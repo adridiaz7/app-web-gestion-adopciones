@@ -101,7 +101,14 @@ function conversationPanel(id: number, first: ConversationMessagesResponse, adop
   const panel = h(
     "section",
     { class: "chat-thread" },
-    h("header", { class: "chat-thread__header" }, otherAvatar(first.conversation.otherName, first.conversation.shelterLogoUrl, adopter), h("strong", {}, first.conversation.otherName)),
+    h(
+      "header",
+      { class: "chat-thread__header" },
+      // T-56: on phones the thread fills the screen, so it has its own way back to the list.
+      h("a", { class: "chat-thread__back", href: "/mensajes", "aria-label": "Volver a las conversaciones" }, icon("arrowLeft", 20)),
+      otherAvatar(first.conversation.otherName, first.conversation.shelterLogoUrl, adopter),
+      h("strong", {}, first.conversation.otherName),
+    ),
     first.conversation.notice ? notice("warning", first.conversation.notice) : null,
     list,
     message,
@@ -217,10 +224,19 @@ export async function renderMessages(root: HTMLElement): Promise<void> {
       try {
         right = conversationPanel(selected, await getMessages(selected), user.role === "ADOPTER");
       } catch (error) {
-        right = h("div", { class: "chat-thread chat-thread--empty" }, notice("error", errorText(error, "No se ha podido abrir la conversación.")));
+        right = h(
+          "div",
+          { class: "chat-thread chat-thread--empty" },
+          // T-56: on phones the list is hidden while a conversation is open, so the error keeps the way back.
+          h("a", { class: "chat-thread__back", href: "/mensajes", "aria-label": "Volver a las conversaciones" }, icon("arrowLeft", 20)),
+          notice("error", errorText(error, "No se ha podido abrir la conversación.")),
+        );
       }
     }
-    content = h("div", { class: "card chat" }, listPanel, right);
+    // T-56: on phones only one side shows: the list, or the conversation once one is open.
+    // With no conversation at all, the thread side carries the explanation and the way to start one.
+    const state = selected ? " chat--open" : conversations.length === 0 ? " chat--empty" : "";
+    content = h("div", { class: `card chat${state}` }, listPanel, right);
   } catch (error) {
     content = notice("error", errorText(error, "No se han podido cargar tus conversaciones."));
   }

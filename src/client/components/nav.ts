@@ -26,6 +26,18 @@ export function navFor(role: SessionUser["role"]): NavItem[] {
   }
 }
 
+/** T-56: at most this many tabs fit in the bottom bar of a 375 px phone. */
+const TAB_BAR_MAX = 5;
+
+/**
+ * T-56: the sections of the bottom tab bar (phones and tablets). If they do not all fit, the bar
+ * shows the first ones and a «Más» tab that holds the rest.
+ */
+export function tabBarFor(items: NavItem[]): { tabs: NavItem[]; more: NavItem[] } {
+  if (items.length <= TAB_BAR_MAX) return { tabs: items, more: [] };
+  return { tabs: items.slice(0, TAB_BAR_MAX - 1), more: items.slice(TAB_BAR_MAX - 1) };
+}
+
 /** T-47 (5): the icon of each section of the sidebar, by its address. */
 const NAV_ICONS: Record<string, IconName> = {
   "/inicio": "home",
