@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T12:00:00+01:00",
+  "generatedAt": "2026-12-08T12:00:00+01:00",
   "title": "Design System: Lagun",
   "extensions": {
     "colorMeta": {
@@ -123,8 +123,16 @@
     ],
     "breakpoints": [
       {
-        "name": "single-column",
+        "name": "no-sidebar",
         "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "narrow-phone",
+        "value": "400px"
       }
     ]
   },
@@ -181,9 +189,17 @@
       "name": "Sidebar Navigation",
       "kind": "nav",
       "refersTo": "sidebar",
-      "description": "Barra lateral sobre Avena con enlaces en píldora.",
+      "description": "Barra lateral sobre Avena con enlaces en píldora (solo por encima de 900 px).",
       "html": "<nav class=\"ds-side\"><a href=\"#\" aria-current=\"page\">Explorar</a><a href=\"#\">Favoritos</a><a href=\"#\">Visitas</a></nav>",
       "css": ".ds-side { display:flex; flex-direction:column; gap:4px; width:260px; padding:24px 16px; background:#F9F3EB; border-right:1px solid #EDE4D9; font:500 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif; } .ds-side a { padding:8px 16px; border:1px solid transparent; border-radius:999px; color:#1D1A16; text-decoration:none; } .ds-side a:hover { background:#FBECDA; } .ds-side a[aria-current=page] { border-color:#D8964B; background:#F1B873; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tabbar",
+      "description": "Navegación móvil (900 px o menos): barra fija abajo con el icono en una píldora de 56 × 32 px; la activa en Albaricoque con borde tostado. Máximo cinco pestañas; la quinta puede ser «Más».",
+      "html": "<nav class=\"ds-tabbar\"><a href=\"#\" aria-current=\"page\"><span class=\"ds-tabbar__icon\">●</span>Inicio</a><a href=\"#\"><span class=\"ds-tabbar__icon\">●</span>Explorar</a><a href=\"#\"><span class=\"ds-tabbar__icon\">●</span>Favoritos</a><a href=\"#\"><span class=\"ds-tabbar__icon\">●</span>Visitas</a></nav>",
+      "css": ".ds-tabbar { display:flex; justify-content:space-around; height:68px; padding:4px 8px; background:#F9F3EB; border-top:1px solid #EDE4D9; font:600 12px 'Atkinson Hyperlegible Next',system-ui,sans-serif; } .ds-tabbar a { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:56px; color:#1D1A16; text-decoration:none; } .ds-tabbar__icon { display:grid; place-items:center; width:56px; height:32px; border:1px solid transparent; border-radius:999px; } .ds-tabbar a:hover .ds-tabbar__icon { background:#FBECDA; } .ds-tabbar a[aria-current=page] .ds-tabbar__icon { border-color:#D8964B; background:#F1B873; } .ds-tabbar a:focus-visible { outline:3px solid #1F5CB2; outline-offset:2px; }"
     },
     {
       "name": "Pet Card",
@@ -246,6 +262,11 @@
         "name": "The Warm Shadow Rule",
         "body": "Nunca sombras negras ni grises: siempre el marrón tintado de la escala.",
         "section": "elevation"
+      },
+      {
+        "name": "The One Screen Chat Rule",
+        "body": "En el móvil, una conversación abierta ocupa toda la pantalla bajo la barra superior: sin tarjeta, con la cabecera (volver, avatar y nombre) y la barra de escribir fijas, y solo se desplazan los mensajes. La barra de pestañas se aparta mientras tanto.",
+        "section": "layout"
       }
     ],
     "dos": [

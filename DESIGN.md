@@ -160,6 +160,14 @@ components:
     backgroundColor: "{colors.primary-apricot}"
     textColor: "{colors.text-ink}"
     rounded: "{rounded.full}"
+  tabbar:
+    backgroundColor: "{colors.surface-oat}"
+    height: "68px"
+  tabbar-icon-active:
+    backgroundColor: "{colors.primary-apricot}"
+    textColor: "{colors.text-ink}"
+    rounded: "{rounded.full}"
+    size: "56px"
   swipe-card:
     backgroundColor: "{colors.surface-white}"
     rounded: "{rounded.2xl}"
@@ -176,7 +184,7 @@ components:
 
 Lagun es el sitio donde una protectora y un adoptante se sientan a conocerse antes de que una mascota cambie de casa. Esa entrevista no ocurre en un despacho, sino en la mesa de una cocina: hay orden y cada paso está claro, pero también luz cálida y alguien que te hace sentir bienvenido. Las dos partes tienen que confiar en lo que ven: cada paso del proceso (visita, solicitud, entrega) se muestra con claridad, y el estado de cada cosa se lee de un vistazo. La calidez no está solo en los detalles (neutros tintados de naranja, sombras marrones, esquinas suaves): las fotos de las mascotas son protagonistas, los textos acompañan en tuteo y los momentos sin contenido (estados vacíos, esperas, confirmaciones) se tratan con cariño, sin caer en lo infantil.
 
-La densidad es de aplicación de escritorio: barra lateral fija, contenido amplio y tipografía Atkinson Hyperlegible Next a 14 px. El color de marca se usa con contención: un solo botón naranja por pantalla, el azul para lo seleccionado o disponible, y los colores semánticos solo para mensajes y estados. El tacto es amable: botones en píldora, tarjetas redondeadas y campos con bordes claros.
+La densidad es de aplicación de escritorio: barra lateral fija, contenido amplio y tipografía Atkinson Hyperlegible Next a 14 px. En el móvil la misma interfaz se recoge sin cambiar de carácter: barra superior, pestañas abajo y el contenido a todo el ancho. El color de marca se usa con contención: un solo botón naranja por pantalla, el azul para lo seleccionado o disponible, y los colores semánticos solo para mensajes y estados. El tacto es amable: botones en píldora, tarjetas redondeadas y campos con bordes claros.
 
 Rechazos confirmados: el **look genérico de SaaS** (degradados morados, rejillas de tarjetas idénticas, frases de marketing vacías) y los **emojis como iconos**.
 
@@ -251,10 +259,16 @@ Cuatro familias con la misma estructura: fondo `-wash`, borde `-line`, icono o f
 
 Aplicación de escritorio (RN-185) con una rejilla de dos columnas: barra lateral fija de 260 px y contenido con márgenes amplios (40 px arriba, 48 px a los lados). Las pantallas de acceso usan un diseño propio centrado, con márgenes laterales de 56 px.
 
-Todo el espaciado es múltiplo de 4 (de 4 a 56 px). Las rejillas de tarjetas usan `auto-fill`: mascotas con un mínimo de 220 px y protectoras en el panel del admin con un mínimo de 340 px, siempre con 16 px de separación. Hoy el único punto de corte es 900 px, donde las vistas de dos columnas (por ejemplo, el perfil) pasan a una.
+Todo el espaciado es múltiplo de 4 (de 4 a 56 px). Las rejillas de tarjetas usan `auto-fill`: mascotas con un mínimo de 220 px y protectoras en el panel del admin con un mínimo de 340 px, siempre con 16 px de separación. Los puntos de corte son tres: 900 px (sin barra lateral), 640 px (móvil) y 400 px (móviles muy estrechos).
 
-**Responsive (RN-213, tarea T-56):** el escritorio es el diseño principal, pero la interfaz se adapta a tablet y móvil desde 375 px, con las mismas funciones y sin desplazamiento horizontal de la página. Por debajo de 900 px, la barra lateral pasa a una barra superior con un botón de menú, los márgenes se reducen dentro de la escala de 4 px y las vistas de dos columnas pasan a una. Se comprueba a 375, 768 y 1280 px.
+**Responsive (RN-213, tarea T-56, cerrada el 08/12/2026):** el escritorio es el diseño principal, pero la interfaz se adapta a tablet y móvil desde 375 px (se comprobó también a 320 px), con las mismas funciones y sin desplazamiento horizontal de la página. Se verifica a 320, 375, 768 y 1280 px.
+- **Por debajo de 900 px** desaparece la barra lateral. Arriba queda una barra superior fija de 64 px (marca, campana y botón de cuenta) y abajo una barra de pestañas de 68 px (ver Navigation). El margen lateral baja a 24 px y, con 640 px o menos, a 16 px; el contenido deja sitio a la barra inferior y al área segura del dispositivo.
+- **De 641 a 900 px (tablet)** las rejillas de dos columnas se mantienen cuando caben: el perfil de mascota sigue en dos columnas, los cuatro contadores de la bandeja forman un 2 × 2 y la barra de búsqueda se ordena en dos filas.
+- **Con 640 px o menos (móvil)** todo va en una columna. Los títulos grandes bajan de 40 a 34 px, la barra de búsqueda se apila con sus filtros plegados bajo «Más filtros», y las filas de listas se reordenan en bloques (foto, nombre y estado arriba; acción abajo) en lugar de columnas.
+- **Pestañas de sección (`.tabs`)**: 15 px en móvil y, si no caben, se desplazan dentro de su fila, nunca la página. Las tablas (la auditoría del administrador) mantienen un ancho mínimo y se desplazan dentro de su caja.
+- **Objetivos táctiles**: 44 px como mínimo en los botones de la navegación móvil.
 
+**The One Screen Chat Rule.** En el móvil, una conversación abierta ocupa toda la pantalla bajo la barra superior: sin tarjeta, con la cabecera (volver, avatar y nombre) y la barra de escribir fijas, y solo se desplazan los mensajes. La barra de pestañas se aparta mientras tanto.
 **The Multiple of Four Rule.** Ningún margen ni separación fuera de la escala de 4 px.
 
 ## Elevation & Depth
@@ -309,7 +323,9 @@ Son píldoras con texto en Label y relleno de 4 × 8 px. Todas siguen el mismo p
 Icono SVG en `-deep` sobre una baldosa `-line` de 32 px (radio 8 px), título en seminegrita (`-deep`) y texto en Tinta, sobre fondo `-wash` sin borde. Radio de 14 px. Elegido por el responsable el 29/11/2026 (G5) entre tres variantes, en lugar de la franja izquierda de 4 px.
 
 ### Navigation
-- **Sidebar:** columna de 260 px sobre Avena, con un borde derecho Lino. Arriba la marca, en el centro los enlaces en píldora (peso 500) y abajo la cuenta.
+- **Sidebar (más de 900 px):** columna de 260 px sobre Avena, con un borde derecho Lino. Arriba la marca, en el centro los enlaces en píldora (peso 500) y abajo la cuenta.
+- **Barra superior (900 px o menos):** fija, de 64 px sobre Avena, con la marca a la izquierda, la campana y el botón de cuenta (avatar redondo de 44 px con Velo albaricoque y borde tostado). El botón abre un menú flotante con la ficha de la cuenta y «Cerrar sesión».
+- **Barra de pestañas (900 px o menos):** fija abajo, de 68 px, sobre Avena con borde superior Lino. Cada pestaña lleva el icono dentro de una píldora de 56 × 32 px y debajo la etiqueta de 12 px en seminegrita. La activa (`aria-current`) pinta la píldora en Albaricoque con borde tostado. Máximo cinco pestañas: si hay más, cuatro y una quinta «Más» (tres puntos) que abre una hoja inferior con el resto. Se aparta mientras se escribe en un campo, para no quedar sobre el teclado.
 - **States:** en hover, Velo albaricoque. El enlace activo (`aria-current="page"`) va en Albaricoque con borde tostado.
 - **Tabs:** texto en Corteza sobre una línea inferior Lino. La pestaña activa pasa a Tinta en seminegrita, con un subrayado de 2 px en Albaricoque tostado.
 
@@ -333,12 +349,7 @@ Es el componente distintivo de la app. Una tarjeta de 340 px con foto 3:4, radio
 - **Don't** caer en el look genérico de SaaS: degradados morados, rejillas de tarjetas idénticas sin jerarquía y frases de marketing vacías.
 - **Don't** usar sombras negras o grises, ni texto más claro que Corteza.
 
-## Desviaciones observadas en el código (27/11/2026)
+## Desviaciones observadas en el código (revisadas el 08/12/2026)
 
-No forman parte del sistema. Se anotan para el pulido (T-47):
-- `.card` usa radio de 20 px y sombra Flotante en reposo. El sistema pide 14 px y sombra Reposo o ninguna para las tarjetas, así que las tarjetas de mascota heredan una sombra muy marcada.
-- `.tabs` está definido dos veces en `base.css` (líneas ~556 y ~1076). La segunda versión, con subrayado, anula la primera, que iba en píldora.
-- El foco de los chips usa un contorno de 2 px Albaricoque tostado en lugar del anillo global de 3 px Cielo profundo.
-- Los chips seleccionados van en Albaricoque (`base.css` ≈1236). El sistema pide Velo cielo con borde Cielo profundo (`design-system.md`, `--color-accent-soft`).
+No forman parte del sistema. El pulido T-47 resolvió la mayoría de las anotadas el 27/11: tarjetas con radio de 14 px y sombra de reposo propia (`shadow-card`), `.tabs` definida una sola vez, foco de los chips con el anillo de 3 px, chips seleccionados en Velo cielo y la foto vacía sin emoji. Queda una:
 - `.button:disabled` usa el primitivo `var(--neutral-300)` en lugar de un rol.
-- La foto vacía de la tarjeta de mascota usa el emoji 🐾 a 40 px (`gallery.ts`, `favorites.ts`, `discover.ts`). Choca con el rechazo de emojis como iconos.
