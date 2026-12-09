@@ -1,9 +1,14 @@
 {
   "files": {
+    "tests/integration/account-credentials-security.test.ts": {
+      "feature": "T-65 Seguridad al cambiar credenciales (CU-49, RN-214 a RN-217)",
+      "sha256": "8ad05e4d675d8304991fcba7366803ec4d1effbeb16b70bddb5c7a3dcdd52ea8",
+      "lockedAt": "2026-12-09T20:27:14.192Z"
+    },
     "tests/integration/account-credentials.test.ts": {
-      "feature": "T-43 Cambiar el email o la contrasena con la sesion iniciada",
-      "sha256": "e9bb6a91fcb44449f9f7bc1afdefdfc068d1764423a99825b86fbecb23c31441",
-      "lockedAt": "2026-11-26T23:22:16.080Z"
+      "feature": "T-65 Seguridad al cambiar credenciales (CU-49, RN-214 a RN-217)",
+      "sha256": "f72ff103c1f43be2c30522b568d71a87c7501d8d21eb0cc5452e3636ef98741c",
+      "lockedAt": "2026-12-09T20:27:14.192Z"
     },
     "tests/integration/account-deletion-logo.test.ts": {
       "feature": "T-54 Ajustes de la revision del 26/11/2026",
@@ -42,8 +47,8 @@
     },
     "tests/integration/admin-readable-audit.test.ts": {
       "feature": "T-59 Datos del admin legibles",
-      "sha256": "b4f6bea5716461be3753888e836c5ff2b20d62c662db064694264827ab9428fc",
-      "lockedAt": "2026-11-29T01:17:20.557Z"
+      "sha256": "51ae3ff4be503eb16a81e4ef4c0309371a436a0ca920fffd40c9ee88a38046e5",
+      "lockedAt": "2026-12-09T20:27:14.036Z"
     },
     "tests/integration/admin-readable-incidents.test.ts": {
       "feature": "T-59 Datos del admin legibles",
@@ -560,6 +565,11 @@
       "sha256": "877ae1f94df715124554bcc28f7fc7ef6ccb9b1153710370435badf1b601f10b",
       "lockedAt": "2026-11-26T08:56:23.444Z"
     },
+    "tests/unit/config-email-change.test.ts": {
+      "feature": "T-65 Seguridad al cambiar credenciales (CU-49, RN-214 a RN-217)",
+      "sha256": "f5f27c605545b7be410ee419b01fa46c3cbfcd4c4bd891a343e9dfa15b35fe38",
+      "lockedAt": "2026-12-09T20:27:14.192Z"
+    },
     "tests/unit/config.test.ts": {
       "feature": "T-01 Esqueleto",
       "sha256": "e67ae09bd3022306dd5bc430d71f313b6f75287b7bbc94eca004af88557e1927",
@@ -657,6 +667,18 @@
       "action": "relock",
       "file": "tests/integration/shelter-search.test.ts",
       "reason": "T-63: RN-187 ampliada, el visitante ve las tarjetas de protectoras; el test pasa de exigir 401 a comprobar las tarjetas. Aprobado por el responsable (Adrián) el 30/11/2026"
+    },
+    {
+      "date": "2026-12-09T18:43:55.442Z",
+      "action": "unlock",
+      "file": "tests/integration/account-credentials.test.ts",
+      "reason": "T-65: añadir la contraseña actual a las llamadas de cambio de email y simular los 5 min de espera en el test del enlace anulado (RN nuevas de CU-49). Aprobado por el responsable el 9/12/2026."
+    },
+    {
+      "date": "2026-12-09T20:27:14.036Z",
+      "action": "relock",
+      "file": "tests/integration/admin-readable-audit.test.ts",
+      "reason": "Limpieza afterEach de la especie Hurón y la raza Albino que el test dejaba en el catálogo y rompía admin-catalogues, test-helpers y pet-profile según el orden; aprobado por el responsable (Adrián) el 9/12/2026"
     }
   ]
 }

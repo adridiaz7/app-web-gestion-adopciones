@@ -940,6 +940,7 @@ export interface ChangePasswordRequest {
 
 /** CU-49 · POST /api/auth/change-email */
 export interface ChangeEmailRequest {
+  currentPassword: string;
   newEmail: string;
 }
 

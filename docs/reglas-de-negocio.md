@@ -77,6 +77,9 @@
 | RN-182 | Si alguien intenta registrarse con un email que ya tiene cuenta, se envía al dueño de la cuenta (si no está eliminada ni suspendida) un **aviso** ("alguien ha intentado registrarse con tu email") con el enlace para recuperar la contraseña, como máximo **uno cada 5 minutos** por cuenta. La respuesta del registro es la misma que con un email nuevo. |
 | RN-183 | El enlace para restablecer la contraseña se envía también a cuentas **sin verificar** (no eliminadas ni suspendidas). Fijar la contraseña con ese enlace **verifica el email**, porque demuestra que el email es de quien lo usa. Así, si alguien registra el email de otra persona y no lo verifica, la dueña real puede recuperar la cuenta y la contraseña del intruso deja de valer. |
 | RN-211 | Al **restablecer la contraseña** se **cierran todas las sesiones abiertas** de esa cuenta: si alguien conocía la contraseña anterior, pierde el acceso. |
+| RN-214 | Al **cambiar la contraseña con la sesión iniciada** (CU-49) se **cierran todas las demás sesiones** de la cuenta y se mantiene la actual. Es lo mismo que hace el restablecimiento (RN-211), pero sin echar a quien acaba de hacer el cambio. |
+| RN-215 | **Cambiar el email** (CU-49) exige escribir la **contraseña actual**, igual que cambiar la contraseña. Si no es correcta, se responde con un error y no se envía nada. Los fallos no cuentan para el límite de RN-179. |
+| RN-216 | Se puede pedir el **enlace de confirmación del email nuevo como máximo cada 5 minutos** por cuenta. Si hay un enlace reciente, la respuesta es la misma y no se envía nada (como en RN-181). Al crear uno, el anterior sin usar deja de valer. |
 
 ### Eliminación de cuenta
 
@@ -472,6 +475,7 @@ El administrador es el usuario que **vela porque todo funcione bien y mantiene l
 | RN-208 | Se guarda un **registro de auditoría** con quién hizo cada acción relevante, cuándo y qué valores cambiaron. Se registran: <br>• **acciones del administrador**: validar, rechazar o revocar protectoras, suspender y reactivar cuentas, retirar mascotas, corregir asistencias, gestionar incidencias y catálogos; <br>• **ediciones** de fichas de mascotas y de perfiles (valores anteriores y nuevos); <br>• **cambios de estado importantes**: de mascotas, visitas, adopciones y bloqueos; <br>• **eventos de seguridad**: inicios de sesión fallidos, cambios y restablecimientos de contraseña, cambios de email y eliminación de cuentas. <br>No se registran las lecturas ni los mensajes del chat. |
 | RN-209 | El registro de auditoría **solo admite inserciones**: no se edita ni se borra. Nunca guarda contraseñas, hashes ni tokens. Lo puede consultar el administrador. |
 | RN-210 | Al **eliminar una cuenta** (RN-11), se anonimizan también los datos personales que aparezcan en sus entradas del registro de auditoría. Es la única modificación permitida sobre el registro. |
+| RN-217 | Los **cambios de contraseña y de email** (CU-49) se registran en la auditoría (`PASSWORD_CHANGED`, `EMAIL_CHANGED`) dentro de la misma transacción que la acción. Siguiendo RN-209, **no se guardan** contraseñas, hashes, tokens ni las direcciones de email, así que RN-210 no tiene nada que anonimizar en ellas. |
 
 ---
 
@@ -504,6 +508,7 @@ Estos valores no se escriben fijos en el código: van en la **configuración del
 | Espera para pedir otro enlace de verificación | 5 min | RN-180 |
 | Espera para pedir otro enlace de restablecimiento de contraseña | 5 min | RN-181 |
 | Espera entre avisos de cuenta existente | 5 min | RN-182 |
+| Espera para pedir otro enlace de cambio de email | 5 min | RN-216 |
 
 ---
 

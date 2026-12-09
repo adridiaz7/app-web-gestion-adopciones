@@ -132,10 +132,11 @@ El nombre y el CIF de la protectora no se pueden modificar, porque son los datos
 
 **Actor:** Adoptante, Protectora
 
-**Objetivo:** Con la sesión iniciada, cambiar la contraseña (indicando la actual) o el email de acceso. El email nuevo debe verificarse con un enlace antes de sustituir al anterior, y se avisa del cambio al email anterior.
+**Objetivo:** Con la sesión iniciada, cambiar la contraseña (indicando la actual) o el email de acceso (indicando también la contraseña actual, RN-215). El email nuevo debe verificarse con un enlace antes de sustituir al anterior, y se avisa del cambio al email anterior. Al cambiar la contraseña se cierran las demás sesiones de la cuenta (RN-214); los enlaces de confirmación se pueden pedir cada 5 minutos como máximo (RN-216); ambos cambios quedan en la auditoría (RN-217).
 
 **Excepciones:**
-- La contraseña actual no es correcta.
+- La contraseña actual no es correcta (al cambiar la contraseña o el email).
+- Se pide otro enlace de confirmación antes de que pasen 5 minutos (se responde igual y no se envía nada).
 - La contraseña nueva no cumple la longitud exigida.
 - El email nuevo ya está registrado (se responde igual que si estuviera libre).
 - El enlace de verificación del email nuevo no es válido o ha caducado.

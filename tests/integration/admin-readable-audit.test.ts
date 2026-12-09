@@ -1,5 +1,5 @@
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/server/app.js";
 import { getPool } from "../../src/server/db/pool.js";
 import { hashPassword } from "../../src/server/services/passwords.js";
@@ -39,6 +39,12 @@ beforeEach(async () => {
   cookie = await sessionCookie(admin.id);
   shelter = await createShelter({ name: "Can Solo" });
   adopter = await createAdopter({ firstName: "Ane", lastName: "Etxeberria" });
+});
+
+/** The catalogues survive truncateAll (they come with the schema), so remove the species and breed added below. */
+afterEach(async () => {
+  await getPool().query(`DELETE FROM "Breed" WHERE species_id IN (SELECT id FROM "Species" WHERE name = 'Hurón')`);
+  await getPool().query(`DELETE FROM "Species" WHERE name = 'Hurón'`);
 });
 
 describe("T-59 CU-43 readable audit log", () => {

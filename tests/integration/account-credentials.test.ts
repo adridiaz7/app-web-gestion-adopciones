@@ -95,7 +95,7 @@ describe("T-43 CU-49 change the email", () => {
   };
 
   it("CU-49, RN-177: sends a link to the new email; the email only changes when it is opened", async () => {
-    const res = await changeEmail({ newEmail: " Nueva@Example.test " });
+    const res = await changeEmail({ currentPassword: PASSWORD, newEmail: " Nueva@Example.test " });
 
     expect(res.status).toBe(202);
     expect(res.body).toEqual({ message: EMAIL_SENT });
@@ -108,7 +108,7 @@ describe("T-43 CU-49 change the email", () => {
   });
 
   it("CU-49, RN-208: opening the link changes the email, tells the old address and audits it", async () => {
-    await changeEmail({ newEmail: "nueva@example.test" });
+    await changeEmail({ currentPassword: PASSWORD, newEmail: "nueva@example.test" });
     const token = linkToken();
 
     const res = await confirmEmail(token);
@@ -126,7 +126,7 @@ describe("T-43 CU-49 change the email", () => {
   it("CU-49: an email already registered gets the same answer, and no link is sent", async () => {
     await createShelter({ email: "ocupado@example.test" });
 
-    const res = await changeEmail({ newEmail: "ocupado@example.test" });
+    const res = await changeEmail({ currentPassword: PASSWORD, newEmail: "ocupado@example.test" });
 
     expect(res.status).toBe(202);
     expect(res.body).toEqual({ message: EMAIL_SENT });
@@ -136,7 +136,7 @@ describe("T-43 CU-49 change the email", () => {
   });
 
   it("CU-49: rejects an email with an invalid format", async () => {
-    const res = await changeEmail({ newEmail: "no-es-un-email" });
+    const res = await changeEmail({ currentPassword: PASSWORD, newEmail: "no-es-un-email" });
 
     expect(res.status).toBe(400);
     expect(printedEmails()).toBe("");
@@ -145,7 +145,7 @@ describe("T-43 CU-49 change the email", () => {
   it("CU-49: an unknown, used or expired link is not valid", async () => {
     expect((await confirmEmail("no-existe")).body).toEqual({ error: INVALID_LINK });
 
-    await changeEmail({ newEmail: "nueva@example.test" });
+    await changeEmail({ currentPassword: PASSWORD, newEmail: "nueva@example.test" });
     const token = linkToken();
     await getPool().query(`UPDATE "Email_token" SET expires_at = now() - interval '1 second' WHERE purpose = 'CHANGE_EMAIL'`);
     const expired = await confirmEmail(token);
@@ -161,16 +161,18 @@ describe("T-43 CU-49 change the email", () => {
   });
 
   it("CU-49: a new request voids the earlier unused link", async () => {
-    await changeEmail({ newEmail: "primera@example.test" });
+    await changeEmail({ currentPassword: PASSWORD, newEmail: "primera@example.test" });
     const first = linkToken();
-    await changeEmail({ newEmail: "segunda@example.test" });
+    // RN-216: the wait between links has passed.
+    await getPool().query(`UPDATE "Email_token" SET created_at = now() - interval '10 minutes' WHERE purpose = 'CHANGE_EMAIL'`);
+    await changeEmail({ currentPassword: PASSWORD, newEmail: "segunda@example.test" });
 
     expect((await confirmEmail(first)).body).toEqual({ error: INVALID_LINK });
     expect((await user(adopter.id)).email).toBe("ane@example.test");
   });
 
   it("CU-49: the link is not valid if the new email was registered in the meantime", async () => {
-    await changeEmail({ newEmail: "nueva@example.test" });
+    await changeEmail({ currentPassword: PASSWORD, newEmail: "nueva@example.test" });
     const token = linkToken();
     await createAdopter({ email: "nueva@example.test" });
 
@@ -182,9 +184,9 @@ describe("T-43 CU-49 change the email", () => {
   });
 
   it("CU-49: a session is required, and the administrator is not an actor", async () => {
-    expect((await changeEmail({ newEmail: "nueva@example.test" }, null)).status).toBe(401);
+    expect((await changeEmail({ currentPassword: PASSWORD, newEmail: "nueva@example.test" }, null)).status).toBe(401);
     const admin = await createAdmin();
-    expect((await changeEmail({ newEmail: "nueva@example.test" }, await sessionCookie(admin.id))).status).toBe(403);
+    expect((await changeEmail({ currentPassword: PASSWORD, newEmail: "nueva@example.test" }, await sessionCookie(admin.id))).status).toBe(403);
     expect(printedEmails()).toBe("");
   });
 });

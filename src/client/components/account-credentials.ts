@@ -30,7 +30,7 @@ export function credentialsSection(email: string): HTMLElement {
   onSubmit(passwordForm, async () => {
     await changePassword({ currentPassword: textValue(passwordForm, "currentPassword"), newPassword: textValue(passwordForm, "newPassword") });
     passwordForm.reset();
-    showResult(passwordForm, "Tu contraseña se ha cambiado.");
+    showResult(passwordForm, "Tu contraseña se ha cambiado. Hemos cerrado la sesión en tus otros dispositivos.");
   });
 
   const emailForm = h(
@@ -39,10 +39,11 @@ export function credentialsSection(email: string): HTMLElement {
     h("h2", { class: "account-block__title" }, "Cambiar el email"),
     h("p", { class: "muted" }, `Ahora entras con ${email}. Te enviaremos un enlace al email nuevo para confirmarlo, y avisaremos del cambio a este.`),
     field({ name: "newEmail", label: "Email nuevo", type: "email", autocomplete: "email" }),
+    field({ name: "currentPassword", label: "Contraseña actual", type: "password", autocomplete: "current-password", hint: "La pedimos para asegurarnos de que eres tú." }),
     secondary(submitButton("Enviar el enlace")),
   );
   onSubmit(emailForm, async () => {
-    const { message } = await changeEmail({ newEmail: textValue(emailForm, "newEmail") });
+    const { message } = await changeEmail({ currentPassword: textValue(emailForm, "currentPassword"), newEmail: textValue(emailForm, "newEmail") });
     emailForm.reset();
     showResult(emailForm, message);
   });

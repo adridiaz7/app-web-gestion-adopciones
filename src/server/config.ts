@@ -53,6 +53,7 @@ const envSchema = z
     VERIFICATION_RESEND_WAIT_MINUTES: positiveInt(5), // RN-180
     PASSWORD_RESET_RESEND_WAIT_MINUTES: positiveInt(5), // RN-181
     EXISTING_ACCOUNT_NOTICE_WAIT_MINUTES: positiveInt(5), // RN-182
+    EMAIL_CHANGE_RESEND_WAIT_MINUTES: positiveInt(5), // RN-216
   })
   // RN-176: the session is renewed when less than the margin remains, so the margin must be shorter.
   .refine((env) => env.SESSION_RENEWAL_MARGIN_DAYS < env.SESSION_DURATION_DAYS, {
@@ -70,6 +71,8 @@ function toConfig(env: Env) {
     appUrl: (env.APP_URL ?? `http://localhost:${String(env.PORT)}`).replace(/\/+$/, ""),
     uploadsDir: resolve(env.UPLOADS_DIR ?? fileURLToPath(new URL("../../uploads", import.meta.url))),
     maxPhotoSizeMb: env.MAX_PHOTO_SIZE_MB,
+    /** RN-216: outside `rules` because the client has no use for it. */
+    emailChangeResendWaitMinutes: env.EMAIL_CHANGE_RESEND_WAIT_MINUTES,
     rules: {
       visitMinNoticeHours: env.VISIT_MIN_NOTICE_HOURS,
       visitResponseDeadlineHours: env.VISIT_RESPONSE_DEADLINE_HOURS,

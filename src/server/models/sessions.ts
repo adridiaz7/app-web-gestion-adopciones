@@ -57,6 +57,11 @@ export async function deleteSession(db: Db, tokenHash: string): Promise<void> {
   await db.query(`DELETE FROM "Session" WHERE token_hash = $1`, [tokenHash]);
 }
 
+/** RN-214: closes every session of the user except the one with `keepTokenHash`, if any. */
+export async function deleteOtherUserSessions(db: Db, userId: number, keepTokenHash: string | undefined): Promise<void> {
+  await db.query(`DELETE FROM "Session" WHERE user_id = $1 AND token_hash IS DISTINCT FROM $2`, [userId, keepTokenHash ?? null]);
+}
+
 export async function deleteUserSessions(db: Db, userId: number): Promise<void> {
   await db.query(`DELETE FROM "Session" WHERE user_id = $1`, [userId]);
 }

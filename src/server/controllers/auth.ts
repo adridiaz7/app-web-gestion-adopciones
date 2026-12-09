@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { MessageResponse, SessionResponse } from "../../shared/api.js";
 import { UnauthorizedError } from "../errors.js";
 import { clearSessionCookie, readSessionToken, setSessionCookie } from "../middlewares/session.js";
+import { hashToken } from "../services/email-tokens.js";
 import { changePassword, confirmEmailChangeLink, requestEmailChange } from "../services/account-credentials.js";
 import { deleteAccount } from "../services/account-deletion.js";
 import { resendVerification, verifyEmail } from "../services/email-verification.js";
@@ -208,11 +209,15 @@ const changePasswordSchema = z.object({
 export const postChangePassword: RequestHandler = async (req, res) => {
   if (!req.user) throw new UnauthorizedError();
   const { currentPassword, newPassword } = changePasswordSchema.parse(req.body ?? {});
-  await changePassword(req.user.id, currentPassword, newPassword, req.ip);
+  const sessionToken = readSessionToken(req);
+  await changePassword(req.user.id, currentPassword, newPassword, sessionToken && hashToken(sessionToken), req.ip);
   res.status(204).end();
 };
 
-const changeEmailSchema = z.object({ newEmail: emailSchema });
+const changeEmailSchema = z.object({
+  currentPassword: z.string({ error: REQUIRED }).min(1, { error: REQUIRED }).max(256, { error: "La contraseña actual no es correcta." }),
+  newEmail: emailSchema,
+});
 
 /** Same answer whether the new email is free or already registered (CU-49). */
 const EMAIL_LINK_SENT: MessageResponse = { message: "Te hemos enviado un enlace al email nuevo. El cambio se hará cuando lo abras." };
@@ -220,8 +225,8 @@ const EMAIL_LINK_SENT: MessageResponse = { message: "Te hemos enviado un enlace 
 /** CU-49 · POST /api/auth/change-email */
 export const postChangeEmail: RequestHandler = async (req, res) => {
   if (!req.user) throw new UnauthorizedError();
-  const { newEmail } = changeEmailSchema.parse(req.body ?? {});
-  await requestEmailChange(req.user.id, newEmail);
+  const { currentPassword, newEmail } = changeEmailSchema.parse(req.body ?? {});
+  await requestEmailChange(req.user.id, currentPassword, newEmail);
   res.status(202).json(EMAIL_LINK_SENT);
 };
 

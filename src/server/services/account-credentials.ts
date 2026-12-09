@@ -10,7 +10,8 @@ import {
   updateEmail,
   updatePassword,
 } from "../models/account-credentials.js";
-import { markEmailTokenUsed, revokeUnusedEmailTokens } from "../models/email-tokens.js";
+import { emailTokenCreatedWithin, markEmailTokenUsed, revokeUnusedEmailTokens } from "../models/email-tokens.js";
+import { deleteOtherUserSessions } from "../models/sessions.js";
 import { audit } from "./audit.js";
 import { hashToken } from "./email-tokens.js";
 import { sendEmail, type Email } from "./email.js";
@@ -18,15 +19,23 @@ import { hashPassword, verifyPassword } from "./passwords.js";
 
 /**
  * CU-49: changes the password, given the current one. The new one is validated by the
- * controller (RN-175) and stored as an Argon2id hash (RN-08). Audited (RN-208).
+ * controller (RN-175) and stored as an Argon2id hash (RN-08). RN-214: every other session of
+ * the account is closed, and the current one (`keepSessionHash`) stays. Audited (RN-208, RN-217).
  */
-export async function changePassword(userId: number, currentPassword: string, newPassword: string, ip: string | undefined): Promise<void> {
+export async function changePassword(
+  userId: number,
+  currentPassword: string,
+  newPassword: string,
+  keepSessionHash: string | undefined,
+  ip: string | undefined,
+): Promise<void> {
   const newHash = await hashPassword(newPassword);
   await withTransaction(async (client) => {
     const account = await lockCredentials(client, userId);
     if (!account) throw new UnauthorizedError();
     if (!(await verifyPassword(account.passwordHash, currentPassword))) throw new BadRequestError("La contraseña actual no es correcta.");
     await updatePassword(client, userId, newHash);
+    await deleteOtherUserSessions(client, userId, keepSessionHash);
     await audit(client, { actorUserId: userId, action: "PASSWORD_CHANGED", entityType: "App_user", entityId: userId, ...(ip === undefined ? {} : { ipAddress: ip }) });
   });
 }
@@ -52,12 +61,17 @@ function confirmEmailChange(to: string, token: string): Email {
  * CU-49: sends a link to the new email; the email changes only when it is opened. It is
  * valid as long as an email verification link (RN-177), and a new request voids the earlier
  * unused link. An email already registered gets the same answer and no link, so the answer
- * does not reveal which emails have an account (as in RN-182).
+ * does not reveal which emails have an account (as in RN-182). RN-215: it needs the current
+ * password. RN-216: with a link sent less than the configured wait ago, the answer is the same
+ * and nothing is sent (as in RN-181).
  */
-export async function requestEmailChange(userId: number, newEmail: string): Promise<void> {
+export async function requestEmailChange(userId: number, currentPassword: string, newEmail: string): Promise<void> {
   const toSend = await withTransaction(async (client) => {
-    if (!(await lockCredentials(client, userId))) throw new UnauthorizedError();
+    const account = await lockCredentials(client, userId);
+    if (!account) throw new UnauthorizedError();
+    if (!(await verifyPassword(account.passwordHash, currentPassword))) throw new BadRequestError("La contraseña actual no es correcta.");
     if (await emailInUse(client, newEmail)) return null;
+    if (await emailTokenCreatedWithin(client, userId, "CHANGE_EMAIL", getConfig().emailChangeResendWaitMinutes)) return null;
     await revokeUnusedEmailTokens(client, userId, "CHANGE_EMAIL");
     const token = randomBytes(32).toString("base64url");
     await insertChangeEmailToken(client, userId, hashToken(token), newEmail, getConfig().rules.emailVerificationValidityHours * 3600);
