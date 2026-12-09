@@ -316,6 +316,37 @@ export async function selectShelterAdoptions(db: Db, shelterId: number): Promise
   return rows;
 }
 
+/** T-64: a completed or returned adoption of the shelter (its history). */
+export interface ShelterAdoptionHistoryItem {
+  id: number;
+  status: "COMPLETED" | "RETURNED";
+  petId: number;
+  petName: string;
+  /** RN-52: the main photo, if any. */
+  photoUrl: string | null;
+  adopterId: number;
+  adopterName: string;
+  deliveredAt: Date;
+  returnedAt: Date | null;
+  returnReason: string | null;
+}
+
+export async function selectShelterAdoptionHistory(db: Db, shelterId: number): Promise<ShelterAdoptionHistoryItem[]> {
+  const { rows } = await db.query<ShelterAdoptionHistoryItem>(
+    `SELECT ad.id, ad.status, ad.pet_id AS "petId", p.name AS "petName", ph.path AS "photoUrl", ad.adopter_id AS "adopterId",
+            a.first_name || ' ' || a.last_name AS "adopterName", ad.delivered_at AS "deliveredAt",
+            ad.returned_at AS "returnedAt", ad.return_reason AS "returnReason"
+       FROM "Adoption" ad
+       JOIN "Pet"     p ON p.id = ad.pet_id
+       JOIN "Adopter" a ON a.user_id = ad.adopter_id
+       LEFT JOIN "Pet_photo" ph ON ph.pet_id = p.id AND ph.position = 1
+      WHERE p.shelter_id = $1 AND ad.status IN ('COMPLETED', 'RETURNED')
+      ORDER BY ad.delivered_at DESC, ad.id DESC`,
+    [shelterId],
+  );
+  return rows;
+}
+
 /** CU-22, CU-28: a pet of the shelter with adoption requests waiting for a decision. */
 export interface PendingAdoptionsOfPet {
   petId: number;

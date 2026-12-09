@@ -516,6 +516,8 @@ Se registra quién cancela y el motivo. Si la adopción estaba aprobada, la masc
 
 **Objetivo:** Registrar que un adoptante ha devuelto la mascota, con la fecha y el motivo. La mascota vuelve a estar disponible.
 
+**Dónde:** la devolución se registra desde Mis mascotas > Adopciones, en la fila de la adopción entregada.
+
 **Excepciones:**
 - La adopción no está completada.
 

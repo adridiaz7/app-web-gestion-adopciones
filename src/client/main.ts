@@ -17,7 +17,7 @@ import { renderPreferences } from "./views/preferences.js";
 import { renderDiscover } from "./views/discover.js";
 import { renderFavorites } from "./views/favorites.js";
 import { renderShelterProfile, renderShelterSearch } from "./views/shelters.js";
-import { renderMyPets, renderPetForm } from "./views/shelter-pets.js";
+import { renderMyAdoptions, renderMyPets, renderPetForm } from "./views/shelter-pets.js";
 import { renderShelterAdopter } from "./views/shelter-adopter.js";
 import { renderShelterInbox } from "./views/shelter-inbox.js";
 import { renderShelterSlots } from "./views/shelter-slots.js";
@@ -59,6 +59,8 @@ const routes: Route[] = [
   { path: "/incidencias/nueva", render: renderNewIncident },
   { path: "/protectora/mascotas", render: renderMyPets },
   { path: "/protectora/mascotas/nueva", render: renderPetForm },
+  // Before ":id", which would take "adopciones" for a pet.
+  { path: "/protectora/mascotas/adopciones", render: renderMyAdoptions },
   { path: "/protectora/mascotas/:id", render: renderPetForm },
   { path: "/protectora/mascotas/:id/candidatos", render: renderShelterCandidates },
   { path: "/protectora/turnos", render: renderShelterSlots },

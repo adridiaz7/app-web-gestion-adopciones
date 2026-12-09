@@ -7,6 +7,7 @@ import type {
   CandidatesResponse,
   HouseholdResponse,
   RejectAdoptionRequest,
+  ShelterAdoptionHistoryResponse,
   ShelterAdoptionsResponse,
 } from "../../shared/api.js";
 import { apiRequest } from "./client.js";
@@ -33,6 +34,9 @@ export const rejectAdoption = (id: number, body: RejectAdoptionRequest) =>
 
 /** CU-21: the adopter's adoptions. */
 export const listMyAdoptions = () => apiRequest<AdopterAdoptionsResponse>("GET", "/adopter/adoptions");
+
+/** T-64: the shelter's completed and returned adoptions. */
+export const listShelterAdoptionHistory = () => apiRequest<ShelterAdoptionHistoryResponse>("GET", "/shelter/adoptions/history");
 
 /** CU-22: the shelter's approved adoptions pending delivery and the completed ones. */
 export const listShelterAdoptions = () => apiRequest<ShelterAdoptionsResponse>("GET", "/shelter/adoptions");

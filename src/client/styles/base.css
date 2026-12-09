@@ -7483,3 +7483,36 @@ dialog[open]::backdrop {
   font-size: 14px;
   font-weight: 600;
 }
+
+/* T-64 · Mis mascotas > Adopciones: the history by year, in the rows of the pet list. */
+.history-year {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 20px;
+}
+
+.gallery-count + .history-year {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  /* Photo at the left; name and who, the state and the button stacked in the second column. */
+  .pet-row--history {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .pet-row--history > :nth-child(1) {
+    grid-row: 1 / span 3;
+  }
+
+  .pet-row--history > :nth-child(2),
+  .pet-row--history > :nth-child(3),
+  .pet-row--history > :nth-child(4) {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .pet-row--history > :nth-child(4):empty {
+    display: none;
+  }
+}

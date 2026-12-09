@@ -1,7 +1,11 @@
-import type { BreedsResponse, PetDataRequest, PetStatus, ShelterPet, ShelterPetListItem, UnlistPetRequest, UnlistReason } from "../../shared/api.js";
+import type { BreedsResponse, ShelterAdoptionHistoryItem, PetDataRequest, PetStatus, ShelterPet, ShelterPetListItem, UnlistPetRequest, UnlistReason } from "../../shared/api.js";
 import { currentUser, type SessionUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { ageLabel } from "../age.js";
+import { listShelterAdoptionHistory, returnAdoption } from "../api/adoptions.js";
+import { dayMonthIn, groupByYear, historySummary } from "../adoption-history.js";
+import { petsTabs, type PetsTab } from "../components/pets-tabs.js";
+import { returnAdoptionDialog } from "../components/return-adoption-dialog.js";
 import { createPet, getBreeds, getMyPet, listMyPets, reactivatePet, unlistPet, updatePet } from "../api/pets.js";
 import { appLayout } from "../components/app-layout.js";
 import { confirmDialog } from "../components/dialog.js";
@@ -119,6 +123,19 @@ async function shelterOnly(): Promise<SessionUser | null> {
   return user?.role === "SHELTER" ? user : null;
 }
 
+/** The title, the main action and the tabs, the same on both tabs of "Mis mascotas". */
+function petsHeader(current: PetsTab): Node[] {
+  return [
+    h(
+      "div",
+      { class: "page-title" },
+      h("h1", { class: "display" }, "Mis mascotas"),
+      h("a", { class: "button button--primary", href: "/protectora/mascotas/nueva" }, "Dar de alta una mascota"),
+    ),
+    petsTabs(current),
+  ];
+}
+
 /** CU-14 · /protectora/mascotas */
 export async function renderMyPets(root: HTMLElement): Promise<void> {
   const user = await shelterOnly();
@@ -177,18 +194,97 @@ export async function renderMyPets(root: HTMLElement): Promise<void> {
   mount(
     root,
     appLayout(user, navFor(user.role), [
-      h(
-        "div",
-        { class: "page-title" },
-        h("h1", { class: "display" }, "Mis mascotas"),
-        h("a", { class: "button button--primary", href: "/protectora/mascotas/nueva" }, "Dar de alta una mascota"),
-      ),
+      ...petsHeader("pets"),
       // RN-22
       ...validationNotice(user),
       ...(summary ? [summary] : []),
       content,
     ]),
   );
+}
+
+const DAY_MONTH = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
+const dayMonth = (iso: string): string => DAY_MONTH.format(new Date(iso)).replace(".", "");
+
+/** A success notice to show once the history has been drawn again after a return. */
+let historyFlash: HTMLElement | null = null;
+
+/** T-64: one adoption of the history: the pet, who took it and when, its state and, if delivered, the way to register a return. */
+function historyRow(adoption: ShelterAdoptionHistoryItem, year: number, onReturn: () => void): HTMLElement {
+  const returned = adoption.status === "RETURNED";
+  const button = h("button", { type: "button", class: "button button--small button--secondary", "aria-label": `Registrar devolución de ${adoption.petName}` }, "Registrar devolución");
+  button.addEventListener("click", onReturn);
+  return h(
+    "article",
+    { class: "card pet-row pet-row--thumb pet-row--history" },
+    petThumb(adoption.photoUrl),
+    h(
+      "div",
+      {},
+      h("a", { class: "pet-row__name", href: `/protectora/mascotas/${String(adoption.petId)}` }, adoption.petName),
+      h(
+        "p",
+        { class: "muted pet-row__meta" },
+        h("a", { href: `/protectora/adoptantes/${String(adoption.adopterId)}` }, adoption.adopterName),
+        ` · ${dayMonth(adoption.deliveredAt)}`,
+      ),
+      returned && adoption.returnedAt ? h("p", { class: "pet-row__meta" }, `Devuelta el ${dayMonthIn(adoption.returnedAt, year)}: ${adoption.returnReason ?? ""}`) : "",
+    ),
+    statusBadge("adoption", adoption.status, returned ? "Devuelta" : "Entregada"),
+    returned ? h("span", {}) : button,
+  );
+}
+
+/** T-64, CU-22, CU-32 · /protectora/mascotas/adopciones: the history of the shelter's adoptions. */
+export async function renderMyAdoptions(root: HTMLElement): Promise<void> {
+  const user = await shelterOnly();
+  if (!user) return;
+
+  const message = h("div", { "aria-live": "polite" }, historyFlash);
+  historyFlash = null;
+  const fail = (error: unknown): void => {
+    message.replaceChildren(notice("error", error instanceof ApiError ? error.message : "No se ha podido guardar."));
+  };
+
+  let content: Node[];
+  try {
+    const { adoptions } = await listShelterAdoptionHistory();
+    content =
+      adoptions.length === 0
+        ? [
+            emptyState({
+              illustration: "heart",
+              title: "Aún no hay adopciones",
+              text: "Aquí aparecerán las mascotas que encuentren hogar con tu protectora, con quién se fueron y cuándo.",
+            }),
+          ]
+        : [
+            h("p", { class: "gallery-count" }, historySummary(adoptions)),
+            ...groupByYear(adoptions).flatMap(({ year, items }) => [
+              h("h2", { class: "history-year" }, String(year)),
+              h(
+                "div",
+                { class: "pet-list" },
+                ...items.map((adoption) =>
+                  historyRow(adoption, year, () => {
+                    // RN-131: a return needs its reason (the dialog and the server check it).
+                    void returnAdoptionDialog(adoption.petName).then((reason) => {
+                      if (reason === null) return;
+                      returnAdoption(adoption.id, { reason }).then(() => {
+                        historyFlash = notice("success", "Anotado: la mascota ha vuelto con vosotros.");
+                        void renderMyAdoptions(root);
+                      }, fail);
+                    });
+                  }),
+                ),
+              ),
+            ]),
+          ];
+  } catch (error) {
+    content = [notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar el historial de adopciones.")];
+  }
+
+  mount(root, appLayout(user, navFor(user.role), [...petsHeader("adoptions"), ...validationNotice(user), message, ...content]));
 }
 
 function radioGroup(name: string, legend: string, choices: [string, string][], value: string | undefined): HTMLElement {

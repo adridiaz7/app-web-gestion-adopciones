@@ -14,6 +14,8 @@
 --   bambu@lagun.test           shelter "Bambú", validated
 --   refugiopatitas@lagun.test  shelter "Refugio Patitas", validated
 --   iker@lagun.test            adopter "Iker Goikoetxea"
+--   lucia@lagun.test, mikel@lagun.test, nerea@lagun.test, jon@lagun.test
+--                              fictitious adopters (T-64): they only appear in the adoption history
 --   patasunidas@lagun.test     shelter "Patas Unidas", waiting for the administrator's validation
 --
 -- The hash was generated with: node scripts/hash-password.ts "Lagun-demo-2026"
@@ -30,6 +32,9 @@
 --   nakama@lagun.test         Ane's confirmed visit in its calendar.
 --   parqueamigazo@lagun.test  Ane's pending visit request, to confirm or reject.
 --   admin@lagun.test          Patas Unidas to validate, Iker's open incident, the activity log.
+--   Adoption history (T-64): Mis mascotas > Adopciones of Can Solo shows Shiro (returned) and,
+--   from last year, Rocky; Dogwarts delivered Gandalf and Entre Bigotes delivered Chewbacca.
+--   Rocky, Gandalf and Chewbacca are ADOPTED; Shiro is AVAILABLE again after his return.
 --
 -- Dates (T-57): every date is relative to the day the seed runs. Past events happen on
 -- previous days at a fixed Madrid time (pg_temp.madrid), so they are always in the past
@@ -51,6 +56,18 @@ BEGIN;
 CREATE FUNCTION pg_temp.madrid(day int, t time) RETURNS timestamptz LANGUAGE sql STABLE
 RETURN ((now() AT TIME ZONE 'Europe/Madrid')::date + day + t) AT TIME ZONE 'Europe/Madrid';
 
+-- Days elapsed since 1 January of this year (Madrid): the adoption history of T-64 needs one
+-- delivery in the previous year, so that the screen shows two groups of years.
+CREATE FUNCTION pg_temp.since_new_year() RETURNS int LANGUAGE sql STABLE
+RETURN ((now() AT TIME ZONE 'Europe/Madrid')::date - date_trunc('year', now() AT TIME ZONE 'Europe/Madrid')::date);
+
+-- T-64: the day of the visits of Gandalf (Dogwarts opens from Wednesday to Sunday) and of
+-- Chewbacca (Entre Bigotes opens from Monday to Saturday), moved to the next open day.
+CREATE FUNCTION pg_temp.dogwarts_day() RETURNS int LANGUAGE sql STABLE
+RETURN -11 + CASE extract(isodow FROM (now() AT TIME ZONE 'Europe/Madrid')::date - 11) WHEN 1 THEN 2 WHEN 2 THEN 1 ELSE 0 END;
+CREATE FUNCTION pg_temp.bigotes_day() RETURNS int LANGUAGE sql STABLE
+RETURN -12 + CASE extract(isodow FROM (now() AT TIME ZONE 'Europe/Madrid')::date - 12) WHEN 7 THEN 1 ELSE 0 END;
+
 -- formatDateTime() of notification-templates.ts: "3 de diciembre de 2026 a las 10:00", Madrid time.
 CREATE FUNCTION pg_temp.es_datetime(t timestamptz) RETURNS text LANGUAGE sql STABLE
 RETURN extract(day FROM t AT TIME ZONE 'Europe/Madrid')::int || ' de '
@@ -70,8 +87,8 @@ INSERT INTO "App_user" (email, password_hash, role, email_verified_at, terms_acc
 SELECT email, '$argon2id$v=19$m=19456,t=2,p=1$MbyFPFJQLwNBv+G35ujGXA$VLOWtIsSo4xMxyvj2zrhnnlpIwsUXRgomZ4bynQeBOk', role,
        signed_up + interval '5 minutes', signed_up, signed_up
 FROM (VALUES
-  ('admin@lagun.test',         'ADMIN',   pg_temp.madrid(-60, '09:00')),
-  ('cansolo@lagun.test',       'SHELTER', pg_temp.madrid(-37, '11:20')),
+  ('admin@lagun.test',         'ADMIN',   pg_temp.madrid(-pg_temp.since_new_year() - 200, '09:00')),   -- before the adoption history of T-64
+  ('cansolo@lagun.test',       'SHELTER', pg_temp.madrid(-pg_temp.since_new_year() - 150, '11:20')),
   ('nakama@lagun.test',        'SHELTER', pg_temp.madrid(-37, '18:05')),
   ('parqueamigazo@lagun.test', 'SHELTER', pg_temp.madrid(-36, '12:40')),
   ('dogwarts@lagun.test',      'SHELTER', pg_temp.madrid(-31, '10:15')),
@@ -80,6 +97,11 @@ FROM (VALUES
   ('refugiopatitas@lagun.test','SHELTER', pg_temp.madrid(-22, '19:00')),
   ('iker@lagun.test',          'ADOPTER', pg_temp.madrid(-28, '20:30')),
   ('adoptante@lagun.test',     'ADOPTER', pg_temp.madrid(-12, '19:10')),
+  -- T-64: fictitious adopters of the adoption history (Lucía signed up the year before).
+  ('lucia@lagun.test',         'ADOPTER', pg_temp.madrid(-pg_temp.since_new_year() - 100, '19:00')),
+  ('mikel@lagun.test',         'ADOPTER', pg_temp.madrid(-26, '20:00')),
+  ('nerea@lagun.test',         'ADOPTER', pg_temp.madrid(-24, '19:30')),
+  ('jon@lagun.test',           'ADOPTER', pg_temp.madrid(-27, '19:45')),
   ('patasunidas@lagun.test',   'SHELTER', pg_temp.madrid(-2,  '17:40'))
 ) AS demo (email, role, signed_up);
 
@@ -92,7 +114,7 @@ FROM (VALUES
   ('cansolo@lagun.test', 'Can Solo', 'G48123457',
    'Refugio de perros en Bilbao desde 2011. Quince voluntarios cuidan cada día de unos cuarenta perros, y damos prioridad a los mayores y a los que llevan más tiempo esperando. No buscamos la casa perfecta, sino la familia adecuada para cada uno.',
    '/uploads/seed/logos/can-solo.png', 'Calle Zabalbide 21', 48, 'Bilbao', '944123457',
-   'hola@cansolo.test', 'https://cansolo.test', 'Todos los días, de 10:00 a 13:30', pg_temp.madrid(-35, '10:00')),
+   'hola@cansolo.test', 'https://cansolo.test', 'Todos los días, de 10:00 a 13:30', pg_temp.madrid(-pg_temp.since_new_year() - 148, '10:00')),
   ('nakama@lagun.test', 'Nakama', 'G31123458',
    'Asociación asturiana de perros y gatos fundada en 2017. Nakama significa «compañero» en japonés, y eso buscamos para cada animal: alguien con quien compartir la vida. Tenemos un pequeño centro en Oviedo y una red de casas de acogida para los cachorros y los animales que necesitan más tranquilidad, así que conocemos bien el carácter de cada uno antes de presentároslo.',
    '/uploads/seed/logos/nakama.png', 'Calle Fuertes Acevedo 58', 33, 'Oviedo', '985123458',
@@ -277,6 +299,21 @@ SELECT id, 'Iker', 'Goikoetxea', '600654321', DATE '1988-09-23', 48, 'Getxo',
        'APARTMENT', true, 'RENTED', 3, true, true, 'Una gata de 6 años, muy tranquila.', true, 5
 FROM "App_user" WHERE email = 'iker@lagun.test';
 
+-- T-64: the adopters of the adoption history.
+INSERT INTO "Adopter" (user_id, first_name, last_name, phone, birth_date, province_id, locality)
+SELECT u.id, a.first_name, a.last_name, a.phone, a.birth_date::date, a.province, a.locality
+FROM (VALUES
+  ('lucia@lagun.test', 'Lucía', 'Martín', '600111222', '1990-02-17', 20, 'Errenteria'),
+  ('mikel@lagun.test', 'Mikel', 'Arana', '600222333', '1985-07-30', 48, 'Bilbao'),
+  ('nerea@lagun.test', 'Nerea', 'Ibarra', '600333444', '1998-11-05', 31, 'Pamplona'),
+  ('jon@lagun.test',   'Jon', 'Aranburu', '600444555', '1992-05-21', 20, 'Hernani')
+) AS a (email, first_name, last_name, phone, birth_date, province, locality)
+JOIN "App_user" u ON u.email = a.email;
+
+-- Rocky arrived the year before his adoption (T-64), so his sheet is older than the rest.
+UPDATE "Pet" SET created_at = pg_temp.madrid(-pg_temp.since_new_year() - 100, '11:10')
+WHERE name = 'Rocky' AND shelter_id = (SELECT user_id FROM "Shelter" WHERE cif = 'G48123457');
+
 -- Ane's preferences questionnaire (CU-08): dogs and cats, small or medium.
 INSERT INTO "Adopter_preferences" (adopter_id, sizes, sexes, activity_levels, min_age_months, max_age_months)
 SELECT id, ARRAY['SMALL', 'MEDIUM'], '{}', '{}', NULL, 120
@@ -315,7 +352,8 @@ JOIN "Pet" p ON p.name = f.pet_name AND p.shelter_id = s.user_id;
 -- window on some weekdays (ISO: 1 = Monday); the windows of a shelter never overlap
 -- (RN-192). Which days get each window and its capacity (1 to 4) look random but come
 -- from a hash, so every reset gives the same calendar and the tests stay stable.
--- The 10:00-11:00 windows marked as anchor always exist on the days of the visits below.
+-- The windows marked as anchor always exist on the days of the visits below: the 10:00-11:00
+-- ones, and the 17:00-18:30 one of Entre Bigotes on the day of Chewbacca's visit (T-64).
 -- Patas Unidas, not validated yet, may already publish slots (RN-22), only future ones.
 -- Each slot was created before it starts (RN-84) and after the shelter signed up.
 INSERT INTO "Visit_slot" (shelter_id, starts_at, ends_at, capacity, created_at)
@@ -336,7 +374,7 @@ FROM (VALUES
   ('G01123459', '{1,2,3,4,5,6,7}'::int[], '12:30', '14:00', false),
   ('G20123451', '{3,4,5,6,7}'::int[],     '11:00', '12:00', false),  -- Dogwarts
   ('G20123451', '{3,4,5,6,7}'::int[],     '12:30', '14:00', false),
-  ('G26123452', '{1,2,3,4,5,6}'::int[],   '17:00', '18:30', false),  -- Entre Bigotes
+  ('G26123452', '{1,2,3,4,5,6}'::int[],   '17:00', '18:30', true),   -- Entre Bigotes
   ('G26123452', '{1,2,3,4,5,6}'::int[],   '18:30', '20:00', false),
   ('G50123453', '{6,7}'::int[],           '10:00', '11:30', false),  -- Bambú
   ('G50123453', '{6,7}'::int[],           '11:30', '13:00', false),
@@ -353,8 +391,22 @@ WHERE extract(isodow FROM (now() AT TIME ZONE 'Europe/Madrid')::date + d.day) = 
   AND (s.validation_status = 'VALIDATED' OR d.day >= 1)
   AND (get_byte(h.hash, 0) < 140   -- about 55 % of the possible slots
        OR (t.anchor AND (t.cif, d.day) IN (VALUES ('G48123457', -20), ('G48123457', -5), ('G31123458', -5),
-                                                   ('G31123458', 3), ('G01123459', 5))))
+                                                   ('G31123458', 3), ('G01123459', 5)))
+       OR (t.anchor AND t.starts = '17:00' AND t.cif = 'G26123452' AND d.day = pg_temp.bigotes_day()))
 ORDER BY created, 2;
+
+-- T-64: the slots of the adoption history, inside each shelter's opening hours and in the gaps
+-- between the daily windows above (RN-192). Each one was published before the visit was requested
+-- (RN-84). Chewbacca's visit uses the 17:00 window that the anchor above forces.
+INSERT INTO "Visit_slot" (shelter_id, starts_at, ends_at, capacity, created_at)
+SELECT s.user_id, pg_temp.madrid(t.day, t.starts::time), pg_temp.madrid(t.day, t.ends::time), 1, pg_temp.madrid(least(t.day - 4, -15), '12:00')
+FROM (VALUES
+  ('G48123457', -pg_temp.since_new_year() - 50, '11:00', '11:30'),   -- Can Solo: Rocky, last year
+  ('G48123457', -17, '11:00', '11:30'),                              -- Can Solo: Shiro
+  ('G20123451', pg_temp.dogwarts_day(), '12:00', '12:30')            -- Dogwarts: Gandalf
+) AS t (cif, day, starts, ends)
+JOIN "Shelter" s ON s.cif = t.cif
+ORDER BY 2;
 
 -- Visits, each in the slot of its shelter starting on that day. Every shelter answered
 -- within the 24 h of RN-94.
@@ -367,24 +419,65 @@ SELECT u.id, p.shelter_id, p.id, vs.id, v.status, v.responded_at,
        CASE WHEN v.status = 'COMPLETED' THEN vs.ends_at + interval '48 hours' END,
        v.requested_at
 FROM (VALUES
-  ('iker@lagun.test',      'G48123457', 'Pistacho', -20, 'COMPLETED',
+  -- T-64: the visits that came before the adoptions of the history, in their own slots.
+  ('lucia@lagun.test',     'G48123457', 'Rocky',    -pg_temp.since_new_year() - 50, '11:00', 'COMPLETED',
+   pg_temp.madrid(-pg_temp.since_new_year() - 54, '18:10'), pg_temp.madrid(-pg_temp.since_new_year() - 53, '10:30'), NULL),
+  ('iker@lagun.test',      'G48123457', 'Pistacho', -20, '10:00', 'COMPLETED',
    pg_temp.madrid(-25, '19:15'), pg_temp.madrid(-24, '10:20'), NULL),
-  ('adoptante@lagun.test', 'G48123457', 'Pistacho', -5,  'COMPLETED',
+  ('jon@lagun.test',       'G48123457', 'Shiro',    -17, '11:00', 'COMPLETED',
+   pg_temp.madrid(-20, '19:20'), pg_temp.madrid(-19, '10:05'), NULL),
+  ('mikel@lagun.test',     'G20123451', 'Gandalf',  pg_temp.dogwarts_day(), '12:00', 'COMPLETED',
+   pg_temp.madrid(-14, '19:00'), pg_temp.madrid(-13, '10:00'), NULL),
+  ('nerea@lagun.test',     'G26123452', 'Chewbacca', pg_temp.bigotes_day(), '17:00', 'COMPLETED',
+   pg_temp.madrid(-15, '19:30'), pg_temp.madrid(-14, '10:15'), NULL),
+  ('adoptante@lagun.test', 'G48123457', 'Pistacho', -5, '10:00', 'COMPLETED',
    pg_temp.madrid(-9, '18:05'), pg_temp.madrid(-8, '10:00'), NULL),
-  ('iker@lagun.test',      'G31123458', 'Paco',     -5,  'CANCELLED',
+  ('iker@lagun.test',      'G31123458', 'Paco',     -5, '10:00', 'CANCELLED',
    pg_temp.madrid(-10, '12:30'), NULL, pg_temp.madrid(-9, '09:45')),
-  ('adoptante@lagun.test', 'G31123458', 'Diana',     3,  'CONFIRMED',
+  ('adoptante@lagun.test', 'G31123458', 'Diana',     3, '10:00', 'CONFIRMED',
    pg_temp.madrid(-2, '20:30'), pg_temp.madrid(-1, '17:15'), NULL),
   -- Requested 5 minutes before the reset: it stays pending for almost the full 24 h of RN-94
   -- before the job of RN-95 expires it (see the header).
-  ('adoptante@lagun.test', 'G01123459', 'Paprika',   5,  'PENDING',
+  ('adoptante@lagun.test', 'G01123459', 'Paprika',   5, '10:00', 'PENDING',
    now() - interval '5 minutes', NULL, NULL)
-) AS v (email, cif, pet_name, day_offset, status, requested_at, responded_at, cancelled_at)
+) AS v (email, cif, pet_name, day_offset, slot_time, status, requested_at, responded_at, cancelled_at)
 JOIN "App_user" u ON u.email = v.email
 JOIN "Shelter" s ON s.cif = v.cif
 JOIN "Pet" p ON p.name = v.pet_name AND p.shelter_id = s.user_id
-JOIN "Visit_slot" vs ON vs.shelter_id = p.shelter_id AND vs.starts_at = pg_temp.madrid(v.day_offset, '10:00')
+JOIN "Visit_slot" vs ON vs.shelter_id = p.shelter_id AND vs.starts_at = pg_temp.madrid(v.day_offset, v.slot_time::time)
 ORDER BY v.requested_at;
+
+-- T-64: the adoption history of the shelters (CU-22, CU-31, CU-32), each after the completed
+-- visit of RN-114 and delivered within the deadline of RN-128. Rocky's is from last year.
+-- Shiro was returned (RN-131) and is available again.
+INSERT INTO "Adoption" (adopter_id, pet_id, visit_id, questionnaire_answers, status, decided_at, delivered_at,
+                        returned_at, return_reason, created_at)
+SELECT v.adopter_id, v.pet_id, v.id, a.answers::jsonb, a.status, a.decided_at, a.delivered_at, a.returned_at, a.return_reason, a.created_at
+FROM (VALUES
+  ('lucia@lagun.test', 'G48123457', 'Rocky', 'COMPLETED',
+   '{"reason": "Vivo con mi madre, que está jubilada, y queremos un perro mayor y tranquilo para pasear.", "canAffordCosts": true}',
+   pg_temp.madrid(-pg_temp.since_new_year() - 47, '11:00'), pg_temp.madrid(-pg_temp.since_new_year() - 47, '13:00'),
+   pg_temp.madrid(-pg_temp.since_new_year() - 44, '11:30'), NULL::timestamptz, NULL::text),
+  ('jon@lagun.test', 'G48123457', 'Shiro', 'RETURNED',
+   '{"reason": "Queremos un cachorro para que crezca con nuestra hija.", "canAffordCosts": true}',
+   pg_temp.madrid(-14, '12:00'), pg_temp.madrid(-14, '17:30'), pg_temp.madrid(-11, '11:15'),
+   pg_temp.madrid(-8, '17:00'), 'No hemos podido dedicarle el tiempo que necesita y le cuesta quedarse solo.'),
+  ('mikel@lagun.test', 'G20123451', 'Gandalf', 'COMPLETED',
+   '{"reason": "Siempre he tenido pastores alemanes y tengo jardín para que corra.", "canAffordCosts": true}',
+   pg_temp.madrid(-6, '11:00'), pg_temp.madrid(-6, '13:00'), pg_temp.madrid(-3, '12:00'), NULL, NULL),
+  ('nerea@lagun.test', 'G26123452', 'Chewbacca', 'COMPLETED',
+   '{"reason": "Me encantan los gatos grandes y tengo tiempo para cepillarlo a diario.", "canAffordCosts": true}',
+   pg_temp.madrid(-8, '11:30'), pg_temp.madrid(-8, '16:00'), pg_temp.madrid(-5, '11:00'), NULL, NULL)
+) AS a (email, cif, pet_name, status, answers, created_at, decided_at, delivered_at, returned_at, return_reason)
+JOIN "App_user" u ON u.email = a.email
+JOIN "Shelter" s ON s.cif = a.cif
+JOIN "Pet" p ON p.name = a.pet_name AND p.shelter_id = s.user_id
+JOIN "Visit" v ON v.adopter_id = u.id AND v.pet_id = p.id AND v.status = 'COMPLETED'
+ORDER BY a.created_at;
+
+-- A delivered adoption leaves its pet adopted (RN-126); a returned one leaves it available (RN-131).
+UPDATE "Pet" p SET status = 'ADOPTED', updated_at = a.delivered_at
+FROM "Adoption" a WHERE a.pet_id = p.id AND a.status = 'COMPLETED';
 
 -- Iker applies to adopt Pistacho after his completed visit (RN-113, RN-114).
 INSERT INTO "Adoption" (adopter_id, pet_id, visit_id, questionnaire_answers, created_at)
@@ -426,6 +519,28 @@ FROM (VALUES
    pg_temp.madrid(-1, '11:20'), false),
   ('iker@lagun.test',      'G48123457', 'SHELTER', 'Recibida, Iker. La revisamos esta semana y te decimos algo.',
    pg_temp.madrid(-1, '12:45'), true)
+  ,
+  -- T-64: the chats that led to the adoptions of the history.
+  ('lucia@lagun.test', 'G48123457', 'ADOPTER', 'Buenas tardes, ¿Rocky aguanta paseos largos? Mi madre y yo querríamos conocerlo.',
+   pg_temp.madrid(-pg_temp.since_new_year() - 54, '18:20'), false),
+  ('lucia@lagun.test', 'G48123457', 'SHELTER', 'Hola, Lucía. Le van mejor los paseos cortos por la artrosis, pero le encanta la compañía. Os esperamos en la visita.',
+   pg_temp.madrid(-pg_temp.since_new_year() - 53, '10:40'), false),
+  ('lucia@lagun.test', 'G48123457', 'ADOPTER', '¡Gracias por todo! Rocky ya está en su sofá nuevo.',
+   pg_temp.madrid(-pg_temp.since_new_year() - 43, '19:00'), false),
+  ('jon@lagun.test', 'G48123457', 'ADOPTER', 'Buenas, Shiro todavía es un cachorro: ¿cuántas horas puede quedarse solo?',
+   pg_temp.madrid(-20, '19:30'), false),
+  ('jon@lagun.test', 'G48123457', 'SHELTER', 'Muy pocas al principio, estamos trabajando en ello. Mejor si hay alguien en casa.',
+   pg_temp.madrid(-19, '10:20'), false),
+  ('jon@lagun.test', 'G48123457', 'ADOPTER', 'Lo sentimos mucho, no hemos podido darle el tiempo que necesita. Lo llevamos hoy mismo.',
+   pg_temp.madrid(-8, '16:30'), false),
+  ('mikel@lagun.test', 'G20123451', 'ADOPTER', 'Hola, ¿Gandalf se lleva bien con otros perros?',
+   pg_temp.madrid(-14, '19:10'), false),
+  ('mikel@lagun.test', 'G20123451', 'SHELTER', 'Hola, Mikel. Es un cielo con otros perros. Ven a conocerlo.',
+   pg_temp.madrid(-13, '10:30'), false),
+  ('nerea@lagun.test', 'G26123452', 'ADOPTER', 'Hola, ¿Chewbacca necesita cepillado todos los días?',
+   pg_temp.madrid(-15, '19:40'), false),
+  ('nerea@lagun.test', 'G26123452', 'SHELTER', 'Varias veces por semana. Es un bonachón, ya lo verás.',
+   pg_temp.madrid(-14, '10:30'), false)
 ) AS m (email, cif, sender, body, at, unread)
 JOIN "App_user" u ON u.email = m.email
 JOIN "Shelter" s ON s.cif = m.cif
@@ -520,6 +635,34 @@ FROM (
   SELECT a.adopter_id, 'ADOPTION_REQUESTED', 'Adoption', a.id,
          jsonb_build_object('after', jsonb_build_object('status', 'PENDING', 'visitId', a.visit_id)), a.created_at
   FROM "Adoption" a
+  UNION ALL
+  -- CU-29, CU-28: approved by the shelter, which reserved the pet.
+  SELECT p.shelter_id, 'ADOPTION_APPROVED', 'Adoption', a.id,
+         '{"before": {"status": "PENDING"}, "after": {"status": "APPROVED"}}'::jsonb, a.decided_at
+  FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.decided_at IS NOT NULL
+  UNION ALL
+  SELECT p.shelter_id, 'PET_STATUS_CHANGED', 'Pet', p.id,
+         '{"before": {"status": "AVAILABLE"}, "after": {"status": "RESERVED"}}'::jsonb, a.decided_at
+  FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.decided_at IS NOT NULL
+  UNION ALL
+  -- CU-31: delivered, so the adoption is completed and the pet adopted.
+  SELECT p.shelter_id, 'ADOPTION_COMPLETED', 'Adoption', a.id,
+         '{"before": {"status": "APPROVED"}, "after": {"status": "COMPLETED"}}'::jsonb, a.delivered_at
+  FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.delivered_at IS NOT NULL
+  UNION ALL
+  SELECT p.shelter_id, 'PET_STATUS_CHANGED', 'Pet', p.id,
+         '{"before": {"status": "RESERVED"}, "after": {"status": "ADOPTED"}}'::jsonb, a.delivered_at
+  FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.delivered_at IS NOT NULL
+  UNION ALL
+  -- CU-32, RN-131: returned with its reason, so the pet is available again.
+  SELECT p.shelter_id, 'ADOPTION_RETURNED', 'Adoption', a.id,
+         jsonb_build_object('before', jsonb_build_object('status', 'COMPLETED'),
+                            'after', jsonb_build_object('status', 'RETURNED', 'reason', a.return_reason)), a.returned_at
+  FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.returned_at IS NOT NULL
+  UNION ALL
+  SELECT p.shelter_id, 'PET_STATUS_CHANGED', 'Pet', p.id,
+         '{"before": {"status": "ADOPTED"}, "after": {"status": "AVAILABLE"}}'::jsonb, a.returned_at
+  FROM "Adoption" a JOIN "Pet" p ON p.id = a.pet_id WHERE a.returned_at IS NOT NULL
 ) e
 ORDER BY e.at, e.entity_id;
 

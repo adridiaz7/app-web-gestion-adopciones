@@ -1,9 +1,9 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-import type { AdopterAdoptionsResponse, AdoptionEligibilityResponse, AdoptionRequestResponse, ShelterAdoptionsResponse, AdoptionStatusResponse, CandidatesResponse, HouseholdResponse } from "../../shared/api.js";
+import type { AdopterAdoptionsResponse, AdoptionEligibilityResponse, AdoptionRequestResponse, ShelterAdoptionsResponse, ShelterAdoptionHistoryResponse, AdoptionStatusResponse, CandidatesResponse, HouseholdResponse } from "../../shared/api.js";
 import { UnauthorizedError } from "../errors.js";
 import { getAdoptionEligibility, getHousehold, requestAdoption, type AdoptionAnswers } from "../services/adoption-requests.js";
-import { cancelAdoption, deliverAdoption, listAdopterAdoptions, listPendingAdoptionsByPet, listShelterAdoptions, returnAdoption } from "../services/adoption-closing.js";
+import { cancelAdoption, deliverAdoption, listAdopterAdoptions, listPendingAdoptionsByPet, listShelterAdoptionHistory, listShelterAdoptions, returnAdoption } from "../services/adoption-closing.js";
 import { approveAdoption, listCandidates, rejectAdoption } from "../services/adoption-decisions.js";
 
 const CHOOSE = "Elige una opción.";
@@ -170,6 +170,15 @@ export const getShelterAdoptions: RequestHandler = async (req, res) => {
   const body: ShelterAdoptionsResponse = {
     adoptions: adoptions.map((a) => ({ ...a, deliveredAt: a.deliveredAt?.toISOString() ?? null })),
     pendingByPet: pendingByPet.map((p) => ({ ...p, oldestRequestAt: p.oldestRequestAt.toISOString() })),
+  };
+  res.json(body);
+};
+
+/** T-64 · GET /api/shelter/adoptions/history */
+export const getShelterAdoptionHistory: RequestHandler = async (req, res) => {
+  const adoptions = await listShelterAdoptionHistory(userId(req.user));
+  const body: ShelterAdoptionHistoryResponse = {
+    adoptions: adoptions.map((a) => ({ ...a, deliveredAt: a.deliveredAt.toISOString(), returnedAt: a.returnedAt?.toISOString() ?? null })),
   };
   res.json(body);
 };

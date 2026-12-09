@@ -777,6 +777,25 @@ export interface ShelterAdoptionsResponse {
   pendingByPet: PendingAdoptionsOfPet[];
 }
 
+/** T-64 · one row of the shelter's adoption history (COMPLETED or RETURNED). */
+export interface ShelterAdoptionHistoryItem {
+  id: number;
+  status: "COMPLETED" | "RETURNED";
+  petId: number;
+  petName: string;
+  photoUrl: string | null;
+  adopterId: number;
+  adopterName: string;
+  deliveredAt: string;
+  returnedAt: string | null;
+  returnReason: string | null;
+}
+
+/** T-64 · GET /api/shelter/adoptions/history: the latest delivery first. */
+export interface ShelterAdoptionHistoryResponse {
+  adoptions: ShelterAdoptionHistoryItem[];
+}
+
 /** CU-06 · the adopter's own profile (birthDate as YYYY-MM-DD). The email changes only through CU-49. */
 export interface AdopterProfile {
   email: string;

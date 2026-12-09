@@ -11,11 +11,13 @@ import {
   setPetStatus,
   selectAdopterAdoptions,
   selectPendingAdoptionsByPet,
+  selectShelterAdoptionHistory,
   selectShelterAdoptions,
   type AdopterAdoption,
   type AdoptionToClose,
   type PendingAdoptionsOfPet,
   type ShelterAdoption,
+  type ShelterAdoptionHistoryItem,
 } from "../models/adoptions.js";
 import { audit } from "./audit.js";
 import { alertFavorites, alertPetAvailable } from "./pet-alerts.js";
@@ -143,6 +145,11 @@ export async function listAdopterAdoptions(adopterId: number): Promise<AdopterAd
 /** CU-22: the shelter's approved adoptions pending delivery and the completed ones. */
 export async function listShelterAdoptions(shelterId: number): Promise<ShelterAdoption[]> {
   return selectShelterAdoptions(getPool(), shelterId);
+}
+
+/** T-64, CU-22, CU-32: the shelter's completed and returned adoptions, the latest delivery first. */
+export async function listShelterAdoptionHistory(shelterId: number): Promise<ShelterAdoptionHistoryItem[]> {
+  return selectShelterAdoptionHistory(getPool(), shelterId);
 }
 
 /** CU-22, CU-28: the shelter's pets with PENDING adoptions to decide, with how many candidates each. */

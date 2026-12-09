@@ -275,6 +275,11 @@
       "sha256": "6e9c213cbb8e9db594bc9fa0fdf4ca77590e363f9b12b94279461b7958f781d1",
       "lockedAt": "2026-11-30T09:12:57.315Z"
     },
+    "tests/integration/seed-adoption-history.test.ts": {
+      "feature": "T-64 Histórico de adopciones de la protectora",
+      "sha256": "ba7d13c89318f711a85e25686c034137211f887816fa002ffc81ee91b290d683",
+      "lockedAt": "2026-12-09T17:09:25.682Z"
+    },
     "tests/integration/seed-demo-data.test.ts": {
       "feature": "T-57 Datos de la demo coherentes",
       "sha256": "3b088c4d004c7469d15450bc3e3a20186053a568fbee544246a0407424e7074e",
@@ -294,6 +299,11 @@
       "feature": "Mejoras 08/12/2026: la ficha del adoptante muestra sus solicitudes de adopción (CU-22, CU-28)",
       "sha256": "e1f84296b67e0cae51eb2a1ce82afbdf94fd774c3a54048878a5963bcc86bc7e",
       "lockedAt": "2026-12-08T22:36:10.412Z"
+    },
+    "tests/integration/shelter-adoption-history.test.ts": {
+      "feature": "T-64 Histórico de adopciones de la protectora",
+      "sha256": "91f655717673a143d88dbcd99c199436f67abc2a3e389e2f34d602888df04790",
+      "lockedAt": "2026-12-09T17:09:25.682Z"
     },
     "tests/integration/shelter-inbox-complete.test.ts": {
       "feature": "T-58 Bandeja de la protectora completa",
@@ -399,6 +409,11 @@
       "feature": "T-52 Solicitar adopcion solo cuando se puede",
       "sha256": "1c90bdf6b5c6a199ba28b034d52b9c4270d36add281029ab5adf54fde1577096",
       "lockedAt": "2026-11-26T15:00:24.798Z"
+    },
+    "tests/unit/client-adoption-history.test.ts": {
+      "feature": "T-64 Histórico de adopciones de la protectora",
+      "sha256": "96e96f0430b449272d311d2e852fa5e3beda5c451e851369a8df1e546ca93711",
+      "lockedAt": "2026-12-09T17:09:25.682Z"
     },
     "tests/unit/client-age.test.ts": {
       "feature": "T-12 Alta, edición y listado de mascotas",

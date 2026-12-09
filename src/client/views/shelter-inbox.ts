@@ -1,5 +1,5 @@
 import type { AttendanceVisit, InboxVisit, PendingAdoptionsOfPet } from "../../shared/api.js";
-import { cancelShelterAdoption, deliverAdoption, listShelterAdoptions, returnAdoption } from "../api/adoptions.js";
+import { cancelShelterAdoption, deliverAdoption, listShelterAdoptions } from "../api/adoptions.js";
 import { currentUser } from "../api/auth.js";
 import { ApiError } from "../api/client.js";
 import { cancelVisitAsShelter, confirmVisit, getAttendanceToMark, getInbox, registerNoShow, rejectVisit } from "../api/visits.js";
@@ -19,7 +19,6 @@ import { madridTime } from "../madrid-time.js";
 import { navigate } from "../router.js";
 
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short" });
-const DATE = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
 const DATE_TIME = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "medium", timeStyle: "short" });
 
 const errorText = (error: unknown, fallback: string): string => (error instanceof ApiError ? error.message : fallback);
@@ -143,11 +142,13 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
 
   let content: Node[];
   try {
-    const [{ pending, upcoming }, { adoptions, pendingByPet }, { visits: attendance }] = await Promise.all([
+    const [{ pending, upcoming }, { adoptions: shelterAdoptions, pendingByPet }, { visits: attendance }] = await Promise.all([
       getInbox(),
       listShelterAdoptions(),
       getAttendanceToMark(),
     ]);
+    // T-64: only what is pending delivery; the completed and returned ones live in Mis mascotas > Adopciones.
+    const adoptions = shelterAdoptions.filter((adoption) => adoption.status === "APPROVED");
     // CU-22, CU-28: the pets with adoption requests to decide, compared on their candidates page.
     const decideRow = (pet: PendingAdoptionsOfPet, primary: boolean): HTMLElement =>
       h(
@@ -173,58 +174,39 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
         ),
         `Puedes marcarla hasta el ${DATE_TIME.format(new Date(visit.markBy))}`,
       );
-    // CU-30, CU-31, CU-32: an approved adoption is delivered or cancelled; a completed one can be returned.
+    // CU-30, CU-31: an approved adoption is delivered or cancelled.
     const adoptionRow = (adoption: (typeof adoptions)[number]): HTMLElement => {
-      const actions =
-        adoption.status === "APPROVED"
-          ? [
-              button("Registrar entrega", false, () => {
-                void confirmDialog({
-                  title: `¿${adoption.petName} se ha ido ya con ${adoption.adopterName}?`,
-                  body: "Registraremos la entrega y la adopción quedará completada.",
-                  confirmLabel: "Sí, registrar la entrega",
-                  cancelLabel: "Todavía no",
-                  tone: "default",
-                }).then((ok) => {
-                  if (!ok) return;
-                  const home = notice("success", `${adoption.petName} ya está en casa`, `Hemos registrado la entrega a ${adoption.adopterName}. La adopción está completada.`);
-                  deliverAdoption(adoption.id).then(reloadWith(home), fail);
-                });
-              }),
-              button("Cancelar adopción", false, () => {
-                // RN-129: the reason is required (the dialog and the server check it).
-                void reasonDialog({
-                  title: `¿Cancelar la adopción de ${adoption.petName}?`,
-                  body: `${adoption.petName} volverá a estar disponible. Le enviaremos el motivo a ${adoption.adopterName}.`,
-                  label: "Motivo de la cancelación",
-                  required: true,
-                  emptyError: "Indica el motivo de la cancelación.",
-                  quickReasons: CANCEL_REASONS,
-                  confirmLabel: "Cancelar adopción",
-                  cancelLabel: "Volver",
-                  tone: "danger",
-                }).then((reason) => {
-                  if (reason !== null) cancelShelterAdoption(adoption.id, { reason }).then(reloadWith(notice("success", "Adopción cancelada. Hemos avisado al adoptante.")), fail);
-                });
-              }),
-            ]
-          : [
-              button("Registrar devolución", false, () => {
-                // RN-131: a return needs its reason.
-                void reasonDialog({
-                  title: `¿${adoption.petName} ha vuelto a la protectora?`,
-                  body: `La adopción quedará como devuelta y ${adoption.petName} volverá a estar disponible.`,
-                  label: "Motivo de la devolución",
-                  required: true,
-                  emptyError: "Indica el motivo de la devolución.",
-                  confirmLabel: "Registrar devolución",
-                  cancelLabel: "Volver",
-                  tone: "danger",
-                }).then((reason) => {
-                  if (reason !== null) returnAdoption(adoption.id, { reason }).then(reloadWith(notice("success", "Anotado: la mascota ha vuelto con vosotros.")), fail);
-                });
-              }),
-            ];
+      const actions = [
+        button("Registrar entrega", false, () => {
+          void confirmDialog({
+            title: `¿${adoption.petName} se ha ido ya con ${adoption.adopterName}?`,
+            body: "Registraremos la entrega y la adopción quedará completada.",
+            confirmLabel: "Sí, registrar la entrega",
+            cancelLabel: "Todavía no",
+            tone: "default",
+          }).then((ok) => {
+            if (!ok) return;
+            const home = notice("success", `${adoption.petName} ya está en casa`, `Hemos registrado la entrega a ${adoption.adopterName}. La adopción está completada.`);
+            deliverAdoption(adoption.id).then(reloadWith(home), fail);
+          });
+        }),
+        button("Cancelar adopción", false, () => {
+          // RN-129: the reason is required (the dialog and the server check it).
+          void reasonDialog({
+            title: `¿Cancelar la adopción de ${adoption.petName}?`,
+            body: `${adoption.petName} volverá a estar disponible. Le enviaremos el motivo a ${adoption.adopterName}.`,
+            label: "Motivo de la cancelación",
+            required: true,
+            emptyError: "Indica el motivo de la cancelación.",
+            quickReasons: CANCEL_REASONS,
+            confirmLabel: "Cancelar adopción",
+            cancelLabel: "Volver",
+            tone: "danger",
+          }).then((reason) => {
+            if (reason !== null) cancelShelterAdoption(adoption.id, { reason }).then(reloadWith(notice("success", "Adopción cancelada. Hemos avisado al adoptante.")), fail);
+          });
+        }),
+      ];
       return h(
         "article",
         { class: "card visit-row visit-row--inbox" },
@@ -232,8 +214,8 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
         h(
           "span",
           { class: "inbox-adoption__state" },
-          statusBadge("adoption", adoption.status, adoption.status === "APPROVED" ? "Aprobada" : "Completada"),
-          h("span", { class: "muted" }, adoption.status === "APPROVED" ? "Pendiente de entrega" : `Entregada el ${DATE.format(new Date(adoption.deliveredAt ?? ""))}`),
+          statusBadge("adoption", adoption.status, "Aprobada"),
+          h("span", { class: "muted" }, "Pendiente de entrega"),
         ),
         h("span", { class: "slot-card__actions" }, ...actions),
       );
@@ -301,9 +283,9 @@ export async function renderShelterInbox(root: HTMLElement): Promise<void> {
               mark: { icon: "clock", title: "Ausencias por marcar", rows: () => byMarkBy.map(attendanceRow) },
               upcoming: { icon: "calendar", title: "Próximas visitas", rows: () => upcoming.map(upcomingRow) },
             }),
-            // A record, not something pending: after the rest, and only when it has something.
+            // Approved adoptions waiting for the handover: after the rest, and only when it has something.
             ...(adoptions.length > 0
-              ? [sectionTitle("heart", "Adopciones aprobadas y entregadas", adoptions.length), h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow))]
+              ? [sectionTitle("heart", "Pendientes de entrega", adoptions.length), h("div", { class: "visit-list" }, ...adoptions.map(adoptionRow))]
               : []),
           ];
         })();
