@@ -468,6 +468,8 @@ export interface RequestedVisit {
 
 export interface VisitRequestResponse {
   visit: RequestedVisit;
+  /** RN-133, RN-134: only on a new request (CU-23): the pair's conversation, to open that shelter's chat straight away. */
+  conversationId?: number;
 }
 
 /** CU-51 · body of POST /api/adopter/visits/:id/reschedule */
@@ -630,6 +632,15 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+/** CU-33 · GET /api/conversations/:id/context: what the chat is about, for both parties. */
+export interface ConversationContextResponse {
+  /** The latest visit the adopter requested to this shelter (ISO instants): the welcome of an empty chat. */
+  latestVisit: { petName: string; startsAt: string; endsAt: string } | null;
+  /** 09/12/2026: that visit's pet, for the context strip under the chat's header. */
+  /** `visible`: whether this reader can open the pet's page (RN-58, RN-77); the strip shows «Ver ficha» only then. */
+  latestPet: { id: number; photoUrl: string | null; visible: boolean } | null;
+}
+
 /** CU-33 · GET /api/conversations/:id/messages */
 export interface ConversationMessagesResponse {
   conversation: {
@@ -640,6 +651,8 @@ export interface ConversationMessagesResponse {
     canWrite: boolean;
     /** RN-198, RN-13: fixed notice, or null. */
     notice: string | null;
+    /** CU-22, RN-29: only for the shelter, to link to the adopter's profile; absent once deleted (RN-13). */
+    adopterId?: number;
   };
   messages: ChatMessage[];
 }
@@ -725,6 +738,10 @@ export interface AdoptionStatusResponse {
 
 /** CU-22, RN-27, RN-29 · GET /api/shelter/adopters/:id */
 export interface ShelterAdopterResponse {
+  /** CU-28 (08/12/2026): the adopter's adoption requests to this shelter still to decide, oldest first (ISO). */
+  pendingAdoptions: { petId: number; petName: string; requestedAt: string }[];
+  /** 08/12/2026: the pair's conversation (RN-134), or null if none has been opened yet. */
+  conversationId: number | null;
   adopter: {
     id: number;
     name: string;

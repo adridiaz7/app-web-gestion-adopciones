@@ -87,6 +87,15 @@ export async function insertVisit(
   return row.id;
 }
 
+/** RN-133: the conversation of an adopter with the shelter of a pet, or null. */
+export async function selectConversationIdForPet(db: Db, adopterId: number, petId: number): Promise<number | null> {
+  const { rows } = await db.query<{ id: string }>(
+    `SELECT c.id FROM "Conversation" c JOIN "Pet" p ON p.shelter_id = c.shelter_id WHERE c.adopter_id = $1 AND p.id = $2`,
+    [adopterId, petId],
+  );
+  return rows[0] ? Number(rows[0].id) : null;
+}
+
 /** RN-133, RN-134: opens the pair's conversation if it does not exist yet. */
 export async function ensureConversation(db: Db, adopterId: number, shelterId: number): Promise<void> {
   await db.query(

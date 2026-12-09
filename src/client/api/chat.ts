@@ -1,8 +1,11 @@
-import type { ChatMessageResponse, ConversationMessagesResponse, ConversationsResponse, SendMessageRequest } from "../../shared/api.js";
+import type { ChatMessageResponse, ConversationContextResponse, ConversationMessagesResponse, ConversationsResponse, SendMessageRequest } from "../../shared/api.js";
 import { apiRequest } from "./client.js";
 
 /** CU-33 */
 export const listConversations = () => apiRequest<ConversationsResponse>("GET", "/conversations");
+
+/** CU-33: what the chat is about: the latest visit requested (the welcome of an empty chat). */
+export const getConversationContext = (id: number) => apiRequest<ConversationContextResponse>("GET", `/conversations/${String(id)}/context`);
 
 /** CU-33: the messages after `after` (0: all); also marks the other party's as read (RN-138). */
 export const getMessages = (id: number, after = 0) =>

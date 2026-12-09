@@ -1,4 +1,5 @@
 import type { Db } from "../db/transaction.js";
+import { visiblePetCondition } from "./gallery.js";
 
 /** A conversation as one of its parties sees it. */
 export interface ConversationForUser {
@@ -117,4 +118,36 @@ export async function insertMessage(db: Db, conversationId: number, senderId: nu
   const row = rows[0];
   if (!row) throw new Error("insertMessage: no row returned");
   return row.id;
+}
+
+export interface LatestVisit {
+  petId: number;
+  petName: string;
+  /** The pet's main photo (position 1), for the chat's context strip. */
+  petPhotoUrl: string | null;
+  /** RN-58, RN-77: whether the adopter of the conversation can open the pet's public page. */
+  petVisibleToAdopter: boolean;
+  startsAt: Date;
+  endsAt: Date;
+}
+
+/** CU-33: the latest visit the adopter of a conversation requested to its shelter, or null. */
+export async function selectLatestVisit(db: Db, conversationId: number): Promise<LatestVisit | null> {
+  const { rows } = await db.query<LatestVisit>(
+    `SELECT p.id AS "petId", p.name AS "petName", ph.path AS "petPhotoUrl", vs.starts_at AS "startsAt", vs.ends_at AS "endsAt",
+            (${visiblePetCondition("c.adopter_id")}) AS "petVisibleToAdopter"
+       FROM "Conversation" c
+       JOIN "Visit" v ON v.adopter_id = c.adopter_id AND v.shelter_id = c.shelter_id
+       JOIN "Pet" p ON p.id = v.pet_id
+       JOIN "Shelter" s ON s.user_id = p.shelter_id
+       JOIN "App_user" su ON su.id = s.user_id
+       LEFT JOIN "Pet_photo" ph ON ph.pet_id = p.id AND ph.position = 1
+       JOIN "Visit_slot" vs ON vs.id = v.slot_id
+      WHERE c.id = $1
+      ORDER BY v.created_at DESC, v.id DESC
+      LIMIT 1`,
+    [conversationId],
+  );
+  const row = rows[0];
+  return row ? { ...row, petId: Number(row.petId) } : null;
 }

@@ -31,4 +31,5 @@ export type IconName =
   | "searchHeart"
   | "chatHeart"
   | "homeHeart"
-  | "more";
+  | "more"
+  | "pawHeart";

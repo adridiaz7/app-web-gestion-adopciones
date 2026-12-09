@@ -184,7 +184,7 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
       }
       send.disabled = true;
       requestVisit({ petId: pet.id, slotId: Number(checked.value) }).then(
-        ({ visit }) => {
+        ({ visit, conversationId }) => {
           sent = true;
           const day = DAY.format(new Date(visit.startsAt));
           body.replaceChildren(
@@ -200,7 +200,8 @@ export function visitRequestButton(pet: PetProfile): HTMLElement {
             h(
               "div",
               { class: "dialog__actions" },
-              h("a", { class: "button button--secondary", href: "/mensajes" }, "Ir al chat"),
+              // 08/12/2026: straight to this shelter's conversation, not to the list.
+              h("a", { class: "button button--secondary", href: conversationId === undefined ? "/mensajes" : `/mensajes?c=${String(conversationId)}` }, "Ir al chat"),
               h("a", { class: "button button--primary", href: "/visitas" }, "Ver mis visitas"),
             ),
           );

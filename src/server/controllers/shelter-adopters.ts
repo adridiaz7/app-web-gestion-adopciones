@@ -17,8 +17,10 @@ const paramsSchema = z.object({
 export const getShelterAdopter: RequestHandler = async (req, res) => {
   if (!req.user) throw new UnauthorizedError();
   const { id } = paramsSchema.parse(req.params);
-  const adopter = await getAdopterProfileForShelter(req.user.id, id);
+  const { pendingAdoptions, conversationId, ...adopter } = await getAdopterProfileForShelter(req.user.id, id);
   const body: ShelterAdopterResponse = {
+    conversationId,
+    pendingAdoptions: pendingAdoptions.map((a) => ({ ...a, requestedAt: a.requestedAt.toISOString() })),
     adopter: {
       ...adopter,
       visits: adopter.visits.map((visit) => ({ ...visit, startsAt: visit.startsAt.toISOString(), endsAt: visit.endsAt.toISOString() })),

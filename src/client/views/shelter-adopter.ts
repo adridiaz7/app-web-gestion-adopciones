@@ -16,6 +16,7 @@ import { householdList } from "./shelter-candidates.js";
 import { VISIT_STATUS_LABELS } from "./visits.js";
 import { statusBadge } from "../components/status-badge.js";
 
+const REQUEST_DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long" });
 const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
 function history(visits: ShelterAdopterResponse["adopter"]["visits"]): HTMLElement {
@@ -63,9 +64,12 @@ export async function renderShelterAdopter(root: HTMLElement, params: RouteParam
 
   let title = "Adoptante";
   let body: Node[];
+  let lead: (Node | null)[] = [];
+  let chat: Node | null = null;
   try {
-    const { adopter } = await getShelterAdopter(Number(params["id"]));
+    const { adopter, pendingAdoptions, conversationId } = await getShelterAdopter(Number(params["id"]));
     title = adopter.name;
+    chat = h("a", { class: "button button--secondary button--icon", href: conversationId === null ? "/mensajes" : `/mensajes?c=${String(conversationId)}` }, icon("chat", 18), "Abrir chat");
     document.title = `${adopter.name} · Lagun`;
     // Flow 6: no-shows only show when there is one, and then as an error with its icon.
     const noShows =
@@ -77,8 +81,41 @@ export async function renderShelterAdopter(root: HTMLElement, params: RouteParam
             adopter.noShows === 1 ? "1 visita no asistida" : `${String(adopter.noShows)} visitas no asistidas`,
           )
         : null;
+    // 08/12/2026 (option A): what the shelter has to decide comes first: their adoption requests.
+    const requests =
+      pendingAdoptions.length === 0
+        ? null
+        : h(
+            "section",
+            { class: "card adopter-request", "aria-label": "Solicitudes de adopción" },
+            ...pendingAdoptions.map((request, index) =>
+              h(
+                "div",
+                { class: "adopter-request__row" },
+                h("span", { class: "adopter-request__icon" }, icon("document", 20)),
+                h(
+                  "div",
+                  { class: "adopter-request__text" },
+                  h("p", { class: "adopter-request__title" }, `Ha pedido adoptar a ${request.petName}`),
+                  h("p", { class: "muted" }, `Solicitud del ${REQUEST_DAY.format(new Date(request.requestedAt))}`),
+                ),
+                h(
+                  "a",
+                  { class: `button ${index === 0 ? "button--primary" : "button--secondary"}`, href: `/protectora/mascotas/${String(request.petId)}/candidatos` },
+                  "Comparar candidatos",
+                ),
+              ),
+            ),
+          );
+    // Flow 6, 08/12/2026: blocking is folded away; it opens by itself when the adopter is blocked.
+    const trouble = h("details", { class: "adopter-trouble__fold" }, h("summary", { class: "adopter-trouble__summary" }, "Bloquear a este adoptante…"));
+    trouble.append(
+      adopterBlockSection(adopter.id, adopter.name, (blocked) => {
+        if (blocked) trouble.open = true;
+      }),
+    );
+    lead = [h("p", { class: "page-lead" }, adopter.provinceName), requests];
     body = [
-      h("p", { class: "page-lead" }, adopter.provinceName),
       // Flow 6: two columns, the relation with this shelter on the left and the home on the right.
       h(
         "div",
@@ -89,13 +126,12 @@ export async function renderShelterAdopter(root: HTMLElement, params: RouteParam
           h("h2", { class: "adopter-layout__title" }, "Con tu protectora"),
           noShows,
           history(adopter.visits),
-          adopterNotesSection(adopter.id),
+          adopterNotesSection(adopter.id, pendingAdoptions.length > 0),
         ),
         h(
           "aside",
           { class: "adopter-layout__side" },
           h("section", { class: "card candidate" }, h("h2", { class: "adopter-layout__title" }, "Su hogar"), householdList(adopter.household)),
-          h("a", { class: "button button--secondary button--icon", href: "/mensajes" }, icon("chat", 18), "Abrir chat"),
         ),
       ),
       // Flow 6: "if something goes wrong", quiet, at the foot.
@@ -103,7 +139,7 @@ export async function renderShelterAdopter(root: HTMLElement, params: RouteParam
         "section",
         { class: "adopter-trouble", "aria-labelledby": "adopter-trouble-title" },
         h("h2", { class: "adopter-trouble__title", id: "adopter-trouble-title" }, "Si algo va mal"),
-        adopterBlockSection(adopter.id, adopter.name),
+        trouble,
         h("a", { class: "page-foot__link", href: `/incidencias/nueva?usuario=${String(adopter.id)}` }, "Abrir una incidencia sobre este adoptante"),
       ),
     ];
@@ -111,5 +147,6 @@ export async function renderShelterAdopter(root: HTMLElement, params: RouteParam
     body = [notice("error", error instanceof ApiError ? error.message : "No se ha podido cargar el adoptante.")];
   }
 
-  mount(root, appLayout(user, navFor(user.role), [backLink(), h("h1", { class: "display" }, title), ...body]));
+  // 08/12/2026: the chat beside the name, as the page's first way to reach the adopter.
+  mount(root, appLayout(user, navFor(user.role), [backLink(), h("div", { class: "page-title" }, h("h1", { class: "display" }, title), chat), ...lead.filter((node): node is Node => node !== null), ...body]));
 }

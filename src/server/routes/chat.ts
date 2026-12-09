@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { getConversations, getMessages, postChatPhoto, postMessage } from "../controllers/chat.js";
+import { getConversations, getConversationContext,
+  getMessages, postChatPhoto, postMessage } from "../controllers/chat.js";
 import { receivePhoto } from "../controllers/pet-photos.js";
 import { requireRole } from "../middlewares/session.js";
 
@@ -9,6 +10,7 @@ export function createChatRouter(): Router {
   router.use(requireRole("ADOPTER", "SHELTER"));
   router.get("/", getConversations);
   router.get("/:id/messages", getMessages);
+  router.get("/:id/context", getConversationContext);
   router.post("/:id/messages", postMessage);
   router.post("/:id/photos", receivePhoto, postChatPhoto);
   return router;

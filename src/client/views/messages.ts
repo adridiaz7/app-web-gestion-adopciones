@@ -1,6 +1,7 @@
-import type { ChatMessage, ConversationMessagesResponse, ConversationSummary } from "../../shared/api.js";
+import type { ConversationContextResponse, ChatMessage, ConversationMessagesResponse, ConversationSummary } from "../../shared/api.js";
 import { currentUser } from "../api/auth.js";
-import { getMessages, listConversations, sendChatPhoto, sendMessage } from "../api/chat.js";
+import { getConversationContext, getMessages, listConversations, sendChatPhoto, sendMessage } from "../api/chat.js";
+import { chatContextLine, chatWelcome } from "../chat-welcome.js";
 import { ApiError } from "../api/client.js";
 import { appLayout } from "../components/app-layout.js";
 import { navFor } from "../components/nav.js";
@@ -68,18 +69,41 @@ function messageBubble(message: ChatMessage): HTMLElement {
   );
 }
 
+/** 09/12/2026: the strip under the header, with the pet of the latest visit; both parties see it. */
+function contextStrip(context: ConversationContextResponse | null, adopter: boolean): HTMLElement | null {
+  if (!context?.latestVisit || !context.latestPet) return null;
+  const line = chatContextLine(context.latestVisit);
+  const pet = context.latestPet;
+  return h(
+    "div",
+    { class: "chat-context" },
+    pet.photoUrl ? h("img", { class: "chat-context__photo", src: pet.photoUrl, alt: "" }) : h("span", { class: "chat-context__photo chat-context__photo--empty" }, icon("paw", 18)),
+    h("div", { class: "chat-context__text" }, h("p", { class: "chat-context__title" }, line.title), h("p", { class: "chat-context__when" }, line.when)),
+    // RN-58, RN-77: a reserved, adopted or hidden pet has no public page, so the strip then only names it.
+    pet.visible
+      ? h(
+          "a",
+          { class: "chat-context__link", href: adopter ? `/mascotas/${String(pet.id)}` : `/protectora/mascotas/${String(pet.id)}`, "aria-label": `Ver ficha de ${context.latestVisit.petName}` },
+          "Ver ficha",
+        )
+      : null,
+  );
+}
+
 /**
  * CU-33: one open conversation. It polls for new messages while it is on the page. The form
  * is hidden when nobody can write (RN-136, RN-13), and the fixed notice is shown (RN-198).
  */
-function conversationPanel(id: number, first: ConversationMessagesResponse, adopter: boolean): HTMLElement {
+function conversationPanel(id: number, first: ConversationMessagesResponse, adopter: boolean, context: ConversationContextResponse | null = null): HTMLElement {
+  const welcome = adopter && context?.latestVisit ? chatWelcome(context.latestVisit) : null;
   // Flow 4: new messages are announced; an empty conversation suggests how to start.
+  // 08/12/2026: after a visit request, the adopter's empty chat says which visit it is about.
   const starter = (): HTMLElement =>
     h(
       "div",
       { class: "chat-thread__starter" },
-      h("p", { class: "chat-thread__starter-title" }, "Todavía no hay mensajes"),
-      h("p", { class: "muted" }, "Pregunta lo que quieras antes de la visita: su carácter, sus rutinas o cómo es la protectora."),
+      h("p", { class: "chat-thread__starter-title" }, welcome?.title ?? "Todavía no hay mensajes"),
+      h("p", { class: "muted" }, welcome?.text ?? "Pregunta lo que quieras antes de la visita: su carácter, sus rutinas o cómo es la protectora."),
     );
   const list = h(
     "div",
@@ -108,7 +132,20 @@ function conversationPanel(id: number, first: ConversationMessagesResponse, adop
       h("a", { class: "chat-thread__back", href: "/mensajes", "aria-label": "Volver a las conversaciones" }, icon("arrowLeft", 20)),
       otherAvatar(first.conversation.otherName, first.conversation.shelterLogoUrl, adopter),
       h("strong", {}, first.conversation.otherName),
+      // CU-22: the shelter opens the adopter's profile (and its notes) straight from the chat.
+      first.conversation.adopterId === undefined
+        ? null
+        : h(
+            "a",
+            {
+              class: "chat-thread__profile",
+              href: `/protectora/adoptantes/${String(first.conversation.adopterId)}`,
+              "aria-label": `Ver perfil de ${first.conversation.otherName}`,
+            },
+            "Ver perfil",
+          ),
     ),
+    contextStrip(context, adopter),
     first.conversation.notice ? notice("warning", first.conversation.notice) : null,
     list,
     message,
@@ -222,7 +259,11 @@ export async function renderMessages(root: HTMLElement): Promise<void> {
     );
     if (selected) {
       try {
-        right = conversationPanel(selected, await getMessages(selected), user.role === "ADOPTER");
+        const first = await getMessages(selected);
+        const adopter = user.role === "ADOPTER";
+        // The context feeds the strip and the welcome (shown only, never stored); without it the chat still opens.
+        const context = await getConversationContext(selected).catch(() => null);
+        right = conversationPanel(selected, first, adopter, context);
       } catch (error) {
         right = h(
           "div",

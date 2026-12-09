@@ -11,12 +11,14 @@ const WHEN = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: 
 let noteFields = 0;
 
 /** Flow 6: a visible label, and the button with its natural width. */
-function noteForm(initial: string, label: string, save: (text: string) => Promise<void>, fieldLabel = "Nota"): HTMLFormElement {
+function noteForm(initial: string, label: string, save: (text: string) => Promise<void>, fieldLabel = "Nota", quiet = false): HTMLFormElement {
   const id = `note-body-${String(++noteFields)}`;
   const area = h("textarea", { id, name: "body", rows: "3", maxlength: "5000" });
   area.value = initial;
   const button = submitButton(label, "Guardando…");
   button.classList.remove("button--block");
+  // One apricot per screen: secondary when the page already leads with another main action.
+  if (quiet) button.classList.replace("button--primary", "button--secondary");
   const form = h(
     "form",
     { class: "form note-form" },
@@ -31,7 +33,7 @@ function noteForm(initial: string, label: string, save: (text: string) => Promis
  * CU-52, RN-204 · private notes of the shelter about an adopter (the adopter never sees
  * them): list with dates, write, edit and delete.
  */
-export function adopterNotesSection(adopterId: number): HTMLElement {
+export function adopterNotesSection(adopterId: number, quiet = false): HTMLElement {
   const section = h("section", { class: "card form" }, h("h2", {}, "Notas internas"), h("p", { class: "muted" }, "Cargando…"));
 
   const render = (notes: AdopterNote[], message: HTMLElement | null = null): void => {
@@ -82,7 +84,7 @@ export function adopterNotesSection(adopterId: number): HTMLElement {
       message ?? "",
       // Flow 6: the notes already written come first, the new one below.
       notes.length === 0 ? h("p", { class: "muted" }, "Todavía no has escrito ninguna nota.") : h("ul", { class: "note-list" }, ...items),
-      noteForm("", "Añadir nota", (text) => addNote(adopterId, text).then(() => reload("Nota añadida.")), "Añade una nota para el equipo"),
+      noteForm("", "Añadir nota", (text) => addNote(adopterId, text).then(() => reload("Nota añadida.")), "Añade una nota para el equipo", quiet),
     );
   };
 

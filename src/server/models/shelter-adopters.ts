@@ -50,3 +50,32 @@ export async function selectAdopterHistory(db: Db, shelterId: number, adopterId:
   );
   return rows;
 }
+
+export interface PendingAdoptionFromAdopter {
+  petId: number;
+  petName: string;
+  requestedAt: Date;
+}
+
+/** CU-28, RN-29: the adopter's adoption requests still to decide, only for this shelter's pets, oldest first. */
+export async function selectPendingAdoptionsFromAdopter(db: Db, shelterId: number, adopterId: number): Promise<PendingAdoptionFromAdopter[]> {
+  const { rows } = await db.query<{
+    petId: string;
+    petName: string;
+    requestedAt: Date;
+  }>(
+    `SELECT p.id AS "petId", p.name AS "petName", a.created_at AS "requestedAt"
+       FROM "Adoption" a
+       JOIN "Pet" p ON p.id = a.pet_id
+      WHERE a.adopter_id = $1 AND p.shelter_id = $2 AND a.status = 'PENDING'
+      ORDER BY a.created_at, a.id`,
+    [adopterId, shelterId],
+  );
+  return rows.map((row) => ({ ...row, petId: Number(row.petId) }));
+}
+
+/** CU-33, RN-134: the conversation between this shelter and the adopter, if one has been opened. */
+export async function selectConversationWithAdopter(db: Db, shelterId: number, adopterId: number): Promise<number | null> {
+  const { rows } = await db.query<{ id: string }>(`SELECT id FROM "Conversation" WHERE shelter_id = $1 AND adopter_id = $2`, [shelterId, adopterId]);
+  return rows[0] ? Number(rows[0].id) : null;
+}

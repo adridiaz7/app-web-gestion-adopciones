@@ -56,8 +56,11 @@ export const getAvailableSlots: RequestHandler = async (req, res) => {
 /** CU-23 · POST /api/adopter/visits */
 export const postVisit: RequestHandler = async (req, res) => {
   const { petId, slotId } = visitRequestSchema.parse(req.body ?? {});
-  const visit = await requestVisit(userId(req.user), petId, slotId);
-  const body: VisitRequestResponse = { visit: { ...visit, startsAt: visit.startsAt.toISOString(), endsAt: visit.endsAt.toISOString() } };
+  const { visit, conversationId } = await requestVisit(userId(req.user), petId, slotId);
+  const body: VisitRequestResponse = {
+    visit: { ...visit, startsAt: visit.startsAt.toISOString(), endsAt: visit.endsAt.toISOString() },
+    conversationId,
+  };
   res.status(201).json(body);
 };
 

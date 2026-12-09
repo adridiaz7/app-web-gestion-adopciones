@@ -130,10 +130,20 @@
       "sha256": "9c3f112564610f0d319474d25e193774b5155ce4c1d98128e4119f97af69b00b",
       "lockedAt": "2026-11-24T23:12:50.812Z"
     },
+    "tests/integration/chat-adopter-link.test.ts": {
+      "feature": "Mejoras 08/12/2026: enlace al perfil del adoptante desde el chat (CU-22, RN-29)",
+      "sha256": "d22543e686be831c06ddfeb0fcb467412e3c29adbcd5dbee8dfad6f3de0b759b",
+      "lockedAt": "2026-12-08T22:18:26.574Z"
+    },
     "tests/integration/chat-block-notice.test.ts": {
       "feature": "T-51 Aviso de bloqueo neutro para el adoptante en el chat",
       "sha256": "a022c41d9b0be59faeb77e3c189cdea497b2169d499fce4f624fca5c40f87f54",
       "lockedAt": "2026-11-26T23:22:16.217Z"
+    },
+    "tests/integration/chat-context-pet.test.ts": {
+      "feature": "Mejoras 09/12/2026: franja de contexto con la mascota en Mensajes (CU-33, RN-58, RN-77)",
+      "sha256": "ff51c73e29de277d9a81c110f96b6684d528e02acdfd40c013655d9c49db2e49",
+      "lockedAt": "2026-12-08T23:36:42.767Z"
     },
     "tests/integration/chat.test.ts": {
       "feature": "T-51 Aviso de bloqueo neutro para el adoptante en el chat",
@@ -270,10 +280,20 @@
       "sha256": "3b088c4d004c7469d15450bc3e3a20186053a568fbee544246a0407424e7074e",
       "lockedAt": "2026-11-28T23:48:25.037Z"
     },
+    "tests/integration/shelter-adopter-chat-link.test.ts": {
+      "feature": "Mejoras 08/12/2026: «Abrir chat» de la ficha del adoptante abre su conversación (CU-22, RN-134)",
+      "sha256": "d7e23c0ae0737d6cc241fb084890737c426db21a8a09e7faf50cef83a946dab3",
+      "lockedAt": "2026-12-08T22:54:06.576Z"
+    },
     "tests/integration/shelter-adopter-profile.test.ts": {
       "feature": "T-50 Perfil del adoptante en la bandeja",
       "sha256": "419a26f43f997e7d5fc112e8eb4661083dc16b83828f0abfdd3615afa88e063f",
       "lockedAt": "2026-11-26T15:00:24.603Z"
+    },
+    "tests/integration/shelter-adopter-requests.test.ts": {
+      "feature": "Mejoras 08/12/2026: la ficha del adoptante muestra sus solicitudes de adopción (CU-22, CU-28)",
+      "sha256": "e1f84296b67e0cae51eb2a1ce82afbdf94fd774c3a54048878a5963bcc86bc7e",
+      "lockedAt": "2026-12-08T22:36:10.412Z"
     },
     "tests/integration/shelter-inbox-complete.test.ts": {
       "feature": "T-58 Bandeja de la protectora completa",
@@ -319,6 +339,11 @@
       "feature": "T-25 Caducar, marcar realizadas y registrar ausencias",
       "sha256": "8a9997a3edf63e759f4033ac853d81fb11e147abf6dff4880c712317d6631f6b",
       "lockedAt": "2026-11-26T15:00:22.063Z"
+    },
+    "tests/integration/visit-chat-welcome.test.ts": {
+      "feature": "Mejoras 08/12/2026: del modal de visita al chat y bienvenida del chat vacío (CU-23, CU-33)",
+      "sha256": "9278ba9108f7dd3aaecb10d878aef1d1105bbf60a77e0bcdbc92a72732bf60a5",
+      "lockedAt": "2026-12-08T22:36:10.194Z"
     },
     "tests/integration/visit-confirm-quota.test.ts": {
       "feature": "T-48 Comprobar el cupo al confirmar",
@@ -404,6 +429,16 @@
       "feature": "T-16 Buscar protectoras y ver su perfil",
       "sha256": "4e53fac77b741ac85481da7dc645ca2d9c18bad553a5c2c417df3eacc0451986",
       "lockedAt": "2026-11-26T08:56:25.380Z"
+    },
+    "tests/unit/client-chat-context.test.ts": {
+      "feature": "Mejoras 09/12/2026: franja de contexto con la mascota en Mensajes (CU-33, RN-58, RN-77)",
+      "sha256": "a47362a3245341ca2f1cf454dea2ba444dc5d432748935b1d159a03ac3b47d4e",
+      "lockedAt": "2026-12-08T23:36:42.767Z"
+    },
+    "tests/unit/client-chat-welcome.test.ts": {
+      "feature": "Mejoras 08/12/2026: del modal de visita al chat y bienvenida del chat vacío (CU-23, CU-33)",
+      "sha256": "d63d85893d93b82ae60fa48152d3c2082350ecc54f1a6426de2148f75c967a39",
+      "lockedAt": "2026-12-08T22:36:10.194Z"
     },
     "tests/unit/client-gallery-query.test.ts": {
       "feature": "T-14 Galería con filtros",

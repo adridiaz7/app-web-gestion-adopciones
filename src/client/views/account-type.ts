@@ -8,7 +8,7 @@ function option(value: string, iconName: IconName, title: string, text: string, 
   return h(
     "label",
     { class: "choice" },
-    h("span", { class: "choice__icon" }, icon(iconName, 24)),
+    h("span", { class: "choice__icon" }, icon(iconName, 28)),
     h("span", { class: "choice__body" }, h("span", { class: "choice__title" }, title), h("span", { class: "choice__text" }, text)),
     h("input", { type: "radio", name: "accountType", value, checked: isChecked }),
   );
@@ -23,8 +23,8 @@ export function renderAccountType(root: HTMLElement): void {
       "fieldset",
       { class: "choices" },
       h("legend", { class: "visually-hidden" }, "Tipo de cuenta"),
-      option("adoptante", "heart", "Quiero adoptar", "Busca mascotas compatibles, visítalas y solicita su adopción.", true),
-      option("protectora", "home", "Soy una protectora", "Publica tus mascotas y gestiona visitas y adopciones.", false),
+      option("adoptante", "homeHeart", "Quiero adoptar", "Busca mascotas compatibles, visítalas y solicita su adopción.", true),
+      option("protectora", "pawHeart", "Soy una protectora", "Publica tus mascotas y gestiona visitas y adopciones.", false),
     ),
     submitButton("Continuar"),
   );

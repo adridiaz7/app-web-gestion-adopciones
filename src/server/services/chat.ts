@@ -9,6 +9,8 @@ import {
   insertMessage,
   markMessagesRead,
   selectConversationForUser,
+  selectLatestVisit,
+  type LatestVisit,
   selectMessage,
   selectMessages,
   selectUserConversations,
@@ -40,6 +42,11 @@ export interface ConversationHeader {
   canWrite: boolean;
   /** RN-198, RN-13: fixed notice of why nobody can write, or null. */
   notice: string | null;
+  /**
+   * CU-22, RN-29: only for the shelter, the adopter whose profile it can open from the chat (the
+   * conversation exists because they requested a visit, RN-134). Absent once the account is deleted.
+   */
+  adopterId?: number;
 }
 
 export interface ChatMessage {
@@ -103,6 +110,16 @@ async function conversationOf(db: Db, userId: number, conversationId: number): P
   return conversation;
 }
 
+/** CU-33: what the chat is about (both parties): the latest visit requested, for the welcome of an empty chat. */
+export async function readConversationContext(userId: number, conversationId: number): Promise<{ latestVisit: LatestVisit | null; petLinkable: boolean }> {
+  const pool = getPool();
+  const conversation = await conversationOf(pool, userId, conversationId);
+  const latestVisit = await selectLatestVisit(pool, conversationId);
+  // RN-58, RN-77: the adopter only opens the pet's page while it is listed for them; the shelter always opens its own pet.
+  const petLinkable = latestVisit !== null && (userId === conversation.shelterId || latestVisit.petVisibleToAdopter);
+  return { latestVisit, petLinkable };
+}
+
 /**
  * CU-33: the conversation's messages (only those after `afterId`, for polling). Both parties
  * can always read it (RN-135, RN-136). RN-138: the other party's messages become read.
@@ -123,6 +140,7 @@ export async function readConversation(
         shelterLogoUrl: conversation.shelterLogoUrl,
         canWrite: canWrite(conversation),
         notice: noticeFor(conversation, userId),
+        ...(userId === conversation.shelterId && !conversation.otherDeleted ? { adopterId: conversation.adopterId } : {}),
       },
       messages: rows.map((row) => toMessage(row, userId)),
     };

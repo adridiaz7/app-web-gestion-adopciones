@@ -1,8 +1,8 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-import type { ChatMessageResponse, ConversationMessagesResponse, ConversationsResponse } from "../../shared/api.js";
+import type { ChatMessageResponse, ConversationContextResponse, ConversationMessagesResponse, ConversationsResponse } from "../../shared/api.js";
 import { BadRequestError, UnauthorizedError } from "../errors.js";
-import { listConversations, readConversation, sendPhoto, sendText, type ChatMessage } from "../services/chat.js";
+import { listConversations, readConversation, readConversationContext, sendPhoto, sendText, type ChatMessage } from "../services/chat.js";
 
 const INVALID = "La conversación no es válida.";
 const paramsSchema = z.object({
@@ -39,6 +39,17 @@ export const getMessages: RequestHandler = async (req, res) => {
   const { after } = pollSchema.parse(req.query);
   const { conversation, messages } = await readConversation(userId(req.user), id, after);
   const body: ConversationMessagesResponse = { conversation, messages: messages.map(messageBody) };
+  res.json(body);
+};
+
+/** CU-33 · GET /api/conversations/:id/context */
+export const getConversationContext: RequestHandler = async (req, res) => {
+  const { id } = paramsSchema.parse(req.params);
+  const { latestVisit, petLinkable } = await readConversationContext(userId(req.user), id);
+  const body: ConversationContextResponse = {
+    latestVisit: latestVisit ? { petName: latestVisit.petName, startsAt: latestVisit.startsAt.toISOString(), endsAt: latestVisit.endsAt.toISOString() } : null,
+    latestPet: latestVisit ? { id: latestVisit.petId, photoUrl: latestVisit.petPhotoUrl, visible: petLinkable } : null,
+  };
   res.json(body);
 };
 

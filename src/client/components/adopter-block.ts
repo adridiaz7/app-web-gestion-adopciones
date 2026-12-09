@@ -21,10 +21,11 @@ const DAY = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "
  * CU-35 · block section of an adopter's page in the shelter's area: shows the active block
  * and lets the shelter lift it, or block the adopter with an internal reason.
  */
-export function adopterBlockSection(adopterId: number, adopterName: string): HTMLElement {
+export function adopterBlockSection(adopterId: number, adopterName: string, onState?: (blocked: boolean) => void): HTMLElement {
   const section = h("section", { class: "card form" }, h("h2", {}, "Bloqueo"), h("p", { class: "muted" }, "Cargando…"));
 
   const render = (block: AdopterBlock | null, message: HTMLElement | null = null): void => {
+    onState?.(block !== null);
     if (block) {
       const until = block.endsAt ? `hasta el ${DAY.format(new Date(block.endsAt))}` : "de forma definitiva";
       const lift = h("button", { type: "button", class: "button button--secondary" }, "Desbloquear");

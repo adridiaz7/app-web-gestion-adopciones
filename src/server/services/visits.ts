@@ -8,6 +8,7 @@ import { lockAdopter } from "../models/preferences.js";
 import { countOccupied, lockShelterSlot } from "../models/visit-slots.js";
 import {
   ensureConversation,
+  selectConversationIdForPet,
   hasNoShow,
   insertVisit,
   lockPetForRequest,
@@ -55,8 +56,14 @@ export async function listAvailableSlots(adopterId: number, petId: number): Prom
  * shelter answers. The first request to a shelter opens the conversation (RN-134). One
  * transaction (RN-171), audited (RN-208).
  */
-export async function requestVisit(adopterId: number, petId: number, slotId: number): Promise<RequestedVisit> {
-  return withTransaction(async (client) => insertCheckedRequest(client, adopterId, petId, slotId, null));
+export async function requestVisit(adopterId: number, petId: number, slotId: number): Promise<{ visit: RequestedVisit; conversationId: number }> {
+  return withTransaction(async (client) => {
+    const visit = await insertCheckedRequest(client, adopterId, petId, slotId, null);
+    // So the adopter can go straight to that shelter's chat (CU-33).
+    const conversationId = await selectConversationIdForPet(client, adopterId, petId);
+    if (conversationId === null) throw new Error("conversation not found after requesting a visit");
+    return { visit, conversationId };
+  });
 }
 
 /**

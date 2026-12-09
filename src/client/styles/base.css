@@ -7232,3 +7232,254 @@ dialog[open]::backdrop {
     display: none;
   }
 }
+
+/*
+ * 08/12/2026 · Account type: the same warm icons as the landing's steps (a heart in apricot), in a
+ * round tile with the apricot edge; the tile takes the apricot veil when its option is chosen.
+ */
+.choice__icon {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  transition: background-color 160ms ease-out;
+}
+
+.choice:has(input:checked) .choice__icon {
+  background: var(--color-primary-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice__icon {
+    transition: none;
+  }
+}
+
+/*
+ * 08/12/2026 · Discover on short desktop screens (a 768 px laptop): the photo gives up height, never
+ * width, so the whole card and the Descubrir | Buscador switch fit without scrolling. The photo is
+ * cropped (object-fit: cover), not squashed.
+ */
+@media (min-width: 901px) {
+  .swipe-card__photo {
+    max-height: max(300px, calc(100svh - 400px));
+  }
+}
+
+/* 08/12/2026 · CU-22: «Ver perfil» at the end of the shelter's chat header, to the adopter's profile. */
+.chat-thread__profile {
+  margin-left: auto;
+  padding-block: var(--space-2);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/*
+ * 08/12/2026 · The filter bar stays in reach while the results scroll (Explorar and the landing).
+ * The whole row sticks (bar, «Limpiar» and the count) on a band of the page's paper, edge to edge,
+ * so the cards never show through. On phones it does not stick: stacked, it would cover half the
+ * screen.
+ */
+.search-bar-row {
+  --row-edge: var(--main-pad-x, var(--space-12));
+  --row-top: 0px;
+  position: sticky;
+  top: var(--row-top);
+  z-index: 18;
+  margin: var(--space-3) calc(-1 * var(--row-edge)) var(--space-1);
+  padding: var(--space-3) var(--row-edge);
+  background: var(--color-bg);
+}
+
+/* The landing's own header is sticky too: the row stops under it. */
+.public-page {
+  --public-header-height: 89px;
+}
+
+.public-page .search-bar-row {
+  --row-edge: var(--landing-edge);
+  --row-top: var(--public-header-height);
+  /* Over .public-gallery .search-bar-row: the band reaches the page edges here too. */
+  margin: var(--space-3) calc(-1 * var(--row-edge)) var(--space-1);
+}
+
+@media (max-width: 900px) {
+  .app-layout__main > .search-bar-row {
+    --row-top: var(--topbar-height);
+  }
+}
+
+@media (max-width: 640px) {
+  .search-bar-row {
+    position: static;
+  }
+}
+
+/* 08/12/2026 · The landing header keeps one line (89 px, --public-header-height) up to 800 px too. */
+@media (min-width: 641px) and (max-width: 800px) {
+  .public-page__header .brand__tagline {
+    display: none;
+  }
+
+  .public-page__shelter-link,
+  .public-page__actions .button {
+    white-space: nowrap;
+  }
+}
+
+/* 08/12/2026 · Adopter's profile (option A): their pending adoption request leads the page. */
+.adopter-request {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
+.adopter-request__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.adopter-request__row + .adopter-request__row {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-primary-border);
+}
+
+.adopter-request__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.adopter-request__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.adopter-request__text p {
+  margin: 0;
+}
+
+.adopter-request__title {
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.adopter-request .button {
+  flex: none;
+}
+
+/* Blocking, folded at the foot. */
+.adopter-trouble__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.adopter-trouble__fold[open] > .adopter-trouble__summary {
+  margin-bottom: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .adopter-request__row {
+    flex-wrap: wrap;
+  }
+
+  .adopter-request .button {
+    width: 100%;
+  }
+}
+
+.adopter-trouble__summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms ease;
+}
+
+.adopter-trouble__fold[open] > .adopter-trouble__summary::before {
+  transform: rotate(45deg);
+}
+
+.adopter-trouble__summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adopter-trouble__summary::before {
+    transition: none;
+  }
+}
+
+/* 09/12/2026 · Chat context strip: the pet of the latest visit, under the header and fixed like it. */
+.chat-context {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-surface-alt);
+}
+
+.chat-context__photo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.chat-context__photo--empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-soft);
+  color: var(--color-text-muted);
+}
+
+.chat-context__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-context__text p {
+  margin: 0;
+}
+
+.chat-context__title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-context__when {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.chat-context__link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
