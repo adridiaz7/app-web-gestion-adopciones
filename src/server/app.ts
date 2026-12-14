@@ -32,6 +32,9 @@ const CLIENT_BUILD_DIR = join(ROOT, "dist", "client");
 export function createApp(): express.Express {
   const app = express();
   app.disable("x-powered-by");
+  // RN-179: the login limit counts per IP. Behind a reverse proxy (Render) the real client IP
+  // comes in X-Forwarded-For; trust exactly the configured number of hops (0 = ignore the header).
+  app.set("trust proxy", getConfig().trustProxy);
   app.use(express.json());
 
   const api = express.Router();

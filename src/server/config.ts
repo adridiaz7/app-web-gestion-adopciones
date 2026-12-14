@@ -26,6 +26,8 @@ const envSchema = z
     APP_URL: z.url({ protocol: /^https?$/ }).optional(),
     // Folder for the uploaded photos, outside git (RN-52). Defaults to uploads/ in the project root.
     UPLOADS_DIR: z.string().min(1).optional(),
+    // RN-179: hops of trusted reverse proxy (1 on Render). 0 = no proxy: the socket IP is used.
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     // Maximum size of an uploaded photo (owner's decision of 25/11/2026). Not a §16 parameter.
     MAX_PHOTO_SIZE_MB: positiveInt(5),
 
@@ -71,6 +73,7 @@ function toConfig(env: Env) {
     appUrl: (env.APP_URL ?? `http://localhost:${String(env.PORT)}`).replace(/\/+$/, ""),
     uploadsDir: resolve(env.UPLOADS_DIR ?? fileURLToPath(new URL("../../uploads", import.meta.url))),
     maxPhotoSizeMb: env.MAX_PHOTO_SIZE_MB,
+    trustProxy: env.TRUST_PROXY,
     /** RN-216: outside `rules` because the client has no use for it. */
     emailChangeResendWaitMinutes: env.EMAIL_CHANGE_RESEND_WAIT_MINUTES,
     rules: {

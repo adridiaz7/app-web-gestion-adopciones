@@ -1,0 +1,25 @@
+# Resets the demo database every night: db/schema.sql (drops everything) and db/seed.sql.
+# Needs the repository secret DATABASE_URL (Neon connection string). The photos are not
+# needed here: they live in the Render build.
+name: Reinicio de la demo
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PGCLIENTENCODING: UTF8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recrear el esquema
+        run: psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f db/schema.sql
+      - name: Cargar los datos de la demo
+        run: psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f db/seed.sql

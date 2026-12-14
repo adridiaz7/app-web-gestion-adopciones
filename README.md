@@ -105,6 +105,34 @@ Mientras desarrollas: `npm run dev` arranca el servidor con recarga y `npm run d
 | `npx vitest run <archivo> -t "RN-87"` | Ejecuta un solo test. |
 | `npm run lint` · `npm run typecheck` | ESLint y comprobación de tipos del servidor y del cliente. |
 
+## Despliegue
+
+La demo pública se despliega gratis con **Render** (la app) y **Neon** (PostgreSQL). Crea los dos servicios en la región **Frankfurt**.
+
+**Web Service de Render**
+
+| Campo | Valor |
+|---|---|
+| Build command | `npm ci --include=dev && npm run build && npm run seed:photos` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+
+`seed:photos` copia las fotos de la demo a `uploads/seed` durante el build: el disco de Render es efímero, pero lo que deja el build está ahí en cada arranque (las fotos subidas después se pierden al reiniciar).
+
+Variables de entorno (en el panel de Render; no hay archivo `.env`):
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | La cadena de conexión de Neon, con `?sslmode=require`. |
+| `NODE_ENV` | `production` |
+| `TRUST_PROXY` | `1`. Render pone un proxy delante; sin esto todos los visitantes compartirían IP y el límite de intentos de login (RN-179) los bloquearía a la vez. |
+| `APP_URL` | La URL pública del servicio (por ejemplo `https://lagun.onrender.com`). |
+| `PORT` | Lo pone Render. |
+
+El resto de parámetros (`.env.example`) tienen valor por defecto.
+
+**Reinicio nocturno de la demo.** El workflow `.github/workflows/demo-reset.yml` ejecuta cada noche (03:00 UTC) `db/schema.sql` y `db/seed.sql` contra Neon, para devolver la demo a su estado inicial. También se lanza a mano desde la pestaña Actions (`workflow_dispatch`). Necesita el secreto del repositorio `DATABASE_URL` (la misma cadena de Neon). GitHub desactiva las tareas programadas tras 60 días sin actividad en el repositorio; si pasa, se reactivan desde la pestaña Actions.
+
 ## Documentación
 
 | Documento | Contenido |

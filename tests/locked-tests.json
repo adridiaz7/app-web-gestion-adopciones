@@ -200,6 +200,11 @@
       "sha256": "67c33b4867e596a17e577b69e6cace83096b36e27b82093cb8a1e0773c6002ba",
       "lockedAt": "2026-11-26T15:00:23.853Z"
     },
+    "tests/integration/login-trust-proxy.test.ts": {
+      "feature": "T-66 RN-179 TRUST_PROXY (despliegue Render + Neon)",
+      "sha256": "37ef9520728706c0ac1f76e762cb8b0ce62e1d229449ae47c2cad196f4fab98f",
+      "lockedAt": "2026-12-14T16:48:44.948Z"
+    },
     "tests/integration/login.test.ts": {
       "feature": "T-07 Iniciar y cerrar sesión",
       "sha256": "957105a07bb524b1cf0ba64ff71b58234bd586d9466799dad8835f87ac99c2bd",
@@ -569,6 +574,11 @@
       "feature": "T-65 Seguridad al cambiar credenciales (CU-49, RN-214 a RN-217)",
       "sha256": "f5f27c605545b7be410ee419b01fa46c3cbfcd4c4bd891a343e9dfa15b35fe38",
       "lockedAt": "2026-12-09T20:27:14.192Z"
+    },
+    "tests/unit/config-trust-proxy.test.ts": {
+      "feature": "T-66 RN-179 TRUST_PROXY (despliegue Render + Neon)",
+      "sha256": "a5798fcf81d0971adcfde5abdb0b65e4864e9134a2e5d7cb75e46d5097511274",
+      "lockedAt": "2026-12-14T16:48:44.948Z"
     },
     "tests/unit/config.test.ts": {
       "feature": "T-01 Esqueleto",
