@@ -125,7 +125,8 @@ Variables de entorno (en el panel de Render; no hay archivo `.env`):
 |---|---|
 | `DATABASE_URL` | La cadena de conexión de Neon, con `?sslmode=require`. |
 | `NODE_ENV` | `production` |
-| `TRUST_PROXY` | `1`. Render pone un proxy delante; sin esto todos los visitantes compartirían IP y el límite de intentos de login (RN-179) los bloquearía a la vez. |
+| `TRUST_PROXY` | `1`. Render pone un proxy delante; sin esto todos los visitantes compartirían IP. Por sí sola no basta: detrás de Render hay además Cloudflare y la cadena de proxies de `X-Forwarded-For` cambia de una petición a otra (ver `CLIENT_IP_HEADER`). |
+| `CLIENT_IP_HEADER` | `cf-connecting-ip`. Cloudflare pone en esta cabecera la IP real del visitante; el límite de intentos de login (RN-179) la usa como clave, así que cada visitante tiene su propio contador. Si no se define, la cabecera se ignora. |
 | `APP_URL` | La URL pública del servicio (por ejemplo `https://lagun.onrender.com`). |
 | `PORT` | Lo pone Render. |
 

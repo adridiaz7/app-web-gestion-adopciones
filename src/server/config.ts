@@ -28,6 +28,14 @@ const envSchema = z
     UPLOADS_DIR: z.string().min(1).optional(),
     // RN-179: hops of trusted reverse proxy (1 on Render). 0 = no proxy: the socket IP is used.
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    // RN-179: header with the real client IP, set by a trusted proxy (`cf-connecting-ip` on Render, behind
+    // Cloudflare). Empty counts as not set. Must be a valid HTTP header name (token); stored in lower case.
+    CLIENT_IP_HEADER: z
+      .string()
+      .regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/, "must be a valid HTTP header name")
+      .transform((name) => name.toLowerCase())
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
     // Maximum size of an uploaded photo (owner's decision of 25/11/2026). Not a §16 parameter.
     MAX_PHOTO_SIZE_MB: positiveInt(5),
 
@@ -74,6 +82,7 @@ function toConfig(env: Env) {
     uploadsDir: resolve(env.UPLOADS_DIR ?? fileURLToPath(new URL("../../uploads", import.meta.url))),
     maxPhotoSizeMb: env.MAX_PHOTO_SIZE_MB,
     trustProxy: env.TRUST_PROXY,
+    clientIpHeader: env.CLIENT_IP_HEADER,
     /** RN-216: outside `rules` because the client has no use for it. */
     emailChangeResendWaitMinutes: env.EMAIL_CHANGE_RESEND_WAIT_MINUTES,
     rules: {

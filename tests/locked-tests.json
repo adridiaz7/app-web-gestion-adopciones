@@ -200,6 +200,11 @@
       "sha256": "67c33b4867e596a17e577b69e6cace83096b36e27b82093cb8a1e0773c6002ba",
       "lockedAt": "2026-11-26T15:00:23.853Z"
     },
+    "tests/integration/login-client-ip-header.test.ts": {
+      "feature": "T-67 RN-179 límite de login por IP real (CLIENT_IP_HEADER)",
+      "sha256": "60bf613d3361bcb96fbb256b92a56f1f1527fdc3bd45932998b641039821815f",
+      "lockedAt": "2026-12-15T00:40:09.039Z"
+    },
     "tests/integration/login-trust-proxy.test.ts": {
       "feature": "T-66 RN-179 TRUST_PROXY (despliegue Render + Neon)",
       "sha256": "37ef9520728706c0ac1f76e762cb8b0ce62e1d229449ae47c2cad196f4fab98f",
@@ -569,6 +574,11 @@
       "feature": "T-04 Registro de adoptante",
       "sha256": "877ae1f94df715124554bcc28f7fc7ef6ccb9b1153710370435badf1b601f10b",
       "lockedAt": "2026-11-26T08:56:23.444Z"
+    },
+    "tests/unit/config-client-ip-header.test.ts": {
+      "feature": "T-67 RN-179 límite de login por IP real (CLIENT_IP_HEADER)",
+      "sha256": "b009de98f21038021393abb40930e552e62551d19d7192a553874417a15ff53e",
+      "lockedAt": "2026-12-15T00:40:09.039Z"
     },
     "tests/unit/config-email-change.test.ts": {
       "feature": "T-65 Seguridad al cambiar credenciales (CU-49, RN-214 a RN-217)",
